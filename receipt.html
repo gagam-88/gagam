@@ -79,9 +79,27 @@
   .back-link:active{background:rgba(246,242,233,.16);}
   .wordmark{height:40px; width:auto;}
   .hero h1{margin:0; font-size:25px; font-weight:900; letter-spacing:-.02em; line-height:1.25;}
+  /* ── 제목 줄 · 우측 +G- 시그니처 심볼 ── */
+  .hero-title-row{display:flex; align-items:center; justify-content:space-between; gap:12px;}
+  .hero-title-row h1{min-width:0;}
+  .hero-sigil{
+    flex:0 0 auto; height:56px; width:auto; max-width:44%;
+    opacity:.96; filter:drop-shadow(0 5px 14px rgba(0,0,0,.35));
+    pointer-events:none; user-select:none;
+  }
   .hero .tagline{margin:6px 0 0; color:var(--gold-2); font-size:13px; letter-spacing:.04em;}
   .hero .intro{margin:16px 0 0; padding:12px 15px; background:rgba(246,242,233,.08); border:1px solid rgba(184,155,94,.35); border-radius:12px; font-size:13.5px; line-height:1.55; color:#f3eddd; font-weight:500;}
   .hero .intro b{color:var(--gold-2); font-weight:800;}
+  /* ── 계약 완료 매물 자동 입력 안내 배지 ── */
+  .prefill-badge{
+    display:inline-flex; align-items:center; gap:6px; margin:12px 0 0; max-width:100%;
+    padding:6px 13px; border-radius:99px;
+    background:linear-gradient(180deg, #e6d4a6 0%, var(--gold) 100%);
+    color:var(--green); font-size:12.5px; font-weight:900; line-height:1.35; letter-spacing:.01em;
+    box-shadow:0 3px 10px rgba(0,0,0,.22); word-break:keep-all;
+  }
+  .prefill-badge::before{content:"✓"; font-size:11.5px; font-weight:900; line-height:1;}
+  .prefill-badge[hidden]{display:none !important;}
 
   /* ── 카드/섹션 ── */
   .card{background:#fff; border:1px solid rgba(8,50,36,.08); border-radius:var(--radius); box-shadow:var(--shadow); padding:18px 16px; margin-bottom:14px;}
@@ -185,6 +203,7 @@
   @media (min-width:560px){
     .hero{padding:32px 32px 30px;}
     .hero h1{font-size:29px;}
+    .hero-sigil{height:86px;}
     .card{padding:22px 20px;}
   }
 </style>
@@ -201,9 +220,13 @@
     <div class="back-row">
       <a class="back-link" href="./admin.html">← 가감 관리</a>
     </div>
-    <h1>영수증 발급기</h1>
+    <div class="hero-title-row">
+      <h1>영수증 발급기</h1>
+      <img class="hero-sigil" src="assets/gagam-sigil.png" alt="가감 +G- 심볼" width="720" height="433" draggable="false">
+    </div>
     <p class="tagline">계약금 수령 확인서 · 가감공인중개사사무소</p>
     <p class="intro">계약 내용을 입력하고 <b>영수증 저장·발급</b>을 누르면<br>가감공인중개사사무소 계약금 수령 확인서가 바로 만들어져요.</p>
+    <div class="prefill-badge" id="prefillBadge" role="status" aria-live="polite" hidden></div>
   </header>
 
   <!-- 01 기본 -->
@@ -470,6 +493,9 @@
    · 상단 '일금' 박스 아래 영수금액 입력란 ↔ 계약 금액 영수금액 실시간 동기화
    · 주민번호(임차인/임대인, 선택): 자동 하이픈 · PNG에는 입력값 그대로,
      구글시트 전송 시 뒷자리 6자리 마스킹(880930-1******), localStorage에는 저장 안 함
+   · ?prefill=1 + sessionStorage("gagam_receipt_prefill")이 있으면 계약 완료 매물의
+     고객명·연락처·주소·보증금·월세·관리비·거래구분을 자동 입력(1회 소비)하고
+     상단에 골드 안내 배지를 표시합니다. 주민번호 칸은 늘 빈칸입니다.
    ═══════════════════════════════════════════════════════════ */
 const RECEIPT_ENDPOINT = "https://script.google.com/macros/s/AKfycbz1C7unMs4Kb3U6Xt5SMFOLiGmOpAWknhqwuxA4B9yjpQHm3vvmkOIU4uCOwDf3RZGx/exec";
 
@@ -590,6 +616,58 @@ function normalizeDraft(raw) {
 }
 let state = emptyDraft();
 let lastAutoPayee = "";
+
+/* ── 계약 완료 매물 → 영수증 자동 기입 (?prefill=1) ──
+   admin.html '영수증 만들기' 버튼이 sessionStorage에 담아 보낸 매물 정보를
+   한 번만 꺼내 씁니다(1회 소비). 주민번호 칸은 늘 빈칸으로 둡니다. */
+const PREFILL_KEY = "gagam_receipt_prefill";
+
+function hasPrefillParam() {
+  try { return new URLSearchParams(window.location.search).get("prefill") === "1"; } catch (e) { return false; }
+}
+function takePrefill() {
+  if (!hasPrefillParam()) return null;
+  let raw = "";
+  try { raw = sessionStorage.getItem(PREFILL_KEY) || ""; } catch (e) { return null; }
+  if (!raw) return null;
+  try { sessionStorage.removeItem(PREFILL_KEY); } catch (e) {}
+  try {
+    const src = JSON.parse(raw);
+    return (src && typeof src === "object") ? src : null;
+  } catch (e) { return null; }
+}
+function prefillMoneyStr(v) {
+  const n = Math.round(Number(String(v == null ? "" : v).replace(/[^\d.-]/g, "")) || 0);
+  return n > 0 ? String(n) : "";
+}
+function prefillBadgeText(name, propName) {
+  const who = String(name || "").trim();
+  const what = String(propName || "").trim();
+  if (who && what) return who + " · " + what + " 정보 자동 입력됨";
+  if (who) return who + " 정보 자동 입력됨";
+  if (what) return what + " 정보 자동 입력됨";
+  return "계약 매물 정보 자동 입력됨";
+}
+function applyPrefill(src) {
+  /* localStorage의 기존 미완성 초안이 있어도 넘어온 매물 정보로 새로 시작 */
+  const base = emptyDraft();
+  const name = String(src.name || "").trim();
+  const propName = String(src.propName || "").trim();
+  base.payee = name;
+  base.tenantName = name;
+  base.tenantPhone = String(src.phone || "").trim();
+  base.address = String(src.address || "").trim() || propName;
+  base.deposit = prefillMoneyStr(src.deposit);
+  base.monthly = prefillMoneyStr(src.monthly);
+  base.maintenance = prefillMoneyStr(src.maintenance);
+  const sale = Number(src.salePrice) || 0;
+  const monthly = Number(src.monthly) || 0;
+  const deposit = Number(src.deposit) || 0;
+  base.dealType = sale > 0 ? "매매" : (monthly > 0 ? "월세" : (deposit > 0 ? "전세" : ""));
+  base.tenantRrn = "";
+  base.landlordRrn = "";
+  return { state: base, label: prefillBadgeText(name, propName) };
+}
 
 function loadDraft() {
   try {
@@ -1349,7 +1427,20 @@ function resetAll() {
 
 /* ── 초기화 ── */
 loadDraft();
+const prefillSrc = takePrefill();
+let prefillLabel = "";
+if (prefillSrc) {
+  const applied = applyPrefill(prefillSrc);
+  state = applied.state;
+  prefillLabel = applied.label;
+  lastAutoPayee = state.payee;
+}
 initInputs();
+if (prefillSrc) {
+  saveDraft();
+  const badge = document.getElementById("prefillBadge");
+  if (badge) { badge.textContent = prefillLabel; badge.hidden = false; }
+}
 if (OFFICE_REG_NO) {
   const regEl = document.getElementById("officeReg");
   if (regEl) { regEl.textContent = "등록번호: " + OFFICE_REG_NO; regEl.hidden = false; }
