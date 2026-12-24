@@ -357,7 +357,7 @@ function maskRrn_(v) {
   if (raw.indexOf("*") >= 0) return raw;
   var d = raw.replace(/[^0-9]/g, "");
   if (!d) return raw;
-  if (d.length === 10 && raw.indexOf("-") < 0) return d.slice(0, 3) + "-" + d.slice(3, 5) + "-*****";
+  if (d.length === 10 && (raw.indexOf("-") < 0 || /^\d{3}-\d{2}-\d{5}$/.test(raw))) return d.slice(0, 3) + "-" + d.slice(3, 5) + "-*****";
   if (d.length <= 6) return d.slice(0, 1) + new Array(Math.max(0, d.length)).join("*");
   if (d.length === 7) return d.slice(0, 1) + "******";
   var back = d.slice(6);

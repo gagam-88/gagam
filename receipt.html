@@ -529,7 +529,7 @@ function maskIdNo(v) {
   if (!raw) return "";
   const d = digitsOnly(raw);
   if (!d) return "";
-  if (d.length === 10 && raw.indexOf("-") < 0) return d.slice(0, 3) + "-" + d.slice(3, 5) + "-*****";
+  if (d.length === 10 && (raw.indexOf("-") < 0 || /^\d{3}-\d{2}-\d{5}$/.test(raw))) return d.slice(0, 3) + "-" + d.slice(3, 5) + "-*****";
   if (d.length <= 6) return d.slice(0, 1) + "*".repeat(Math.max(0, d.length - 1));
   if (d.length === 7) return d.slice(0, 1) + "******";
   const front = d.slice(0, 6);
@@ -1348,7 +1348,6 @@ function resetAll() {
     el.value = el.dataset.money === "1" ? comma(state[key]) : (state[key] || "");
   });
   refreshSegs(); refreshChips(); syncAmountPreview();
-  saveDraft();
   document.getElementById("previewCard").hidden = true;
   showToast("모두 지웠어요. 새 영수증을 작성하세요.");
   window.scrollTo({ top: 0, behavior: "smooth" });
