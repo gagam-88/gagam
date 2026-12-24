@@ -460,7 +460,14 @@ async function apiAdminList(pin) {
   }
 }
 
+function isAdminResponse(res) {
+  return !!(res && res.ok === true && res.action === "admin_list" && Array.isArray(res.checklists) && Array.isArray(res.receipts));
+}
+
 function errorMessage(code) {
+  if (code === "OLD_SERVER") {
+    return "아직 Apps Script가 v4로 배포되지 않았어요.\ngoogle-apps-script-v4.gs 로 교체하고 새 버전을 배포한 뒤 다시 시도해 주세요.";
+  }
   if (code === "ADMIN_PIN_NOT_SET") {
     return "아직 관리자 비밀번호가 설정되지 않았어요.\nApps Script의 ADMIN_PIN 에 비밀번호를 입력하고 저장·새 버전 배포한 뒤 다시 시도해 주세요.";
   }
@@ -504,7 +511,7 @@ async function unlock(pinRaw, opts) {
   els.lockMsg.textContent = auto ? "저장된 로그인으로 확인 중…" : "";
   try {
     const res = await apiAdminList(pin);
-    if (res && res.ok === true) {
+    if (isAdminResponse(res)) {
       state.pin = pin;
       if (els.rememberChk.checked) savePin(pin); else clearSavedPin();
       state.data = {
@@ -517,7 +524,7 @@ async function unlock(pinRaw, opts) {
       renderAll();
       setStatus("");
     } else {
-      const code = (res && res.error) || "UNKNOWN";
+      const code = (res && res.ok === true) ? "OLD_SERVER" : ((res && res.error) || "UNKNOWN");
       if (code === "INVALID_PIN") clearSavedPin();
       showLock(errorMessage(code));
       if (code === "INVALID_PIN") { els.pinInput.value = ""; els.pinInput.focus(); }
@@ -540,7 +547,7 @@ async function refresh(silent) {
   }
   try {
     const res = await apiAdminList(state.pin);
-    if (res && res.ok === true) {
+    if (isAdminResponse(res)) {
       state.data = {
         checklists: Array.isArray(res.checklists) ? res.checklists : [],
         receipts: Array.isArray(res.receipts) ? res.receipts : [],
@@ -550,7 +557,7 @@ async function refresh(silent) {
       renderAll();
       setStatus("");
     } else {
-      const code = (res && res.error) || "UNKNOWN";
+      const code = (res && res.ok === true) ? "OLD_SERVER" : ((res && res.error) || "UNKNOWN");
       if (code === "INVALID_PIN" || code === "ADMIN_PIN_NOT_SET") {
         clearSavedPin();
         state.pin = "";
