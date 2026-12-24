@@ -488,8 +488,8 @@
    · 고객 정보(이름·연락처)는 매물 1~10개 탭 전체에 공통 적용·자동 저장
    · 매물은 기본 3개 + '+ 매물 추가'로 최대 10개까지
    · 구글 시트 연동: 아래 GOOGLE_SHEETS_ENDPOINT 에 Apps Script 웹앱 URL(/exec)을
-     넣으면 '저장하기' 시 작성한 모든 매물을 한 번에 JSON POST로 전송합니다.
-     (쓰기 전용 · 비어 있으면 내 폰 저장만 하고 아무 것도 전송하지 않음)
+     넣으면 '저장하기' 시 작성한 매물 중 새로 쓴 매물·내용이 바뀐 매물만 1건씩 JSON POST로 전송합니다.
+     (이미 같은 내용으로 보낸 매물은 다시 보내지 않음 · 쓰기 전용 · 비어 있으면 내 폰 저장만 하고 아무 것도 전송하지 않음)
    ═══════════════════════════════════════════════════════════ */
 const GOOGLE_SHEETS_ENDPOINT = "https://script.google.com/macros/s/AKfycbz1C7unMs4Kb3U6Xt5SMFOLiGmOpAWknhqwuxA4B9yjpQHm3vvmkOIU4uCOwDf3RZGx/exec";
 
@@ -595,7 +595,7 @@ function normalizeProp(p) {
   });
 }
 function freshState() {
-  return { v: 2, clientId: newClientId(), customer: { name: "", phone: "" }, active: 0, props: [newProp(), newProp(), newProp()] };
+  return { v: 2, clientId: newClientId(), customer: { name: "", phone: "" }, active: 0, sentHashes: {}, props: [newProp(), newProp(), newProp()] };
 }
 let state = freshState();
 
@@ -610,11 +610,18 @@ function loadState() {
     const count = Math.min(MAX_PROPS, Math.max(MIN_PROPS, saved.props.length));
     for (let i = 0; i < count; i++) props.push(normalizeProp(saved.props[i]));
     const cust = (saved.customer && typeof saved.customer === "object") ? saved.customer : {};
+    const sent = (saved.sentHashes && typeof saved.sentHashes === "object" && !Array.isArray(saved.sentHashes)) ? saved.sentHashes : {};
+    const sentHashes = {};
+    Object.keys(sent).forEach(k => {
+      const idx = Number(k);
+      if (String(idx) === k && idx >= 0 && idx < props.length && typeof sent[k] === "string") sentHashes[idx] = sent[k];
+    });
     state = {
       v: 2,
       clientId: (typeof saved.clientId === "string" && saved.clientId.trim()) ? saved.clientId.trim() : newClientId(),
       customer: { name: String(cust.name || ""), phone: String(cust.phone || "") },
       active: Math.min(Math.max(0, saved.active | 0), props.length - 1),
+      sentHashes,
       props
     };
   } catch (e) { /* 저장소를 못 쓰면 빈 상태로 시작 */ }
@@ -1087,6 +1094,20 @@ function canvasToPngDataUrl(canvas) {
   });
 }
 
+/* 매물 1건의 전송용 핵심 내용 서명 (savedAt·이미지·seq 제외 → 내용이 같으면 같은 값) */
+function propSignature(p, i) {
+  const b = buildPropertyPayload(p, i);
+  const s = (v) => String(v == null ? "" : v).trim();
+  return JSON.stringify([
+    s(state.customer.name), s(state.customer.phone),
+    b.type, s(b.name), s(b.address),
+    b.deposit, b.monthly, b.maintenance, b.salePrice, b.premium,
+    s(b.hopeBiz), s(b.recBiz), s(b.infra), s(b.toilet), s(b.vat), s(b.otherCond),
+    b.items.map(it => [it.id, it.mark, s(it.memo)]),
+    s(b.satisfied), s(b.revisit), s(b.note)
+  ]);
+}
+
 /* 매물 1건 = POST 1건 (같은 clientId 공유 · 이미지 포함 시 함께 전송) */
 function buildSinglePayload(p, idx, savedAt, seq, total, imageBase64, imageFileName) {
   const item = buildPropertyPayload(p, idx);
@@ -1108,8 +1129,10 @@ function buildSinglePayload(p, idx, savedAt, seq, total, imageBase64, imageFileN
   };
 }
 
-/* 메인 버튼: 내 폰 저장 + 작성한 매물마다 요약 PNG를 첨부해 1건씩 순차 전송 */
+/* 메인 버튼: 내 폰 저장 + 아직 안 보냈거나 내용이 바뀐 매물만 요약 PNG와 함께 1건씩 순차 전송 */
+let isSending = false;
 async function saveAndSend() {
+  if (isSending) return; // 빠른 더블탭 방지
   saveState(true);
   const btn = document.getElementById("btnSave");
   const label = document.getElementById("btnSaveLabel");
@@ -1119,32 +1142,51 @@ async function saveAndSend() {
     return;
   }
   const targets = [];
-  state.props.forEach((p, i) => { if (propHasData(p)) targets.push({ p: p, i: i }); });
-  if (!targets.length) {
+  let hasData = false;
+  state.props.forEach((p, i) => {
+    if (!propHasData(p)) return;
+    hasData = true;
+    const sig = propSignature(p, i);
+    if (state.sentHashes[i] !== sig) targets.push({ p: p, i: i, sig: sig }); // 새로 작성했거나 내용이 바뀐 매물만
+  });
+  if (!hasData) {
     showToast("내 폰에 저장했어요. 체크한 매물이 있으면 함께 전달돼요.");
     return;
   }
+  if (!targets.length) {
+    showToast("변경된 내용이 없어 이미 담당자에게 전달돼 있어요.");
+    return;
+  }
+  isSending = true;
   btn.disabled = true; btn.classList.add("is-busy");
   const savedAt = kstIso(new Date());
   let sent = 0, images = 0;
-  for (let k = 0; k < targets.length; k++) {
-    const p = targets[k].p, i = targets[k].i;
-    label.textContent = "담당자에게 전달 중… (" + (k + 1) + "/" + targets.length + ")";
-    let imageBase64 = "", imageFileName = "";
-    try {
-      const canvas = await buildSummaryCanvas(p, i);
-      imageBase64 = await canvasToPngDataUrl(canvas);
-      imageFileName = buildImageFileName(p, i);
-    } catch (e) { imageBase64 = ""; } // 이미지 실패해도 텍스트 기록은 전송
-    const data = buildSinglePayload(p, i, savedAt, k + 1, targets.length, imageBase64, imageFileName);
-    const res = await postToSheet(data);
-    if (res.ok) { sent++; if (imageBase64) images++; }
-    if (k < targets.length - 1) await new Promise((r) => setTimeout(r, 300));
+  try {
+    for (let k = 0; k < targets.length; k++) {
+      const p = targets[k].p, i = targets[k].i;
+      label.textContent = "담당자에게 전달 중… (" + (k + 1) + "/" + targets.length + ")";
+      let imageBase64 = "", imageFileName = "";
+      try {
+        const canvas = await buildSummaryCanvas(p, i);
+        imageBase64 = await canvasToPngDataUrl(canvas);
+        imageFileName = buildImageFileName(p, i);
+      } catch (e) { imageBase64 = ""; } // 이미지 실패해도 텍스트 기록은 전송
+      const data = buildSinglePayload(p, i, savedAt, k + 1, targets.length, imageBase64, imageFileName);
+      const res = await postToSheet(data);
+      if (res.ok) {
+        sent++; if (imageBase64) images++;
+        state.sentHashes[i] = targets[k].sig; // 전송 성공한 매물만 전송 완료로 기록
+        saveState();
+      }
+      if (k < targets.length - 1) await new Promise((r) => setTimeout(r, 300));
+    }
+  } finally {
+    isSending = false;
+    btn.disabled = false; btn.classList.remove("is-busy");
+    label.textContent = defaultLabel;
   }
-  lastSentKey = payloadKey(collectPayload());
-  btn.disabled = false; btn.classList.remove("is-busy");
-  label.textContent = defaultLabel;
   if (sent === targets.length) {
+    lastSentKey = payloadKey(collectPayload());
     showToast(images ? ("내 폰에 저장하고 담당자에게 전달했어요. (요약 이미지 " + images + "장)") : "내 폰에 저장하고 담당자에게 전달했어요.");
   } else if (sent > 0) {
     showToast(sent + "/" + targets.length + "개만 전달됐어요. 다시 시도해 주세요.");
@@ -1496,6 +1538,7 @@ function resetAll() {
   const n = state.props.length;
   if (!confirm("작성한 매물 " + n + "개의 체크 내용·메모와 고객 정보를 모두 지울까요?\n되돌릴 수 없어요.")) return;
   state = freshState();
+  state.sentHashes = {};
   lastSentKey = "";
   try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(LEGACY_KEY); } catch (e) {}
   renderAll();
