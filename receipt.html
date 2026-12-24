@@ -68,19 +68,15 @@
   .hero::after{content:""; position:absolute; left:24px; right:24px; bottom:0; height:2px; background:linear-gradient(90deg, rgba(184,155,94,0), var(--gold), rgba(184,155,94,0));}
   .hero-top{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px;}
   .hero-est{font-size:10px; letter-spacing:.28em; color:var(--gold-2); font-weight:500; white-space:nowrap;}
-  /* ── 공통 상단 탭 바 ── */
-  .gnav{display:flex; gap:7px; margin:0 0 16px;}
-  .gnav a{
-    flex:1; display:flex; align-items:center; justify-content:center; min-height:40px;
-    text-decoration:none; white-space:nowrap; text-align:center;
-    border-radius:99px; border:1px solid rgba(246,242,233,.28); background:rgba(246,242,233,.06);
-    color:rgba(246,242,233,.9); font-size:13.5px; font-weight:700; letter-spacing:.01em; line-height:1.2;
+  /* ── 뒤로가기 (가감 관리) ── */
+  .back-row{margin:0 0 16px;}
+  .back-link{
+    display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:38px;
+    text-decoration:none; white-space:nowrap; padding:0 15px;
+    border-radius:99px; border:1px solid rgba(184,155,94,.6); background:rgba(246,242,233,.07);
+    color:var(--gold-2); font-size:13px; font-weight:800; letter-spacing:.01em; line-height:1.2;
   }
-  .gnav a.is-active{
-    background:linear-gradient(180deg, #d9c48f 0%, var(--gold) 100%);
-    border-color:var(--gold); color:var(--green); font-weight:900;
-    box-shadow:0 4px 12px rgba(0,0,0,.18);
-  }
+  .back-link:active{background:rgba(246,242,233,.16);}
   .wordmark{height:40px; width:auto;}
   .hero h1{margin:0; font-size:25px; font-weight:900; letter-spacing:-.02em; line-height:1.25;}
   .hero .tagline{margin:6px 0 0; color:var(--gold-2); font-size:13px; letter-spacing:.04em;}
@@ -202,11 +198,9 @@
       <img class="wordmark" src="assets/gagam-wordmark.png" alt="GAGAM">
       <span class="hero-est">GAGAM REAL ESTATE</span>
     </div>
-    <nav class="gnav" aria-label="주요 메뉴">
-      <a href="./index.html">체크리스트</a>
-      <a href="./receipt.html" class="is-active" aria-current="page">영수증</a>
-      <a href="./admin.html">관리자</a>
-    </nav>
+    <div class="back-row">
+      <a class="back-link" href="./admin.html">← 가감 관리</a>
+    </div>
     <h1>영수증 발급기</h1>
     <p class="tagline">계약금 수령 확인서 · 가감공인중개사사무소</p>
     <p class="intro">계약 내용을 입력하고 <b>영수증 저장·발급</b>을 누르면<br>가감공인중개사사무소 계약금 수령 확인서가 바로 만들어져요.</p>
@@ -462,7 +456,7 @@
     <p>대구광역시 수성구 청수로25길 48-18 (황금동 853-1) 1층</p>
   </section>
 
-  <p class="footnote">이 페이지는 가감공인중개사사무소 관리자용 영수증 발급기입니다.<br><a href="./">← 매물 체크리스트로 돌아가기</a></p>
+  <p class="footnote">이 페이지는 가감공인중개사사무소 대표님 전용 영수증 발급기입니다.<br><a href="./admin.html">← 가감 관리로 돌아가기</a></p>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

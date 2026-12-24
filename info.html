@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#083224">
+<title>부동산 정보 | 가감공인중개사사무소</title>
+<meta name="description" content="가감의 캐릭터 지공이와 함께 보는 쉬운 부동산 거래 가이드. 다가구 전세·확정일자·전입신고·상가 임대차 체크포인트를 만화와 카드뉴스로 알려 드려요.">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="가감공인중개사사무소">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="부동산 정보 | 가감공인중개사사무소">
+<meta property="og:description" content="가감의 캐릭터 지공이와 함께 보는 쉬운 부동산 거래 가이드.">
+<meta property="og:url" content="https://gagam-88.github.io/gagam/info.html">
+<meta property="og:image" content="https://gagam-88.github.io/gagam/assets/og-gagam.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="가감공인중개사사무소 — 더하고, 덜어내다. 가치를 완성하다.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="부동산 정보 | 가감공인중개사사무소">
+<meta name="twitter:description" content="가감의 캐릭터 지공이와 함께 보는 쉬운 부동산 거래 가이드.">
+<meta name="twitter:image" content="https://gagam-88.github.io/gagam/assets/og-gagam.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green:#083224;
+    --green-2:#0d4433;
+    --green-3:#12543f;
+    --gold:#B89B5E;
+    --gold-2:#d8c191;
+    --gold-dark:#8a6d2c;
+    --gold-pale:#efe3c8;
+    --cream:#F6F2E9;
+    --cream-2:#EFE9DC;
+    --line:#dcd4c2;
+    --muted:#6c7871;
+    --radius:16px;
+    --shadow:0 6px 20px rgba(8,50,36,.08);
+    --font:'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', '맑은 고딕', sans-serif;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; background:var(--cream); color:var(--green);
+    font-family:var(--font); font-size:16px; line-height:1.5;
+    -webkit-font-smoothing:antialiased; word-break:keep-all;
+  }
+  img{max-width:100%; display:block;}
+
+  .wrap{max-width:680px; margin:0 auto; padding:0 16px 56px;}
+
+  /* ── 헤더 ── */
+  .hero{
+    background:
+      radial-gradient(120% 90% at 85% 0%, rgba(184,155,94,.22) 0%, rgba(184,155,94,0) 55%),
+      linear-gradient(160deg, #0a3a2a 0%, var(--green) 45%, #05251a 100%);
+    color:var(--cream);
+    margin:0 -16px 18px;
+    padding:30px 24px 30px;
+    border-radius:0 0 26px 26px;
+    position:relative; overflow:hidden;
+  }
+  .hero::after{
+    content:""; position:absolute; left:24px; right:24px; bottom:0; height:2px;
+    background:linear-gradient(90deg, rgba(184,155,94,0), var(--gold), rgba(184,155,94,0));
+  }
+  .hero-top{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px;}
+  .wordmark{height:44px; width:auto;}
+  .hero-est{font-size:10px; letter-spacing:.28em; color:var(--gold-2); font-weight:500; white-space:nowrap;}
+  /* ── 공통 상단 탭 바 ── */
+  .gnav{display:flex; gap:7px; margin:0 0 16px;}
+  .gnav a{
+    flex:1; display:flex; align-items:center; justify-content:center; min-height:40px;
+    text-decoration:none; white-space:nowrap; text-align:center;
+    border-radius:99px; border:1px solid rgba(246,242,233,.28); background:rgba(246,242,233,.06);
+    color:rgba(246,242,233,.9); font-size:13.5px; font-weight:700; letter-spacing:.01em; line-height:1.2;
+  }
+  .gnav a.is-active{
+    background:linear-gradient(180deg, #d9c48f 0%, var(--gold) 100%);
+    border-color:var(--gold); color:var(--green); font-weight:900;
+    box-shadow:0 4px 12px rgba(0,0,0,.18);
+  }
+  .hero h1{margin:0; font-size:25px; font-weight:900; letter-spacing:-.02em; line-height:1.25;}
+  .hero .tagline{margin:6px 0 0; color:var(--gold-2); font-size:13px; letter-spacing:.04em;}
+
+  /* ── 지공이 인사 카드 ── */
+  .intro-card{
+    display:flex; align-items:center; gap:12px;
+    background:#fff; border:1px solid rgba(8,50,36,.08); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:14px 16px 14px 12px; margin-bottom:20px;
+    position:relative; overflow:hidden;
+  }
+  .intro-card::before{
+    content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--gold);
+  }
+  .jigong{flex:0 0 auto; width:96px; height:auto; filter:drop-shadow(0 6px 10px rgba(8,50,36,.12));}
+  .speech{flex:1; min-width:0;}
+  .speech-name{
+    display:inline-block; font-size:11px; font-weight:900; letter-spacing:.06em;
+    color:var(--green); background:var(--gold-pale); border-radius:99px; padding:2px 9px; margin-bottom:6px;
+  }
+  .speech p{margin:0; font-size:13.5px; line-height:1.62; color:var(--green-2);}
+  .speech b{color:var(--green); font-weight:900;}
+
+  /* ── 섹션 제목 ── */
+  .sec-head{display:flex; align-items:center; gap:8px; margin:0 4px 12px;}
+  .sec-head .bar{width:4px; height:16px; border-radius:2px; background:var(--gold); flex:0 0 auto;}
+  .sec-head h2{margin:0; font-size:17px; font-weight:900; letter-spacing:-.01em;}
+  .sec-count{
+    margin-left:auto; font-size:11.5px; font-weight:800; color:var(--gold-dark);
+    background:var(--gold-pale); border-radius:99px; padding:3px 10px; white-space:nowrap;
+  }
+
+  /* ── 예고 카드 ── */
+  .guide-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px;}
+  .guide-card{
+    display:flex; align-items:flex-start; gap:13px;
+    background:#fff; border:1px solid rgba(8,50,36,.08); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:15px 15px 15px 14px;
+  }
+  .guide-no{
+    flex:0 0 auto; font-size:23px; font-weight:900; letter-spacing:-.02em; line-height:1;
+    color:var(--gold); font-variant-numeric:tabular-nums; padding-top:2px; min-width:32px;
+  }
+  .guide-body{flex:1; min-width:0;}
+  .badge-soon{
+    display:inline-flex; align-items:center; gap:5px;
+    font-size:11px; font-weight:800; color:var(--gold-dark);
+    background:var(--cream-2); border:1px solid var(--line); border-radius:99px; padding:2px 9px; margin-bottom:6px;
+  }
+  .badge-soon::before{content:""; width:6px; height:6px; border-radius:50%; background:var(--gold);}
+  .guide-body h3{margin:0; font-size:15.5px; font-weight:900; letter-spacing:-.01em; line-height:1.4; color:var(--green);}
+  .guide-body p{margin:6px 0 0; font-size:12.5px; line-height:1.6; color:var(--muted);}
+
+  /* ── SNS 카드 ── */
+  .sns-card{
+    margin-top:22px; border-radius:20px; padding:22px 20px 20px; color:var(--cream);
+    background:
+      radial-gradient(120% 100% at 100% 0%, rgba(184,155,94,.24) 0%, rgba(184,155,94,0) 55%),
+      linear-gradient(160deg, #0a3a2a 0%, var(--green) 55%, #05251a 100%);
+    position:relative; overflow:hidden;
+  }
+  .sns-card::before{
+    content:""; position:absolute; left:20px; right:20px; top:0; height:2px;
+    background:linear-gradient(90deg, rgba(184,155,94,0), var(--gold), rgba(184,155,94,0));
+  }
+  .sns-top{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;}
+  .sns-top img{height:24px; width:auto;}
+  .sns-handle{
+    font-size:12.5px; font-weight:900; letter-spacing:.02em; color:var(--gold);
+    border:1px solid rgba(184,155,94,.5); border-radius:99px; padding:4px 11px; white-space:nowrap;
+  }
+  .sns-card h2{margin:0; font-size:18px; font-weight:900; letter-spacing:-.01em; line-height:1.4;}
+  .sns-card p{margin:8px 0 0; font-size:13px; line-height:1.62; color:rgba(246,242,233,.8);}
+  .sns-links{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:16px;}
+  .sns-links a{
+    display:flex; align-items:center; justify-content:center; gap:7px; min-height:46px;
+    text-decoration:none; border-radius:12px; font-size:13px; font-weight:800; letter-spacing:.01em;
+    white-space:nowrap; line-height:1.2;
+  }
+  .sns-links a svg{width:17px; height:17px; flex:0 0 auto;}
+  .sns-links .yt{background:linear-gradient(180deg, #d9c48f 0%, var(--gold) 100%); color:var(--green);}
+  .sns-links .ig{background:rgba(246,242,233,.08); border:1px solid rgba(184,155,94,.55); color:var(--gold-2);}
+  .sns-links a:active{transform:scale(.985);}
+
+  .footnote{text-align:center; font-size:11.5px; color:var(--muted); margin-top:20px; line-height:1.7;}
+  .footnote b{color:var(--green-2); font-weight:700;}
+
+  @media (max-width:380px){
+    .hero h1{font-size:22px;}
+    .jigong{width:82px;}
+    .speech p{font-size:12.5px;}
+    .guide-no{font-size:21px; min-width:29px;}
+    .guide-body h3{font-size:14.5px;}
+  }
+  @media (min-width:560px){
+    .hero{padding:36px 32px 32px;}
+    .hero h1{font-size:29px;}
+    .sns-card{padding:26px 24px 24px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 헤더 -->
+  <header class="hero">
+    <div class="hero-top">
+      <img class="wordmark" src="assets/gagam-wordmark.png" alt="GAGAM">
+      <span class="hero-est">GAGAM REAL ESTATE</span>
+    </div>
+    <nav class="gnav" aria-label="주요 메뉴">
+      <a href="./index.html">체크리스트</a>
+      <a href="./info.html" class="is-active" aria-current="page">부동산 정보</a>
+    </nav>
+    <h1>부동산 정보</h1>
+    <p class="tagline">가감의 캐릭터 지공이와 함께 보는 쉬운 거래 가이드</p>
+  </header>
+
+  <!-- 지공이 인사 -->
+  <section class="intro-card" aria-label="지공이 소개">
+    <img class="jigong" src="assets/jigong-character.png" alt="가감 캐릭터 지공이">
+    <div class="speech">
+      <span class="speech-name">지공이</span>
+      <p>안녕하세요, 가감의 캐릭터 <b>지공이</b>예요!<br>어려운 부동산 계약, <b>더하기 빼기처럼 쉬운</b> 이야기로 하나씩 풀어 드릴게요.</p>
+    </div>
+  </section>
+
+  <!-- 예고 카드 -->
+  <section aria-labelledby="soonTitle">
+    <div class="sec-head">
+      <span class="bar"></span>
+      <h2 id="soonTitle">곧 올라와요</h2>
+      <span class="sec-count">3편 예고</span>
+    </div>
+    <ol class="guide-list">
+      <li class="guide-card">
+        <span class="guide-no">01</span>
+        <div class="guide-body">
+          <span class="badge-soon">준비 중</span>
+          <h3>다가구 전세 계약 전 집주인 자료 확인법</h3>
+          <p>등기부등본만으로는 부족해요. 집주인의 세금·대출·다가구 임대 현황을 계약 전에 어디서 어떻게 확인하는지 알려 드려요.</p>
+        </div>
+      </li>
+      <li class="guide-card">
+        <span class="guide-no">02</span>
+        <div class="guide-body">
+          <span class="badge-soon">준비 중</span>
+          <h3>확정일자·전입신고 하루라도 빠르게</h3>
+          <p>대항력은 하루가 아쉬워요. 계약한 다음 날 바로 할 수 있는 순서와 준비물을 한 장으로 정리해 드려요.</p>
+        </div>
+      </li>
+      <li class="guide-card">
+        <span class="guide-no">03</span>
+        <div class="guide-body">
+          <span class="badge-soon">준비 중</span>
+          <h3>상가 임대차 권리금·원상복구 체크포인트</h3>
+          <p>권리금 계약서에 꼭 들어가야 할 항목과 나갈 때 원상복구 범위, 계약 전에 미리 확인할 것들을 짚어 드려요.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- @gagam.88 안내 카드 -->
+  <section class="sns-card" aria-labelledby="snsTitle">
+    <div class="sns-top">
+      <img src="assets/gagam-wordmark.png" alt="GAGAM">
+      <span class="sns-handle">@gagam.88</span>
+    </div>
+    <h2 id="snsTitle">새 가이드는 유튜브·인스타그램에<br>먼저 올라와요</h2>
+    <p>만화와 카드뉴스로 더 쉽게 풀어 드려요. 팔로우해 두시면 새 글이 올라올 때 바로 볼 수 있어요.</p>
+    <div class="sns-links">
+      <a class="yt" href="https://youtube.com/@gagam.88" target="_blank" rel="noopener" aria-label="YouTube @gagam.88">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23 12s0-3.9-.5-5.8c-.3-1-1.1-1.8-2.1-2.1C18.5 3.5 12 3.5 12 3.5s-6.5 0-8.4.6c-1 .3-1.8 1.1-2.1 2.1C1 8.1 1 12 1 12s0 3.9.5 5.8c.3 1 1.1 1.8 2.1 2.1 1.9.6 8.4.6 8.4.6s6.5 0 8.4-.6c1-.3 1.8-1.1 2.1-2.1.5-1.9.5-5.8.5-5.8zM9.8 15.6V8.4L15.9 12l-6.1 3.6z"/></svg>
+        YouTube
+      </a>
+      <a class="ig" href="https://instagram.com/gagam.88" target="_blank" rel="noopener" aria-label="Instagram @gagam.88">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.6" cy="6.4" r="1.2" fill="currentColor" stroke="none"/></svg>
+        Instagram
+      </a>
+    </div>
+  </section>
+
+  <p class="footnote"><b>가감공인중개사사무소</b> · 대표 공인중개사 이종훈<br>더하고, 덜어내다. 가치를 완성하다.</p>
+</div>
+</body>
+</html>

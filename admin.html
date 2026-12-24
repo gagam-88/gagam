@@ -63,7 +63,7 @@
     padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
   }
   .lock-card{width:100%; max-width:360px; text-align:center;}
-  .lock-card .wordmark{height:46px; width:auto; margin:0 auto 18px; filter:drop-shadow(0 2px 6px rgba(0,0,0,.25));}
+  .lock-card .wordmark{height:52px; width:auto; margin:0 auto 26px; filter:drop-shadow(0 2px 6px rgba(0,0,0,.25));}
   .lock-emblem{
     width:74px; height:74px; margin:0 auto 14px; border-radius:22px;
     background:rgba(246,242,233,.07); border:1.5px solid rgba(184,155,94,.55);
@@ -107,8 +107,6 @@
     color:#ffd9a8; font-weight:500; text-align:center; word-break:keep-all;
   }
   .lock-foot{margin:26px 0 0; font-size:11.5px; letter-spacing:.14em; color:rgba(184,155,94,.75); font-weight:700;}
-  .lock .gnav{width:100%; margin:0 0 22px;}
-  .lock .gnav a{min-height:40px;}
 
   /* ── 상단 바 ── */
   .topbar{
@@ -126,6 +124,7 @@
   .brand .wordmark{height:26px; width:auto;}
   .brand-title{font-size:17px; font-weight:900; color:var(--gold-2); letter-spacing:.01em; white-space:nowrap;}
   .topbar-actions{max-width:680px; margin:11px auto 0; display:flex; align-items:center; gap:7px; flex-wrap:wrap;}
+  .topbar-actions .pill{min-height:34px;}
   .pill{
     display:inline-flex; align-items:center; gap:4px; white-space:nowrap; text-decoration:none;
     border:1px solid rgba(184,155,94,.5); background:rgba(246,242,233,.08); color:var(--cream);
@@ -136,19 +135,24 @@
   .pill-ghost{padding:6px 11px; font-size:12px;}
   .loaded{margin-left:auto; font-size:11.5px; color:rgba(246,242,233,.72); white-space:nowrap;}
   .pill.is-busy{opacity:.6;}
-  /* ── 공통 상단 탭 바 ── */
-  .gnav{max-width:680px; margin:10px auto 0; display:flex; gap:7px;}
-  .gnav a{
-    flex:1; display:flex; align-items:center; justify-content:center; min-height:38px;
-    text-decoration:none; white-space:nowrap; text-align:center;
+  /* ── 대표님 전용 관리 메뉴 바 ── */
+  .anav{max-width:680px; margin:10px auto 0; display:flex; gap:7px;}
+  .anav-btn{
+    flex:1; display:flex; align-items:center; justify-content:center; gap:5px; min-height:40px;
+    text-decoration:none; white-space:nowrap; text-align:center; padding:0 8px;
     border-radius:99px; border:1px solid rgba(246,242,233,.28); background:rgba(246,242,233,.06);
     color:rgba(246,242,233,.9); font-size:13.5px; font-weight:700; letter-spacing:.01em; line-height:1.2;
   }
-  .gnav a.is-active{
+  .anav-btn.is-active{
     background:linear-gradient(180deg, #d9c48f 0%, var(--gold) 100%);
     border-color:var(--gold); color:var(--green); font-weight:900;
     box-shadow:0 4px 12px rgba(0,0,0,.18);
   }
+  .anav-btn .cnt{
+    display:inline-flex; align-items:center; justify-content:center; min-width:21px; height:19px; padding:0 5px;
+    border-radius:99px; background:rgba(246,242,233,.14); color:var(--gold-2); font-size:11px; font-weight:900;
+  }
+  .anav-btn.is-active .cnt{background:var(--green); color:var(--gold-2);}
 
   /* ── 본문 ── */
   .wrap{max-width:680px; margin:0 auto; padding:14px 16px calc(60px + env(safe-area-inset-bottom));}
@@ -165,18 +169,6 @@
     width:30px; height:30px; border-radius:99px; border:none; background:var(--cream-2); color:var(--muted);
     font-size:13px; font-weight:700; line-height:1;
   }
-  .tabs{display:flex; gap:8px; margin:14px 0 10px;}
-  .tab{
-    flex:1; border:1px solid var(--line); background:#fff; border-radius:14px;
-    padding:11px 8px; font-size:14px; font-weight:800; color:var(--muted);
-    display:flex; align-items:center; justify-content:center; gap:6px;
-  }
-  .tab .cnt{
-    display:inline-flex; align-items:center; justify-content:center; min-width:22px; height:20px; padding:0 6px;
-    border-radius:99px; background:var(--cream-2); color:var(--green-2); font-size:11.5px; font-weight:900;
-  }
-  .tab.is-active{background:var(--green); border-color:var(--green); color:var(--cream); box-shadow:0 6px 16px rgba(8,50,36,.2);}
-  .tab.is-active .cnt{background:var(--gold); color:var(--green);}
   .status-line{min-height:20px; margin:2px 2px 10px; font-size:12px; color:var(--muted);}
   .status-line.is-error{color:var(--brick); font-weight:700;}
 
@@ -281,11 +273,6 @@
 <section id="lockScreen" class="lock" aria-labelledby="lockTitle">
   <div class="lock-card">
     <img class="wordmark" src="assets/gagam-wordmark.png" alt="GAGAM">
-    <nav class="gnav" aria-label="주요 메뉴">
-      <a href="./index.html">체크리스트</a>
-      <a href="./receipt.html">영수증</a>
-      <a href="./admin.html" class="is-active" aria-current="page">관리자</a>
-    </nav>
     <div class="lock-emblem"><img src="assets/gagam-symbol.png" alt=""></div>
     <h1 id="lockTitle">가감 관리</h1>
     <p class="sub">대표님 전용 · 고객 체크리스트와 영수증 내역</p>
@@ -316,17 +303,20 @@
         <img class="wordmark" src="assets/gagam-wordmark.png" alt="GAGAM">
         <span class="brand-title">가감 관리</span>
       </div>
-      <button class="pill pill-ghost" id="btnLogout" type="button">로그아웃</button>
+      <span class="loaded" id="loadedAt"></span>
     </div>
-    <nav class="gnav" aria-label="주요 메뉴">
-      <a href="./index.html">체크리스트</a>
-      <a href="./receipt.html">영수증</a>
-      <a href="./admin.html" class="is-active" aria-current="page">관리자</a>
+    <nav class="anav" aria-label="가감 관리 메뉴">
+      <button class="anav-btn is-active" id="tabChecklist" type="button" role="tab" aria-selected="true" aria-controls="checklistPane" data-tab="checklist">
+        고객 체크리스트 <span class="cnt" id="cntChecklist">0</span>
+      </button>
+      <button class="anav-btn" id="tabReceipt" type="button" role="tab" aria-selected="false" aria-controls="receiptPane" data-tab="receipt">
+        영수증 내역 <span class="cnt" id="cntReceipt">0</span>
+      </button>
     </nav>
     <div class="topbar-actions">
+      <a class="pill pill-gold" href="./receipt.html">+ 영수증 발급</a>
       <button class="pill" id="btnRefresh" type="button">⟳ 새로고침</button>
-      <a class="pill pill-gold" href="receipt.html">+ 새 영수증</a>
-      <span class="loaded" id="loadedAt"></span>
+      <button class="pill pill-ghost" id="btnLogout" type="button">로그아웃</button>
     </div>
   </header>
 
@@ -336,15 +326,6 @@
       <input id="searchInput" type="search" placeholder="고객 이름 · 전화번호 · 매물명 · 주소 검색"
              aria-label="검색" autocomplete="off" enterkeyhint="search">
       <button class="search-clear" id="btnClearSearch" type="button" aria-label="검색어 지우기" hidden>✕</button>
-    </div>
-
-    <div class="tabs" role="tablist" aria-label="관리 메뉴">
-      <button class="tab is-active" id="tabChecklist" type="button" role="tab" aria-selected="true" data-tab="checklist">
-        고객 체크리스트 <span class="cnt" id="cntChecklist">0</span>
-      </button>
-      <button class="tab" id="tabReceipt" type="button" role="tab" aria-selected="false" data-tab="receipt">
-        영수증 내역 <span class="cnt" id="cntReceipt">0</span>
-      </button>
     </div>
 
     <div class="status-line" id="statusLine" role="status" aria-live="polite"></div>
@@ -789,7 +770,7 @@ function renderAll() {
   if (!recFiltered.length) {
     els.receiptPane.innerHTML = state.query
       ? '<div class="empty"><b>검색 결과가 없어요</b>다른 이름·번호·주소로 찾아보세요.</div>'
-      : '<div class="empty"><b>아직 발급된 영수증이 없어요</b>위의 <b style="display:inline">+ 새 영수증</b>으로 발급하면 여기에 바로 나타납니다.</div>';
+      : '<div class="empty"><b>아직 발급된 영수증이 없어요</b>위의 <b style="display:inline">+ 영수증 발급</b>을 누르면 여기에 바로 나타납니다.</div>';
   } else {
     els.receiptPane.innerHTML = recFiltered.map(receiptCardHtml).join("");
   }
