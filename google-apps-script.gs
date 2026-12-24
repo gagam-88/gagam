@@ -53,7 +53,7 @@ var HEADERS = [
 ];
 var STATUS_COL = 22;              // '상태' 열 (1-based · 23열 현장사진링크에 덮어쓰지 않도록 이 상수만 사용)
 var PHOTO_COL = 23;               // '현장사진링크' 열
-var MAX_PHOTOS = 3;               // 매물당 저장하는 현장 사진 최대 장수
+var MAX_PHOTOS = 5;               // 매물당 저장하는 현장 사진 최대 장수
 var STATUS_ACTIVE = "진행중";
 var STATUS_DONE = "계약완료";
 var STATUS_DEAL = "계약완료(계약매물)";

@@ -1363,7 +1363,7 @@ function detailHtml(detail) {
 function photoLinksHtml(it) {
   // v7 서버 응답의 photoUrls 배열 — v6 서버(photoUrls 없음)에서도 안전하게 동작
   const raw = Array.isArray(it && it.photoUrls) ? it.photoUrls : [];
-  const urls = raw.filter((u) => typeof u === "string" && /^https?:\/\//i.test(u.trim())).map((u) => u.trim()).slice(0, 3);
+  const urls = raw.filter((u) => typeof u === "string" && /^https?:\/\//i.test(u.trim())).map((u) => u.trim()).slice(0, 5);
   if (!urls.length) return "";
   let h = '<div class="photo-block" data-photo-urls="' + esc(urls.join("\n")) + '">';
   h += '<div class="photo-block-head">📷 현장 사진 ' + urls.length + "장</div><div class=\"photo-links\">";
@@ -1378,7 +1378,7 @@ function mediaHtml(url, label, extraUrls) {
   if (!url) return "";
   const id = driveIdFrom(url);
   const thumb = id ? ("https://drive.google.com/thumbnail?id=" + encodeURIComponent(id) + "&sz=w600") : "";
-  const extras = Array.isArray(extraUrls) ? extraUrls.filter((u) => typeof u === "string" && /^https?:\/\//i.test(u.trim())).map((u) => u.trim()).slice(0, 3) : [];
+  const extras = Array.isArray(extraUrls) ? extraUrls.filter((u) => typeof u === "string" && /^https?:\/\//i.test(u.trim())).map((u) => u.trim()).slice(0, 5) : [];
   const allUrls = [url].concat(extras);
   let h = '<div class="media" data-gallery-urls="' + esc(allUrls.join("\n")) + '">';
   if (thumb) {

@@ -448,8 +448,8 @@
 
   <!-- 현장 사진 -->
   <section class="card photo-card" aria-labelledby="photoTitle">
-    <h2 class="sec-title" id="photoTitle"><span class="bar"></span>현장 사진<small id="photoCount">0 / 3</small></h2>
-    <p class="photo-hint">집 볼 때 찍어 둔 현장 사진을 최대 3장까지 붙일 수 있어요. 첫 번째 사진이 요약 이미지의 대표 사진이 돼요.</p>
+    <h2 class="sec-title" id="photoTitle"><span class="bar"></span>현장 사진<small id="photoCount">0 / 5</small></h2>
+    <p class="photo-hint">집 볼 때 찍어 둔 현장 사진을 최대 5장까지 붙일 수 있어요. 첫 번째 사진이 요약 이미지의 대표 사진이 돼요.</p>
     <input type="file" id="photoCamInput" accept="image/*" capture="environment" hidden>
     <input type="file" id="photoInput" accept="image/*" multiple hidden>
     <div class="photo-btn-row">
@@ -581,7 +581,7 @@ const STORAGE_KEY = "gagam-checklist-v2";
 const LEGACY_KEY = "gagam-checklist-v1";
 const MAX_PROPS = 10;
 const MIN_PROPS = 3;
-const MAX_PHOTOS = 3;
+const MAX_PHOTOS = 5;
 const PHOTO_DB_NAME = "gagam-checklist-photos";
 const PHOTO_STORE = "photos";
 const PHOTO_MAX_SIDE = 960;
@@ -921,12 +921,12 @@ function renderPhotoSection() {
   const camBtn = document.getElementById("photoCamBtn");
   if (camBtn) {
     camBtn.disabled = full;
-    camBtn.textContent = full ? "3장 첨부 완료" : "📷 바로 찍기";
+    camBtn.textContent = full ? "5장 첨부 완료" : "📷 바로 찍기";
   }
   const addBtn = document.getElementById("photoAddBtn");
   if (addBtn) {
     addBtn.disabled = full;
-    addBtn.textContent = full ? "3장 첨부 완료" : "🖼️ 앨범 선택";
+    addBtn.textContent = full ? "5장 첨부 완료" : "🖼️ 앨범 선택";
   }
   grid.innerHTML = recs.map((rec, n) => `
     <figure class="photo-thumb" data-photo-id="${esc(rec.id)}">
@@ -1634,7 +1634,9 @@ async function buildSummaryCanvas(p, idx) {
   const PHOTO_GAP = 12;
   const PHOTO_H = loadedPhotos.length === 1 ? 420
                 : loadedPhotos.length === 2 ? 290
-                : loadedPhotos.length >= 3 ? (320 + PHOTO_GAP + 210)
+                : loadedPhotos.length === 3 ? (320 + PHOTO_GAP + 210)
+                : loadedPhotos.length === 4 ? (230 + PHOTO_GAP + 230)
+                : loadedPhotos.length >= 5 ? (290 + PHOTO_GAP + 200 + PHOTO_GAP + 200)
                 : 0;
 
   const W = 900, PAD = 56, INNER = W - PAD * 2;
@@ -1779,10 +1781,23 @@ async function buildSummaryCanvas(p, idx) {
     } else if (loadedPhotos.length === 2) {
       drawPhotoTile(loadedPhotos[0], PAD, y, halfW, 290, "현장 사진 1");
       drawPhotoTile(loadedPhotos[1], PAD + halfW + PHOTO_GAP, y, halfW, 290, "현장 사진 2");
-    } else {
+    } else if (loadedPhotos.length === 3) {
       drawPhotoTile(loadedPhotos[0], PAD, y, INNER, 320, "대표 사진 1");
       drawPhotoTile(loadedPhotos[1], PAD, y + 320 + PHOTO_GAP, halfW, 210, "현장 사진 2");
       drawPhotoTile(loadedPhotos[2], PAD + halfW + PHOTO_GAP, y + 320 + PHOTO_GAP, halfW, 210, "현장 사진 3");
+    } else if (loadedPhotos.length === 4) {
+      drawPhotoTile(loadedPhotos[0], PAD, y, halfW, 230, "대표 사진 1");
+      drawPhotoTile(loadedPhotos[1], PAD + halfW + PHOTO_GAP, y, halfW, 230, "현장 사진 2");
+      drawPhotoTile(loadedPhotos[2], PAD, y + 230 + PHOTO_GAP, halfW, 230, "현장 사진 3");
+      drawPhotoTile(loadedPhotos[3], PAD + halfW + PHOTO_GAP, y + 230 + PHOTO_GAP, halfW, 230, "현장 사진 4");
+    } else {
+      drawPhotoTile(loadedPhotos[0], PAD, y, INNER, 290, "대표 사진 1");
+      const r1y = y + 290 + PHOTO_GAP;
+      const r2y = r1y + 200 + PHOTO_GAP;
+      drawPhotoTile(loadedPhotos[1], PAD, r1y, halfW, 200, "현장 사진 2");
+      drawPhotoTile(loadedPhotos[2], PAD + halfW + PHOTO_GAP, r1y, halfW, 200, "현장 사진 3");
+      drawPhotoTile(loadedPhotos[3], PAD, r2y, halfW, 200, "현장 사진 4");
+      drawPhotoTile(loadedPhotos[4], PAD + halfW + PHOTO_GAP, r2y, halfW, 200, "현장 사진 5");
     }
     y += PHOTO_H + 14;
   }
