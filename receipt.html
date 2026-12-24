@@ -351,17 +351,13 @@
     <h2 class="sec-title" id="secOption"><span class="bar"></span>옵션 및 시설 <small>안전시설 확인</small></h2>
     <div class="opt-grid" role="group" aria-label="옵션 및 시설">
       <button type="button" class="chip" data-chips="options" data-val="에어컨" aria-pressed="false">에어컨</button>
+      <button type="button" class="chip" data-chips="options" data-val="냉장고" aria-pressed="false">냉장고</button>
       <button type="button" class="chip" data-chips="options" data-val="세탁기" aria-pressed="false">세탁기</button>
       <button type="button" class="chip" data-chips="options" data-val="가스레인지" aria-pressed="false">가스레인지</button>
+      <button type="button" class="chip" data-chips="options" data-val="인덕션" aria-pressed="false">인덕션</button>
+      <button type="button" class="chip" data-chips="options" data-val="전자레인지" aria-pressed="false">전자레인지</button>
       <button type="button" class="chip" data-chips="options" data-val="침대" aria-pressed="false">침대</button>
       <button type="button" class="chip" data-chips="options" data-val="옷장" aria-pressed="false">옷장</button>
-      <span class="fire-wrap">
-        <button type="button" class="chip" data-chips="options" data-val="화재감지기" aria-pressed="false">화재감지기</button>
-        <span class="fire-count"><input type="text" inputmode="numeric" maxlength="2" data-key="fireCount" placeholder="0" aria-label="화재감지기 개수"><b>개</b></span>
-      </span>
-      <button type="button" class="chip" data-chips="options" data-val="인덕션" aria-pressed="false">인덕션</button>
-      <button type="button" class="chip" data-chips="options" data-val="냉장고" aria-pressed="false">냉장고</button>
-      <button type="button" class="chip" data-chips="options" data-val="전자레인지" aria-pressed="false">전자레인지</button>
       <button type="button" class="chip" data-chips="options" data-val="책상" aria-pressed="false">책상</button>
       <button type="button" class="chip" data-chips="options" data-val="의자" aria-pressed="false">의자</button>
       <button type="button" class="chip" data-chips="options" data-val="기타" aria-pressed="false">기타</button>
@@ -369,6 +365,15 @@
     <div class="field" style="margin-top:11px;">
       <label for="optionEtc">기타 시설</label>
       <input id="optionEtc" type="text" data-key="optionEtc" maxlength="50" placeholder="예: 붙박이장, 식탁, 주차 1대">
+    </div>
+    <div class="field" style="margin-top:11px;">
+      <label>안전관리시설</label>
+      <div class="opt-grid" role="group" aria-label="안전관리시설">
+        <span class="fire-wrap">
+          <button type="button" class="chip" data-chips="options" data-val="화재감지기" aria-pressed="false">화재감지기</button>
+          <span class="fire-count"><input type="text" inputmode="numeric" maxlength="2" data-key="fireCount" placeholder="0" aria-label="화재감지기 개수"><b>개</b></span>
+        </span>
+      </div>
     </div>
   </section>
 
@@ -509,7 +514,7 @@ const OFFICE_ADDR = "대구광역시 수성구 청수로25길 48-18 (황금동 8
 const LEGAL_NOTICE = "본 영수증은 위 기재 금액의 수령 사실을 확인하는 문서이며, 계약의 해제·해지 및 위약금 등에 관한 사항은 별도 작성한 계약서의 약정과 관계 법령에 따릅니다.";
 
 const DRAFT_KEY = "gagam-receipt-draft-v1";
-const OPTION_ORDER = ["에어컨", "세탁기", "가스레인지", "침대", "옷장", "화재감지기", "인덕션", "냉장고", "전자레인지", "책상", "의자"];
+const OPTION_ORDER = ["에어컨", "냉장고", "세탁기", "가스레인지", "인덕션", "전자레인지", "침대", "옷장", "책상", "의자"];
 
 /* ── 유틸 ── */
 function digitsOnly(s) { return String(s == null ? "" : s).replace(/[^\d]/g, ""); }
@@ -835,15 +840,12 @@ function collectReceipt() {
   const includeLabels = labelsWithEtc(s.include, s.includeEtc);
   const options = [];
   OPTION_ORDER.forEach(name => {
-    if (name === "화재감지기") {
-      const cnt = Number(s.fireCount || 0);
-      if ((s.options || []).includes(name) || cnt > 0) options.push("화재감지기" + (cnt > 0 ? " " + cnt + "개" : ""));
-    } else if ((s.options || []).includes(name)) {
-      options.push(name);
-    }
+    if ((s.options || []).includes(name)) options.push(name);
   });
   const optEtc = String(s.optionEtc || "").trim();
   if ((s.options || []).includes("기타") || optEtc) options.push("기타" + (optEtc ? "(" + optEtc + ")" : ""));
+  const fireCnt = Number(s.fireCount || 0);
+  if ((s.options || []).includes("화재감지기") || fireCnt > 0) options.push("화재감지기" + (fireCnt > 0 ? " " + fireCnt + "개" : ""));
   return {
     payee: String(s.payee || "").trim(),
     amount: amount,
@@ -1165,15 +1167,15 @@ async function buildReceiptCanvas(d) {
 
   /* ▶ 옵션 및 시설 */
   addTitle("옵션 및 시설 (안전시설 확인)");
-  addChips(OPTION_ORDER.map(name => {
-    let label = name;
-    if (name === "화재감지기") {
-      const cnt = Number(state.fireCount || 0);
-      if (cnt > 0) label = name + " " + cnt + "개";
-    }
-    const on = (d.options || []).some(x => x === name || x.indexOf(name + " ") === 0);
-    return { label, on };
-  }).concat([{ label: "기타" + (String(state.optionEtc || "").trim() ? " · " + String(state.optionEtc).trim().slice(0, 14) : ""), on: (d.options || []).some(x => x.indexOf("기타") === 0) }]));
+  addChips(OPTION_ORDER.map(name => ({
+    label: name,
+    on: (d.options || []).some(x => x === name || x.indexOf(name + " ") === 0)
+  })).concat([{ label: "기타" + (String(state.optionEtc || "").trim() ? " · " + String(state.optionEtc).trim().slice(0, 14) : ""), on: (d.options || []).some(x => x.indexOf("기타") === 0) }]));
+  const fireCntPng = Number(state.fireCount || 0);
+  addChips([{
+    label: "화재감지기" + (fireCntPng > 0 ? " " + fireCntPng + "개" : ""),
+    on: (d.options || []).some(x => x.indexOf("화재감지기") === 0) || fireCntPng > 0
+  }], "안전관리시설");
 
   /* ▶ 임차인 */
   addTitle("임차인(매수인) 인적사항");
