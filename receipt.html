@@ -971,16 +971,20 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-/* ── 영수증 카드 PNG ── */
+/* ── 영수증 카드 PNG v6.3 ──
+   카톡 공유 시 글씨가 뭉개지지 않도록 A4 비율(약 1:1.45)·큰 글씨·고대비로 다시 잡음.
+   W=1240 · 섹션 제목 32px · 라벨 21px · 값 29px · 칩 22px */
 async function buildReceiptCanvas(d) {
   try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
   const wordmark = await loadImage("assets/gagam-wordmark.png");
 
-  const W = 900, PAD = 54, INNER = W - PAD * 2, SCALE = 1;
+  const W = 1240, PAD = 64, INNER = W - PAD * 2, SCALE = 1;
   const C = {
-    green: "#083224", gold: "#B89B5E", gold2: "#d8c191", goldDark: "#8a6d2c",
-    cream: "#F6F2E9", paper: "#FCFAF3", line: "#ddd5c3",
-    muted: "#63736a", faint: "#a2aca4", pale: "#f1ece0"
+    green: "#083224", green2: "#0d4433",
+    gold: "#B89B5E", gold2: "#d8c191", goldDark: "#7a5f22",
+    cream: "#F6F2E9", paper: "#FCFAF3", line: "#d6cdb8",
+    label: "#3b4f45", muted: "#3f5047", faint: "#9aa59d", pale: "#f1ece0",
+    chipOff: "#56655c", chipLine: "#c7bea8"
   };
   const F = "'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
   const mc = document.createElement("canvas").getContext("2d");
@@ -988,184 +992,232 @@ async function buildReceiptCanvas(d) {
   const wrap = (text, fn, maxW) => { mc.font = fn; return wrapLines(mc, String(text), maxW); };
   const valOf = (v) => (v == null || String(v).trim() === "") ? "" : String(v).trim();
 
+  /* 글자 크기 기준 (카톡 560px 축소본에서도 또렷하게 읽히는 크기) */
+  const FS = { label: 21, value: 29, title: 32, chip: 22, notice: 21, special: 23, issue: 26 };
+  const COL_GAP = 24;
+
   const blocks = [];
-  const halfW = (INNER - 24) / 2;
 
   /* 귀하 + 영수일 */
-  blocks.push({ h: 92, draw(ctx, y) {
-    ctx.fillStyle = C.goldDark; ctx.font = f(700, 14.5);
-    ctx.fillText("귀하", PAD, y + 15);
+  blocks.push({ h: 72, draw(ctx, y) {
+    ctx.fillStyle = C.goldDark; ctx.font = f(700, FS.label);
+    ctx.fillText("귀하", PAD, y + 19);
     const name = valOf(d.payee) || valOf(d.tenant.name);
     const txt = name ? (name + " 귀하") : "________________ 귀하";
-    let size = 32; ctx.font = f(900, size);
-    while (ctx.measureText(txt).width > INNER * 0.66 && size > 20) { size -= 2; ctx.font = f(900, size); }
-    ctx.fillStyle = C.green; ctx.fillText(txt, PAD, y + 56);
+    let size = 42; ctx.font = f(900, size);
+    while (ctx.measureText(txt).width > INNER * 0.62 && size > 24) { size -= 2; ctx.font = f(900, size); }
+    ctx.fillStyle = C.green; ctx.fillText(txt, PAD, y + 61);
     ctx.textAlign = "right";
-    ctx.fillStyle = C.muted; ctx.font = f(600, 16);
-    ctx.fillText("영수일  " + dateKR(d.receiptDate), W - PAD, y + 30);
+    ctx.fillStyle = C.label; ctx.font = f(700, 24);
+    ctx.fillText("영수일  " + dateKR(d.receiptDate), W - PAD, y + 42);
     ctx.textAlign = "left";
   }});
 
   /* 일금 박스 */
   const amt = Number(d.amount) || 0;
   const amtLine = (amt > 0 && d.amountFull) ? d.amountFull : "일금 — 원정";
-  blocks.push({ h: 116 + 26, draw(ctx, y) {
-    roundRect(ctx, PAD, y, INNER, 116, 16); ctx.fillStyle = C.green; ctx.fill();
-    ctx.strokeStyle = "rgba(184,155,94,.55)"; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.fillStyle = C.gold2; ctx.font = f(700, 15); ctx.fillText("일금", PAD + 28, y + 34);
-    let size = 34; ctx.font = f(900, size);
-    while (ctx.measureText(amtLine).width > INNER - 56 && size > 20) { size -= 2; ctx.font = f(900, size); }
-    ctx.fillStyle = amt > 0 ? C.cream : "rgba(246,242,233,.55)";
-    ctx.fillText(amtLine, PAD + 28, y + 76);
+  blocks.push({ h: 120, draw(ctx, y) {
+    roundRect(ctx, PAD, y + 4, INNER, 108, 18); ctx.fillStyle = C.green; ctx.fill();
+    ctx.strokeStyle = "rgba(184,155,94,.6)"; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.fillStyle = C.gold2; ctx.font = f(700, 22); ctx.fillText("일금", PAD + 30, y + 38);
+    let size = 40; ctx.font = f(900, size);
+    while (ctx.measureText(amtLine).width > INNER - 64 && size > 24) { size -= 2; ctx.font = f(900, size); }
+    ctx.fillStyle = amt > 0 ? C.cream : "rgba(246,242,233,.6)";
+    ctx.fillText(amtLine, PAD + 30, y + 82);
     if (amt > 0) {
-      ctx.textAlign = "right"; ctx.fillStyle = C.gold2; ctx.font = f(700, 19);
-      ctx.fillText("₩" + comma(amt), PAD + INNER - 28, y + 98);
+      ctx.textAlign = "right"; ctx.fillStyle = C.gold2; ctx.font = f(700, 26);
+      ctx.fillText("₩" + comma(amt), PAD + INNER - 30, y + 98);
       ctx.textAlign = "left";
     }
   }});
 
   /* 섹션 제목 */
-  const addTitle = (text) => blocks.push({ h: 54, draw(ctx, y) {
-    roundRect(ctx, PAD, y + 5, 5, 22, 2.5); ctx.fillStyle = C.gold; ctx.fill();
-    ctx.fillStyle = C.green; ctx.font = f(900, 21.5); ctx.fillText(text, PAD + 16, y + 25);
+  const addTitle = (text) => blocks.push({ h: 42, draw(ctx, y) {
+    roundRect(ctx, PAD, y + 7, 6, 27, 3); ctx.fillStyle = C.gold; ctx.fill();
+    ctx.fillStyle = C.green; ctx.font = f(900, FS.title); ctx.fillText(text, PAD + 18, y + 32);
     const tw = ctx.measureText(text).width;
-    const lx = PAD + 16 + tw + 16;
-    if (lx < W - PAD - 20) {
-      ctx.strokeStyle = "rgba(184,155,94,.5)"; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.moveTo(lx, y + 18.5); ctx.lineTo(W - PAD, y + 18.5); ctx.stroke();
+    const lx = PAD + 18 + tw + 18;
+    if (lx < W - PAD - 24) {
+      ctx.strokeStyle = "rgba(184,155,94,.55)"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(lx, y + 24); ctx.lineTo(W - PAD, y + 24); ctx.stroke();
     }
   }});
 
-  /* 라벨+값 행 (1칸=전체폭, 2칸=반반) */
+  /* 라벨+값 행 — 2열·3열 그리드
+     row = { cells:[{ label, value, w? }], inline?:true }
+     · stack  : 라벨 위 / 값 아래 (기본)
+     · inline : 라벨 옆에 값 한 줄 (주소·계좌·금액처럼 긴 값) */
   const addRows = (rows) => {
-    let total = 0;
     const laid = rows.map(row => {
-      const cells = row.map((cell, ci) => {
-        const colW = (row.length === 1) ? (cell.half ? halfW : INNER) : halfW;
-        const raw = valOf(cell.value);
-        const isEmpty = !raw;
-        const lines = wrap(isEmpty ? "—" : raw, f(isEmpty ? 500 : 700, 18.5), colW);
-        return { label: cell.label, lines, isEmpty, x: PAD + ci * (halfW + 24) };
+      const cellsIn = row.cells || row;
+      const inline = !!row.inline;
+      const weights = cellsIn.map(c => c.w || 1);
+      const wsum = weights.reduce((a, b) => a + b, 0);
+      const unit = (INNER - COL_GAP * (cellsIn.length - 1)) / wsum;
+      let x = PAD;
+      const cells = cellsIn.map((cell, ci) => {
+        const cw = unit * weights[ci];
+        const value = valOf(cell.value);
+        const isEmpty = !value;
+        const raw = isEmpty ? "—" : value;
+        const vFont = f(isEmpty ? 500 : 700, FS.value);
+        const lFont = f(700, FS.label);
+        let lw = 0, lines;
+        if (inline) {
+          mc.font = lFont; lw = mc.measureText(String(cell.label)).width;
+          lines = wrap(raw, vFont, Math.max(140, cw - lw - 14));
+        } else {
+          lines = wrap(raw, vFont, cw);
+        }
+        const out = { label: cell.label, lines, isEmpty, x, cw, lw };
+        x += cw + COL_GAP;
+        return out;
       });
       const maxLines = Math.max.apply(null, cells.map(c => c.lines.length));
-      const h = 20 + maxLines * 26 + 10;
-      total += h;
-      return { cells, h };
+      const h = (inline ? 46 : 62) + (maxLines - 1) * 36;
+      return { cells, inline, h };
     });
-    blocks.push({ h: total + 6, draw(ctx, y) {
+    const total = laid.reduce((s, r) => s + r.h, 0);
+    blocks.push({ h: total + 2, draw(ctx, y) {
       laid.forEach(row => {
         row.cells.forEach(c => {
-          ctx.fillStyle = C.muted; ctx.font = f(600, 13.5);
-          ctx.fillText(c.label, c.x, y + 13);
-          c.lines.forEach((ln, i) => {
-            ctx.fillStyle = c.isEmpty ? C.faint : C.green;
-            ctx.font = f(c.isEmpty ? 500 : 700, 18.5);
-            ctx.fillText(ln, c.x, y + 40 + i * 26);
-          });
+          ctx.fillStyle = C.label; ctx.font = f(700, FS.label);
+          if (row.inline) {
+            ctx.fillText(c.label, c.x, y + 33);
+            c.lines.forEach((ln, i) => {
+              ctx.fillStyle = c.isEmpty ? C.faint : C.green;
+              ctx.font = f(c.isEmpty ? 500 : 700, FS.value);
+              ctx.fillText(ln, c.x + c.lw + 14, y + 35 + i * 36);
+            });
+          } else {
+            ctx.fillText(c.label, c.x, y + 20);
+            c.lines.forEach((ln, i) => {
+              ctx.fillStyle = c.isEmpty ? C.faint : C.green;
+              ctx.font = f(c.isEmpty ? 500 : 700, FS.value);
+              ctx.fillText(ln, c.x, y + 55 + i * 36);
+            });
+          }
         });
         y += row.h;
       });
     }});
   };
 
-  /* 체크 칩 (선택 상태 그대로 표시) */
+  /* 체크 칩 (선택 상태 그대로 표시) · label 있으면 왼쪽에 인라인 */
   const addChips = (items, label) => {
-    const chipH = 36, gap = 8, padX = 14;
+    const chipH = 40, gap = 8, padX = 16;
+    mc.font = f(700, FS.label);
+    const labelW = label ? Math.ceil(mc.measureText(label).width) + 16 : 0;
+    const avail = INNER - labelW;
     const rows = [];
     let cur = [], curW = 0;
     items.forEach(it => {
       const txt = (it.on ? "✓ " : "") + it.label;
-      mc.font = f(700, 16);
-      const w = Math.max(54, Math.ceil(mc.measureText(txt).width) + padX * 2);
-      if (cur.length && curW + gap + w > INNER) { rows.push(cur); cur = []; curW = 0; }
+      mc.font = f(700, FS.chip);
+      const w = Math.max(60, Math.ceil(mc.measureText(txt).width) + padX * 2);
+      if (cur.length && curW + gap + w > avail) { rows.push(cur); cur = []; curW = 0; }
       cur.push({ txt, on: it.on, w });
       curW += (cur.length > 1 ? gap : 0) + w;
     });
     if (cur.length) rows.push(cur);
-    const labelH = label ? 24 : 0;
     const chipsH = rows.length * chipH + Math.max(0, rows.length - 1) * gap;
-    const h = labelH + chipsH;
-    blocks.push({ h: h + 14, draw(ctx, y) {
+    blocks.push({ h: chipsH + 8, draw(ctx, y) {
       if (label) {
-        ctx.fillStyle = C.muted; ctx.font = f(600, 13.5);
-        ctx.fillText(label, PAD, y + 13);
-        y += labelH;
+        ctx.fillStyle = C.label; ctx.font = f(700, FS.label);
+        ctx.fillText(label, PAD, y + 27);
       }
+      let ry = y;
       rows.forEach(row => {
-        let x = PAD;
+        let x = PAD + labelW;
         row.forEach(ch => {
-          roundRect(ctx, x, y, ch.w, chipH, 10);
-          if (ch.on) { ctx.fillStyle = C.green; ctx.fill(); ctx.strokeStyle = "rgba(184,155,94,.65)"; }
-          else { ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.strokeStyle = C.line; }
-          ctx.lineWidth = 1.3; ctx.stroke();
-          ctx.fillStyle = ch.on ? C.cream : "#98a39b";
-          ctx.font = f(ch.on ? 700 : 600, 16);
-          ctx.fillText(ch.txt, x + padX, y + 24);
+          roundRect(ctx, x, ry, ch.w, chipH, 10);
+          if (ch.on) { ctx.fillStyle = C.green; ctx.fill(); ctx.strokeStyle = "rgba(184,155,94,.75)"; }
+          else { ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.strokeStyle = C.chipLine; }
+          ctx.lineWidth = 1.6; ctx.stroke();
+          ctx.fillStyle = ch.on ? C.cream : C.chipOff;
+          ctx.font = f(700, FS.chip);
+          ctx.fillText(ch.txt, x + padX, ry + 28);
           x += ch.w + gap;
         });
-        y += chipH + gap;
+        ry += chipH + gap;
       });
     }});
   };
 
   /* 기본 안내 문구 */
   const addNotice = (text) => {
-    const lines = wrap(text, f(500, 15), INNER - 40);
-    const h = 52 + lines.length * 24;
+    const lines = wrap(text, f(500, FS.notice), INNER - 48);
+    const h = 62 + (lines.length - 1) * 30 + 16;
     blocks.push({ h: h + 8, draw(ctx, y) {
-      roundRect(ctx, PAD, y, INNER, h, 12); ctx.fillStyle = C.pale; ctx.fill();
-      roundRect(ctx, PAD, y, 5, h, 2.5); ctx.fillStyle = C.gold; ctx.fill();
-      ctx.fillStyle = C.goldDark; ctx.font = f(700, 13.5);
-      ctx.fillText("안내 사항", PAD + 20, y + 24);
-      ctx.fillStyle = C.muted; ctx.font = f(500, 15);
-      lines.forEach((ln, i) => ctx.fillText(ln, PAD + 20, y + 50 + i * 24));
+      roundRect(ctx, PAD, y, INNER, h, 14); ctx.fillStyle = C.pale; ctx.fill();
+      roundRect(ctx, PAD, y, 6, h, 3); ctx.fillStyle = C.gold; ctx.fill();
+      ctx.fillStyle = C.goldDark; ctx.font = f(700, FS.label);
+      ctx.fillText("안내 사항", PAD + 22, y + 30);
+      ctx.fillStyle = C.muted; ctx.font = f(500, FS.notice);
+      lines.forEach((ln, i) => ctx.fillText(ln, PAD + 22, y + 62 + i * 30));
     }});
   };
 
   /* 추가 특약 (입력한 경우) */
   const addSpecial = (text) => {
-    const lines = wrap(text, f(600, 17), INNER - 40);
-    const h = 50 + lines.length * 27 + 6;
+    const lines = wrap(text, f(600, FS.special), INNER - 48);
+    const h = 64 + (lines.length - 1) * 32 + 18;
     blocks.push({ h: h + 8, draw(ctx, y) {
-      roundRect(ctx, PAD, y, INNER, h, 12); ctx.fillStyle = "#ffffff"; ctx.fill();
-      ctx.strokeStyle = C.line; ctx.lineWidth = 1.2; ctx.stroke();
-      roundRect(ctx, PAD, y, 5, h, 2.5); ctx.fillStyle = C.gold; ctx.fill();
-      ctx.fillStyle = C.goldDark; ctx.font = f(700, 13.5);
-      ctx.fillText("추가 특약 · 확인사항", PAD + 20, y + 24);
-      ctx.fillStyle = C.green; ctx.font = f(600, 17);
-      lines.forEach((ln, i) => ctx.fillText(ln, PAD + 20, y + 52 + i * 27));
+      roundRect(ctx, PAD, y, INNER, h, 14); ctx.fillStyle = "#ffffff"; ctx.fill();
+      ctx.strokeStyle = C.line; ctx.lineWidth = 1.4; ctx.stroke();
+      roundRect(ctx, PAD, y, 6, h, 3); ctx.fillStyle = C.gold; ctx.fill();
+      ctx.fillStyle = C.goldDark; ctx.font = f(700, FS.label);
+      ctx.fillText("추가 특약 · 확인사항", PAD + 22, y + 30);
+      ctx.fillStyle = C.green; ctx.font = f(600, FS.special);
+      lines.forEach((ln, i) => ctx.fillText(ln, PAD + 22, y + 64 + i * 32));
     }});
   };
 
-  /* ▶ 부동산 계약 내용 */
+  /* ▶ 부동산 계약 내용 — 3열 그리드 + 주소 전체폭 */
   addTitle("부동산 계약 내용");
   addRows([
-    [{ label: "계약일", value: d.contractDate ? dateKR(d.contractDate) : "" }, { label: "거래구분", value: d.dealType }],
-    [{ label: "이사일", value: d.moveDate ? dateKR(d.moveDate) : "" }, { label: "계약기간", value: d.period }],
-    [{ label: "주소", value: d.address }],
-    [{ label: "층수/호실", value: d.unit }, { label: "구조/방향", value: d.structure }],
-    [{ label: "전용면적", value: d.area ? ("약 " + d.area + "㎡") : "" }, { label: "난방/사용연한", value: d.heating }],
-    [{ label: "승강기", value: d.elevator, half: true }]
+    { cells: [
+      { label: "계약일", value: d.contractDate ? dateKR(d.contractDate) : "" },
+      { label: "거래구분", value: d.dealType },
+      { label: "이사일", value: d.moveDate ? dateKR(d.moveDate) : "" }
+    ] },
+    { cells: [
+      { label: "계약기간", value: d.period, w: 1.25 },
+      { label: "전용면적", value: d.area ? ("약 " + d.area + "㎡") : "", w: 0.8 },
+      { label: "난방/사용연한", value: d.heating, w: 1.05 }
+    ] },
+    { cells: [
+      { label: "층수/호실", value: d.unit },
+      { label: "구조/방향", value: d.structure },
+      { label: "승강기", value: d.elevator }
+    ] },
+    { inline: true, cells: [{ label: "주소", value: d.address }] }
   ]);
 
   /* ▶ 계약 금액 */
   addTitle("계약 금액");
   addRows([
-    [{ label: "보증금(전세금)", value: d.deposit > 0 ? comma(d.deposit) + "원" : "" }, { label: "영수금액", value: d.amount > 0 ? comma(d.amount) + "원" : "" }]
+    { inline: true, cells: [
+      { label: "보증금(전세금)", value: d.deposit > 0 ? comma(d.deposit) + "원" : "" },
+      { label: "영수금액", value: d.amount > 0 ? comma(d.amount) + "원" : "" }
+    ] }
   ]);
   addChips(["가계약금", "계약금", "중도금", "잔금", "기타"].map(v => ({
     label: v,
     on: (d.receiptTypeList || []).some(x => x === v || x.indexOf(v + "(") === 0)
   })), "내용");
   addRows([
-    [{ label: "월세", value: d.monthly > 0 ? comma(d.monthly) + "원" : "" }, { label: "관리비", value: d.maintenance > 0 ? comma(d.maintenance) + "원" : "" }]
+    { inline: true, cells: [
+      { label: "월세", value: d.monthly > 0 ? comma(d.monthly) + "원" : "" },
+      { label: "관리비", value: d.maintenance > 0 ? comma(d.maintenance) + "원" : "" }
+    ] }
   ]);
   addChips(["수도", "인터넷", "기타"].map(v => ({
     label: v,
     on: (d.maintenanceIncludeList || []).some(x => x === v || x.indexOf(v + "(") === 0)
   })), "관리비 포함");
 
-  /* ▶ 옵션 및 시설 */
+  /* ▶ 옵션 및 시설 — 옵션 순서 → 기타 → 안전관리시설(화재감지기) */
   addTitle("옵션 및 시설 (안전시설 확인)");
   addChips(OPTION_ORDER.map(name => ({
     label: name,
@@ -1177,21 +1229,27 @@ async function buildReceiptCanvas(d) {
     on: (d.options || []).some(x => x.indexOf("화재감지기") === 0) || fireCntPng > 0
   }], "안전관리시설");
 
-  /* ▶ 임차인 */
+  /* ▶ 임차인 — 3열 그리드 + 주소 전체폭 */
   addTitle("임차인(매수인) 인적사항");
   addRows([
-    [{ label: "성명", value: d.tenant.name }, { label: "연락처", value: d.tenant.phone }],
-    [{ label: "주소", value: d.tenant.address }],
-    [{ label: "주민번호(사업자·법인번호)", value: d.tenant.rrn }]
+    { cells: [
+      { label: "성명", value: d.tenant.name },
+      { label: "연락처", value: d.tenant.phone },
+      { label: "주민번호(사업자·법인번호)", value: d.tenant.rrn }
+    ] },
+    { inline: true, cells: [{ label: "주소", value: d.tenant.address }] }
   ]);
 
-  /* ▶ 임대인 */
+  /* ▶ 임대인 — 3열 그리드 + 주소·계좌 전체폭 */
   addTitle("임대인(매도인) 인적사항");
   addRows([
-    [{ label: "성명", value: d.landlord.name }, { label: "연락처", value: d.landlord.phone }],
-    [{ label: "주소", value: d.landlord.address }],
-    [{ label: "계좌번호", value: d.landlord.account }],
-    [{ label: "주민번호", value: d.landlord.rrn, half: true }]
+    { cells: [
+      { label: "성명", value: d.landlord.name },
+      { label: "연락처", value: d.landlord.phone },
+      { label: "주민번호", value: d.landlord.rrn }
+    ] },
+    { inline: true, cells: [{ label: "주소", value: d.landlord.address }] },
+    { inline: true, cells: [{ label: "계좌번호", value: d.landlord.account }] }
   ]);
 
   /* ▶ 특약 */
@@ -1200,25 +1258,25 @@ async function buildReceiptCanvas(d) {
   if (d.specialTerms) addSpecial(d.specialTerms);
 
   /* ▶ 영수일·영수자 */
-  blocks.push({ h: 78, draw(ctx, y) {
-    ctx.strokeStyle = "rgba(184,155,94,.5)"; ctx.lineWidth = 1.2;
+  blocks.push({ h: 54, draw(ctx, y) {
+    ctx.strokeStyle = "rgba(184,155,94,.55)"; ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(PAD, y + 2); ctx.lineTo(W - PAD, y + 2); ctx.stroke();
-    ctx.fillStyle = C.goldDark; ctx.font = f(700, 14.5); ctx.fillText("영수일", PAD, y + 38);
-    ctx.fillStyle = C.green; ctx.font = f(700, 18.5); ctx.fillText(dateKR(d.receiptDate), PAD + 62, y + 38);
+    ctx.fillStyle = C.goldDark; ctx.font = f(700, FS.label); ctx.fillText("영수일", PAD, y + 38);
+    ctx.fillStyle = C.green; ctx.font = f(700, FS.issue); ctx.fillText(dateKR(d.receiptDate), PAD + 76, y + 38);
     ctx.textAlign = "right";
     const issuerTxt = (d.issuer || "____________") + "  (인)";
-    ctx.fillStyle = C.green; ctx.font = f(700, 18.5);
+    ctx.fillStyle = C.green; ctx.font = f(700, FS.issue);
     ctx.fillText(issuerTxt, W - PAD, y + 38);
     const iw = ctx.measureText(issuerTxt).width;
-    ctx.fillStyle = C.goldDark; ctx.font = f(700, 14.5);
-    ctx.fillText("영수자", W - PAD - iw - 12, y + 38);
+    ctx.fillStyle = C.goldDark; ctx.font = f(700, FS.label);
+    ctx.fillText("영수자", W - PAD - iw - 14, y + 38);
     ctx.textAlign = "left";
   }});
 
   /* 높이 계산 */
-  const HEADER_H = 166, FOOTER_H = 148, TOP = 32;
+  const HEADER_H = 132, FOOTER_H = OFFICE_REG_NO ? 128 : 108, TOP = 12, BOTTOM = 10;
   const contentH = blocks.reduce((s, b) => s + b.h, 0);
-  const H = Math.ceil(HEADER_H + TOP + contentH + 14 + FOOTER_H);
+  const H = Math.ceil(HEADER_H + TOP + contentH + BOTTOM + FOOTER_H);
 
   const canvas = document.createElement("canvas");
   canvas.width = W * SCALE; canvas.height = H * SCALE;
@@ -1232,20 +1290,20 @@ async function buildReceiptCanvas(d) {
   /* 헤더 */
   ctx.fillStyle = C.green; ctx.fillRect(0, 0, W, HEADER_H);
   ctx.fillStyle = C.gold; ctx.fillRect(0, 0, W, 10);
-  ctx.fillStyle = "rgba(184,155,94,.6)"; ctx.fillRect(0, HEADER_H - 2, W, 2);
+  ctx.fillStyle = "rgba(184,155,94,.65)"; ctx.fillRect(0, HEADER_H - 2, W, 2);
   if (wordmark) {
-    const wh = 42, ww = wordmark.width * (wh / wordmark.height);
-    ctx.drawImage(wordmark, PAD, 42, ww, wh);
+    const wh = 44, ww = wordmark.width * (wh / wordmark.height);
+    ctx.drawImage(wordmark, PAD, 32, ww, wh);
   } else {
-    ctx.fillStyle = C.gold; ctx.font = f(900, 30); ctx.fillText("GAGAM", PAD, 80);
+    ctx.fillStyle = C.gold; ctx.font = f(900, 34); ctx.fillText("GAGAM", PAD, 74);
   }
-  ctx.fillStyle = C.gold2; ctx.font = f(600, 11.5);
-  ctx.fillText("G A G A M   R E A L   E S T A T E", PAD, 112);
+  ctx.fillStyle = C.gold2; ctx.font = f(600, 13.5);
+  ctx.fillText("G A G A M   R E A L   E S T A T E", PAD, 99);
   ctx.textAlign = "right";
-  ctx.fillStyle = C.cream; ctx.font = f(900, 46);
-  ctx.fillText("영 수 증", W - PAD, 86);
-  ctx.fillStyle = C.gold2; ctx.font = f(600, 13);
-  ctx.fillText("R E C E I P T", W - PAD, 116);
+  ctx.fillStyle = C.cream; ctx.font = f(900, 50);
+  ctx.fillText("영 수 증", W - PAD, 76);
+  ctx.fillStyle = C.gold2; ctx.font = f(600, 14.5);
+  ctx.fillText("R E C E I P T", W - PAD, 104);
   ctx.textAlign = "left";
 
   /* 본문 */
@@ -1257,21 +1315,21 @@ async function buildReceiptCanvas(d) {
   ctx.fillStyle = C.green; ctx.fillRect(0, fy, W, FOOTER_H);
   ctx.fillStyle = C.gold; ctx.fillRect(0, fy, W, 2);
 
-  ctx.font = f(900, 21);
+  ctx.font = f(900, 26);
   const prefix = "+G-", rest = "  " + OFFICE_NAME;
   const wp = ctx.measureText(prefix).width, wr = ctx.measureText(rest).width;
   const fx = (W - (wp + wr)) / 2;
-  ctx.fillStyle = C.gold2; ctx.fillText(prefix, fx, fy + 44);
-  ctx.fillStyle = C.cream; ctx.fillText(rest, fx + wp, fy + 44);
+  ctx.fillStyle = C.gold2; ctx.fillText(prefix, fx, fy + 35);
+  ctx.fillStyle = C.cream; ctx.fillText(rest, fx + wp, fy + 35);
 
   ctx.textAlign = "center";
-  ctx.fillStyle = C.gold2; ctx.font = f(600, 15.5);
-  ctx.fillText("TEL: " + OFFICE_TEL, W / 2, fy + 76);
-  ctx.fillStyle = "rgba(246,242,233,.74)"; ctx.font = f(500, 14);
-  ctx.fillText(OFFICE_ADDR, W / 2, fy + 104);
+  ctx.fillStyle = C.gold2; ctx.font = f(700, 20);
+  ctx.fillText("TEL: " + OFFICE_TEL, W / 2, fy + 65);
+  ctx.fillStyle = "rgba(246,242,233,.86)"; ctx.font = f(500, 18);
+  ctx.fillText(OFFICE_ADDR, W / 2, fy + 90);
   if (OFFICE_REG_NO) {
-    ctx.fillStyle = "rgba(246,242,233,.6)"; ctx.font = f(500, 13);
-    ctx.fillText("등록번호: " + OFFICE_REG_NO, W / 2, fy + 128);
+    ctx.fillStyle = "rgba(246,242,233,.8)"; ctx.font = f(500, 17);
+    ctx.fillText("등록번호: " + OFFICE_REG_NO, W / 2, fy + 113);
   }
   ctx.textAlign = "left";
   ctx.fillStyle = C.gold; ctx.fillRect(0, H - 8, W, 8);
@@ -1290,16 +1348,25 @@ function blobToDataUrl(blob) {
     r.readAsDataURL(blob);
   });
 }
+const RECEIPT_PNG_MAX_BYTES = 600 * 1024; /* 600KB 넘으면 JPEG(0.92)로 자동 전환 — 카톡·Drive 모두 선명·빠르게 */
 async function makeReceiptImage(d) {
   const canvas = await buildReceiptCanvas(d);
-  const blob = await new Promise(res => canvas.toBlob(res, "image/png"));
+  let blob = await new Promise(res => canvas.toBlob(res, "image/png"));
   if (!blob) throw new Error("empty blob");
+  let ext = "png";
+  if (blob.size > RECEIPT_PNG_MAX_BYTES) {
+    const jpg = await new Promise(res => canvas.toBlob(res, "image/jpeg", 0.92));
+    if (jpg && jpg.size < blob.size) { blob = jpg; ext = "jpg"; }
+  }
   const dataUrl = await blobToDataUrl(blob);
-  return { blob, dataUrl };
+  return { blob, dataUrl, ext, width: canvas.width, height: canvas.height };
+}
+function receiptFileNameFor(d, ext) {
+  return buildReceiptFileName(d).replace(/\.png$/i, "." + (ext || "png"));
 }
 function setLastImage(blob, fileName) {
   lastBlob = blob;
-  lastFile = new File([blob], fileName, { type: "image/png" });
+  lastFile = new File([blob], fileName, { type: blob.type || "image/png" });
   if (lastUrl) { try { URL.revokeObjectURL(lastUrl); } catch (e) {} }
   lastUrl = URL.createObjectURL(blob);
   document.getElementById("previewImg").src = lastUrl;
@@ -1331,8 +1398,8 @@ async function saveReceipt() {
   btn.disabled = true; btn.classList.add("is-busy");
   try {
     btn.textContent = "영수증 이미지 만드는 중…";
-    const { blob, dataUrl } = await makeReceiptImage(d);
-    const fileName = buildReceiptFileName(d);
+    const { blob, dataUrl, ext } = await makeReceiptImage(d);
+    const fileName = receiptFileNameFor(d, ext);
     lastMeta = d;
     setLastImage(blob, fileName);
 
@@ -1386,8 +1453,8 @@ async function shareReceipt() {
   if (!(Number(d.amount) > 0)) { showToast("영수금액을 입력해 주세요."); return; }
   try {
     if (!lastFile || !lastMeta || JSON.stringify(lastMeta) !== JSON.stringify(d)) {
-      const { blob } = await makeReceiptImage(d);
-      const fileName = buildReceiptFileName(d);
+      const { blob, ext } = await makeReceiptImage(d);
+      const fileName = receiptFileNameFor(d, ext);
       lastMeta = d;
       setLastImage(blob, fileName);
     }
