@@ -564,13 +564,15 @@
 
 <script>
 /* ═══════════════════════════════════════════════════════════
-   가감 매물 체크리스트 v7
+   가감 매물 체크리스트 v8
    · 저장/공유: 회원가입 0, 서버비 0 (localStorage + Canvas + Web Share)
    · 고객 정보(이름·연락처)는 매물 1~10개 탭 전체에 공통 적용·자동 저장
    · 매물은 기본 3개 + '+ 매물 추가'로 최대 10개까지
-   · v7: 매물별 '현장 사진(최대 3장)' — Canvas 자동 리사이즈(최장변 960px · JPEG 0.75)
+   · v7: 매물별 '현장 사진(최대 5장)' — Canvas 자동 리사이즈(최장변 960px · JPEG 0.75)
      후 IndexedDB(gagam-checklist-photos / photos)에 저장, 첫 사진은 요약 PNG 대표 사진으로 삽입,
      '저장하기' payload 의 photos:[{fileName, dataUrl}] 로 함께 전송
+   · v8: 요약 이미지·공유·복사·저장하기 전부 sendChangedProperties() 한 파이프라인으로 통합 —
+     isSending 가드 · sentHashes 공유 · 항상 요약 PNG 첨부 → 중복 행 0 (서버 UPSERT 와 이중 안전망)
    · 구글 시트 연동: 아래 GOOGLE_SHEETS_ENDPOINT 에 Apps Script 웹앱 URL(/exec)을
      넣으면 '저장하기' 시 작성한 매물 중 새로 쓴 매물·내용이 바뀐 매물만 1건씩 JSON POST로 전송합니다.
      (이미 같은 내용으로 보낸 매물은 다시 보내지 않음 · 쓰기 전용 · 비어 있으면 내 폰 저장만 하고 아무 것도 전송하지 않음)
@@ -902,7 +904,7 @@ function buildPhotoFileName(p, idx, n) {
   return buildImageFileName(p, idx).replace(/\.png$/i, "") + "_현장" + String(n + 1).padStart(2, "0") + ".jpg";
 }
 
-/* 매물 1건의 현장 사진 payload: [{ fileName, dataUrl }] (최대 3장) */
+/* 매물 1건의 현장 사진 payload: [{ fileName, dataUrl }] (최대 5장) */
 function buildPhotosPayload(p, idx) {
   return photosOfProp(p).map((rec, n) => ({ fileName: buildPhotoFileName(p, idx, n), dataUrl: rec.dataUrl }));
 }
@@ -1448,19 +1450,68 @@ async function postToSheet(data) {
   }
 }
 
-/* 이미지·공유·복사 후 조용히 전송 (같은 내용이면 중복 전송하지 않음) */
-async function sendToSheetIfChanged() {
+/* 매물 1건 = POST 1건 — 저장하기·요약 이미지·공유·복사가 모두 이 파이프라인 하나를 쓴다.
+   · isSending 가드: 어느 버튼에서든 전송 중에 또 누르면 즉시 건너뜀 (빠른 더블탭·0.1초 차 더블클릭 차단)
+   · state.sentHashes: 매물별 내용 서명을 공유 → 같은 내용은 다시 보내지 않음
+   · 항상 buildSummaryCanvas 로 만든 요약 PNG(imageBase64)를 붙여 보냄 → 요약 이미지 없는 단독 전송 금지
+   · 저장하기 버튼은 disabled + aria-busy="true" 로 잠그고 "저장 중… (1/3)" 진행 표시 */
+let isSending = false;
+async function sendChangedProperties() {
+  if (isSending) return { busy: true };
   if (!GOOGLE_SHEETS_ENDPOINT) return { skipped: true };
-  const data = collectPayload();
-  if (!data.properties.length) return { empty: true };
-  const key = payloadKey(data);
-  if (key === lastSentKey) return { duplicate: true };
-  const res = await postToSheet(data);
-  if (res.ok) lastSentKey = key;
+  const targets = [];
+  let hasData = false;
+  state.props.forEach((p, i) => {
+    if (!propHasData(p)) return;
+    hasData = true;
+    const sig = propSignature(p, i);
+    if (state.sentHashes[i] !== sig) targets.push({ p: p, i: i, sig: sig }); // 새로 작성했거나 내용이 바뀐 매물만
+  });
+  if (!hasData) return { empty: true };
+  if (!targets.length) return { duplicate: true };
+  isSending = true;
+  const btn = document.getElementById("btnSave");
+  const label = document.getElementById("btnSaveLabel");
+  const defaultLabel = "저장하기 (내 폰 저장 · 담당자 전달)";
+  if (btn) { btn.disabled = true; btn.classList.add("is-busy"); btn.setAttribute("aria-busy", "true"); }
+  const savedAt = kstIso(new Date());
+  let sent = 0, images = 0;
+  try {
+    for (let k = 0; k < targets.length; k++) {
+      const p = targets[k].p, i = targets[k].i;
+      if (label) label.textContent = "저장 중… (" + (k + 1) + "/" + targets.length + ")";
+      let imageBase64 = "", imageFileName = "";
+      try {
+        const canvas = await buildSummaryCanvas(p, i);
+        imageBase64 = await canvasToPngDataUrl(canvas);
+        imageFileName = buildImageFileName(p, i);
+      } catch (e) { imageBase64 = ""; } // 이미지 실패해도 텍스트 기록은 전송
+      const data = buildSinglePayload(p, i, savedAt, k + 1, targets.length, imageBase64, imageFileName);
+      const res = await postToSheet(data);
+      if (res.ok) {
+        sent++; if (imageBase64) images++;
+        state.sentHashes[i] = targets[k].sig; // 전송 성공한 매물만 전송 완료로 기록
+        saveState();
+      }
+      if (k < targets.length - 1) await new Promise((r) => setTimeout(r, 300));
+    }
+  } finally {
+    isSending = false;
+    if (btn) { btn.disabled = false; btn.classList.remove("is-busy"); btn.removeAttribute("aria-busy"); }
+    if (label) label.textContent = defaultLabel;
+  }
+  return { ok: sent === targets.length, sent: sent, images: images, total: targets.length };
+}
+
+/* 이미지·공유·복사 후 조용히 전송 — saveAndSend 와 같은 파이프라인(요약 PNG 첨부 · sentHashes 공유 · isSending 가드).
+   이미 저장하기로 보낸 매물은 sentHashes 가 같아 건너뛰므로 중복 행이 생기지 않음. */
+async function sendToSheetIfChanged() {
+  const res = await sendChangedProperties();
+  if (res && res.ok && res.sent > 0) lastSentKey = payloadKey(collectPayload());
   return res;
 }
 
-/* ── 저장하기용: 요약 PNG(base64) 생성 + 매물 1건씩 순차 전송 ── */
+/* ── 요약 PNG 생성 + 매물 1건씩 순차 전송 ── */
 function sanitizeFilePart(s, fallback) {
   const cleaned = String(s == null ? "" : s)
     .replace(/[\\/:*?"<>|\r\n\t]+/g, "")
@@ -1533,66 +1584,28 @@ function buildSinglePayload(p, idx, savedAt, seq, total, imageBase64, imageFileN
 }
 
 /* 메인 버튼: 내 폰 저장 + 아직 안 보냈거나 내용이 바뀐 매물만 요약 PNG와 함께 1건씩 순차 전송 */
-let isSending = false;
 async function saveAndSend() {
   if (isSending) return; // 빠른 더블탭 방지
   saveState(true);
-  const btn = document.getElementById("btnSave");
-  const label = document.getElementById("btnSaveLabel");
-  const defaultLabel = "저장하기 (내 폰 저장 · 담당자 전달)";
   if (!GOOGLE_SHEETS_ENDPOINT) {
     showToast("내 폰에 저장했어요.");
     return;
   }
-  const targets = [];
-  let hasData = false;
-  state.props.forEach((p, i) => {
-    if (!propHasData(p)) return;
-    hasData = true;
-    const sig = propSignature(p, i);
-    if (state.sentHashes[i] !== sig) targets.push({ p: p, i: i, sig: sig }); // 새로 작성했거나 내용이 바뀐 매물만
-  });
-  if (!hasData) {
+  const res = await sendChangedProperties();
+  if (res.busy || res.skipped) return;
+  if (res.empty) {
     showToast("내 폰에 저장했어요. 체크한 매물이 있으면 함께 전달돼요.");
     return;
   }
-  if (!targets.length) {
+  if (res.duplicate) {
     showToast("변경된 내용이 없어 이미 담당자에게 전달돼 있어요.");
     return;
   }
-  isSending = true;
-  btn.disabled = true; btn.classList.add("is-busy");
-  const savedAt = kstIso(new Date());
-  let sent = 0, images = 0;
-  try {
-    for (let k = 0; k < targets.length; k++) {
-      const p = targets[k].p, i = targets[k].i;
-      label.textContent = "담당자에게 전달 중… (" + (k + 1) + "/" + targets.length + ")";
-      let imageBase64 = "", imageFileName = "";
-      try {
-        const canvas = await buildSummaryCanvas(p, i);
-        imageBase64 = await canvasToPngDataUrl(canvas);
-        imageFileName = buildImageFileName(p, i);
-      } catch (e) { imageBase64 = ""; } // 이미지 실패해도 텍스트 기록은 전송
-      const data = buildSinglePayload(p, i, savedAt, k + 1, targets.length, imageBase64, imageFileName);
-      const res = await postToSheet(data);
-      if (res.ok) {
-        sent++; if (imageBase64) images++;
-        state.sentHashes[i] = targets[k].sig; // 전송 성공한 매물만 전송 완료로 기록
-        saveState();
-      }
-      if (k < targets.length - 1) await new Promise((r) => setTimeout(r, 300));
-    }
-  } finally {
-    isSending = false;
-    btn.disabled = false; btn.classList.remove("is-busy");
-    label.textContent = defaultLabel;
-  }
-  if (sent === targets.length) {
+  if (res.ok) {
     lastSentKey = payloadKey(collectPayload());
-    showToast(images ? ("내 폰에 저장하고 담당자에게 전달했어요. (요약 이미지 " + images + "장)") : "내 폰에 저장하고 담당자에게 전달했어요.");
-  } else if (sent > 0) {
-    showToast(sent + "/" + targets.length + "개만 전달됐어요. 다시 시도해 주세요.");
+    showToast(res.images ? ("내 폰에 저장하고 담당자에게 전달했어요. (요약 이미지 " + res.images + "장)") : "내 폰에 저장하고 담당자에게 전달했어요.");
+  } else if (res.sent > 0) {
+    showToast(res.sent + "/" + res.total + "개만 전달됐어요. 다시 시도해 주세요.");
   } else {
     showToast("내 폰에는 저장했어요. 전달은 다시 시도해 주세요.");
   }
@@ -1628,7 +1641,7 @@ function loadImage(src) {
 async function buildSummaryCanvas(p, idx) {
   try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
   const wordmark = await loadImage("assets/gagam-wordmark.png");
-  // v7.2: 첨부된 현장 사진 전부 (1장·2장·3장 자동 콜라주!)
+  // v7.3: 첨부된 현장 사진 전부 (1~5장 자동 콜라주!)
   const allPhotoRecs = photosOfProp(p);
   const loadedPhotos = (await Promise.all(allPhotoRecs.map((rec) => loadImage(rec.dataUrl)))).filter(Boolean).slice(0, MAX_PHOTOS);
   const PHOTO_GAP = 12;
@@ -1693,7 +1706,7 @@ async function buildSummaryCanvas(p, idx) {
   H += nameLines.length * 44 + 10;
   font(700, 18); H += 30;        // 유형
   if (addrLines.length) H += 10 + addrLines.length * 30;
-  if (loadedPhotos.length) H += PHOTO_H + 14; // v7.2 현장 사진 1~3장 콜라주
+  if (loadedPhotos.length) H += PHOTO_H + 14; // v7.3 현장 사진 1~5장 콜라주
   H += 26;                       // 구분선 여백
   H += priceRows.length * 34 + (priceRows.length ? 16 : 0);
   H += 96;                       // 카운트 박스
@@ -1754,7 +1767,7 @@ async function buildSummaryCanvas(p, idx) {
   }
   y += 14;
 
-  // v7.2: 현장 사진 1~3장 자동 콜라주 (1장 크게 · 2장 좌우 · 3장 위1+아래2)
+  // v7.3: 현장 사진 1~5장 자동 콜라주 (1장 크게 · 2장 좌우 · 3장 위1+아래2 · 4장 2x2 · 5장 위1+2x2)
   if (loadedPhotos.length) {
     const drawPhotoTile = (img, x, ty, w, h, tagText) => {
       ctx.save();

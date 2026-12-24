@@ -1,6 +1,6 @@
 /**
  * ═══════════════════════════════════════════════════════════════
- *  가감 웹 v7 — Google Apps Script (웹앱 doPost)
+ *  가감 웹 v8 — Google Apps Script (웹앱 doPost)
  *  · v4: 관리자 조회 (admin_list)
  *  · v5: 관리자 삭제 (admin_delete) — 행 1개 삭제 + Drive 이미지 휴지통
  *  · v6: 계약 완료 보관함 — 시트1 22열 '상태' 자동 추가
@@ -8,11 +8,21 @@
  *        · admin_reopen  : 같은 방문묶음(또는 요청 행) 전체를 '진행중'으로 복귀
  *        · admin_list 체크리스트 항목에 status 포함
  *  · v7: 현장 사진 첨부 — 시트1 23열 '현장사진링크' 자동 추가
- *        · handleChecklist_: properties[].photos[{ fileName, dataUrl }] (최대 3장)를
+ *        · handleChecklist_: properties[].photos[{ fileName, dataUrl }] (최대 5장)를
  *          Drive 비공개 폴더(PHOTO_FOLDER)에 저장해 23열에 줄바꿈(\n)으로 기록
  *        · admin_list: 체크리스트 항목에 photoUrls(유효 http(s) 링크 배열) 반환
  *        · admin_delete: 21열 요약 이미지 + 23열 현장 사진들 모두 Drive 휴지통 이동
- *        · doGet "gagam-web-v7"
+ *  · v8: 체크리스트 중복 저장 방지(UPSERT) + 현장 사진 최대 5장
+ *        · handleChecklist_ 에 LockService.getScriptLock() (tryLock 25000ms · finally releaseLock)
+ *          을 직접 잡아 0.1초 차 동시 더블클릭까지 직렬화
+ *        · 같은 방문묶음ID(clientId, 비어 있지 않고 trim 일치) + 같은 매물번호
+ *          (정규화 키: 2 · "2" · "02" · "매물 2" → 모두 "2") 의 기존 행이 시트에 있으면
+ *          appendRow 하지 않고 그 기존 행(여러 개면 가장 마지막 = 최신 매칭 행)을 제자리 덮어쓰기(update)
+ *            - 새 요청에 요약 이미지가 없으면(link 빈값·저장 실패) 기존 21열 '이미지링크' 보존
+ *            - 새 요청에 현장 사진이 없으면 기존 23열 '현장사진링크' 보존
+ *            - 기존 22열 '상태' 가 비어 있지 않으면(계약완료 등) 기존 상태 보존
+ *          응답에 mode("inserted" | "updated" | "mixed") · row · results[{row, mode, propNo}] 반환
+ *        · doGet "gagam-web-v8"
  *  ■ v6.2 수정 포함: handleAdminStatus_ 는 getDisplayValues()로 읽어 날짜 문자열이
  *    표시값과 정확히 일치 (계약 완료 ROW_MISMATCH 버그 수정).
  *  관리자 동작(조회·삭제·완료·복귀)은 모두 ADMIN_PIN 검증 후에만 실행됩니다.
@@ -92,6 +102,22 @@ function sanitizeFileName_(name) {
   var s = text_(name).replace(/[\\\/:*?"<>|\r\n\t]+/g, "_").replace(/\s+/g, " ");
   if (s.length > 120) s = s.slice(0, 120);
   return s;
+}
+
+/** 매물번호 정규화 키 (v8 UPSERT 매칭용)
+ *  숫자 2 · 문자열 "2" · "02" · "매물 2" · "매물2" → 모두 "2" (숫자 아니면 trim 문자열) */
+function propNoKey_(v) {
+  var s = text_(v).replace(/^매물\s*/i, "").replace(/,/g, "").trim();
+  if (!s) return "";
+  if (/^-?\d+(\.\d+)?$/.test(s)) return String(Number(s));
+  return s;
+}
+
+/** 매물번호 실제 기록값: 정규화 숫자, 숫자가 아니면 순번(idx + 1) */
+function propNoValue_(v, idx) {
+  var k = propNoKey_(v);
+  var n = Number(k);
+  return (k !== "" && isFinite(n)) ? n : (idx + 1);
 }
 
 /** ISO 시각(예: 2026-12-24T10:30:15+09:00)을 한국시간 "YYYY-MM-DD HH:MM:SS"로 */
@@ -275,7 +301,7 @@ function buildRow_(p, idx, savedAt, clientId, customer, imageLink, photoLinks) {
     clientId,
     text_(customer && customer.name),
     text_(customer && customer.phone),
-    p.no ? Number(p.no) : (idx + 1),
+    propNoValue_(p.no, idx),
     typeName,
     text_(p.name) || ("매물 " + (idx + 1)),
     text_(p.address),
@@ -301,87 +327,170 @@ function defaultChecklistFileName_(p, idx, customer, savedAt) {
   var ymd = String(savedAt || "").slice(0, 10).replace(/-/g, "");
   if (!ymd) ymd = stampKst_(new Date());
   var who = text_(customer && customer.name).replace(/\s+/g, "") || "고객";
-  var no = pad2_((p.no ? Number(p.no) : (idx + 1)));
+  var no = pad2_(propNoValue_(p.no, idx));
   var nm = (text_(p.name) || ("매물" + (idx + 1))).replace(/[\s\\\/:*?"<>|]+/g, "");
   return ymd + "_" + who + "_" + no + "_" + nm + ".png";
 }
 
-/** 체크리스트 저장 처리 (POST 1건에 매물 1개 + 그 매물 요약 PNG + 현장 사진 최대 3장) */
-function handleChecklist_(data) {
-  var props = Array.isArray(data.properties) ? data.properties : [];
-  if (!props.length) return { ok: true, rows: 0, images: 0, photos: 0, note: "no properties" };
-
-  var sheet = getChecklistSheet_();
-  var savedAt = formatKst_(data.savedAt || new Date());
-  var clientId = text_(data.clientId);
-  var customer = (data.customer && typeof data.customer === "object") ? data.customer : {};
-
-  var rows = [];
-  var imageCount = 0;
-  var photoCount = 0;
-  var imageErrors = [];
-  var photoErrors = [];
-  for (var i = 0; i < props.length; i++) {
-    var p = props[i] || {};
-    var link = "";
-    if (text_(p.imageBase64)) {
-      try {
-        link = saveImageToDrive_(
-          p.imageBase64,
-          text_(p.imageFileName) || defaultChecklistFileName_(p, i, customer, savedAt),
-          CHECK_IMAGE_FOLDER
-        );
-        if (link) imageCount++;
-      } catch (imgErr) {
-        imageErrors.push(String(imgErr));
-        link = "이미지 저장 실패: " + String(imgErr);
-      }
-    }
-
-    // v7: 현장 사진 (최대 3장) → Drive 비공개 폴더에 저장 → 23열에 줄바꿈으로 기록
-    var photos = Array.isArray(p.photos) ? p.photos : [];
-    var photoLinks = [];
-    for (var j = 0; j < photos.length && photoLinks.length < MAX_PHOTOS; j++) {
-      var ph = photos[j] || {};
-      var phData = text_(ph.dataUrl);
-      if (!phData) continue;
-      var baseName = defaultChecklistFileName_(p, i, customer, savedAt).replace(/\.png$/i, "");
-      var phName = text_(ph.fileName);
-      if (!phName) {
-        var phExt = /^data:image\/png/i.test(phData) ? "png" : "jpg";
-        phName = baseName + "_현장" + pad2_(photoLinks.length + 1) + "." + phExt;
-      }
-      try {
-        var phLink = saveImageToDrive_(phData, phName, PHOTO_FOLDER);
-        if (phLink) { photoLinks.push(phLink); photoCount++; }
-      } catch (phErr) {
-        photoErrors.push(String(phErr));
-      }
-    }
-
-    rows.push(buildRow_(p, i, savedAt, clientId, customer, link, photoLinks.join("\n")));
+/**
+ * 시트1 에서 (방문묶음ID + 매물번호 정규화 키) → 가장 마지막(최신) 매칭 행의 번호와 기존 표시값 맵 (v8 UPSERT)
+ * · 기존 값 보존 판단용: 21열 이미지링크(인덱스 20) · 22열 상태(STATUS_COL-1) · 23열 현장사진링크(PHOTO_COL-1)
+ * · clientId 가 비었거나 매물번호 키가 비면 매칭하지 않음
+ */
+function buildExistingChecklistIndex_(sheet) {
+  var map = {};
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return map;
+  var values = sheet.getRange(2, 1, lastRow - 1, HEADERS.length).getDisplayValues();
+  for (var i = 0; i < values.length; i++) {
+    var r = values[i];
+    if (!text_(r[0]) && !text_(r[2])) continue;
+    var cid = text_(r[1]);
+    var key = propNoKey_(r[4]);
+    if (!cid || !key) continue;
+    map[cid + "\u0000" + key] = { row: i + 2, values: r };
   }
+  return map;
+}
 
-  var startRow = sheet.getLastRow() + 1;
-  sheet.getRange(startRow, 1, rows.length, HEADERS.length).setValues(rows);
-
-  // 보증금·월세·관리비·매매가(I~L열) 천 단위 콤마 / 항목별상세~현장사진링크(Q~W열) 줄바꿈
+/** 체크리스트 1행 서식 — 보증금·월세·관리비·매매가(I~L열) 천 단위 콤마 / 항목별상세~현장사진링크(Q~W열) 줄바꿈 */
+function formatChecklistRow_(sheet, rowNum) {
   try {
-    sheet.getRange(startRow, 9, rows.length, 4).setNumberFormat("#,##0");
-    sheet.getRange(startRow, 17, rows.length, 7).setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
+    sheet.getRange(rowNum, 9, 1, 4).setNumberFormat("#,##0");
+    sheet.getRange(rowNum, 17, 1, 7).setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
   } catch (fmtErr) { /* 서식은 실패해도 데이터는 이미 기록됨 */ }
+}
 
-  return {
-    ok: true,
-    rows: rows.length,
-    images: imageCount,
-    photos: photoCount,
-    clientId: clientId,
-    seq: data.seq || 1,
-    totalProperties: data.totalProperties || props.length,
-    imageErrors: imageErrors,
-    photoErrors: photoErrors
-  };
+/**
+ * 체크리스트 저장 처리 (POST 1건에 매물 1개 + 그 매물 요약 PNG + 현장 사진 최대 5장)
+ * · v8: LockService.getScriptLock() tryLock(25000) 으로 동시 더블클릭까지 직렬화 (finally releaseLock)
+ * · v8: 같은 방문묶음ID(clientId) + 같은 매물번호 의 기존 행이 있으면 append 하지 않고
+ *       그 행(여러 개면 가장 마지막 = 최신 매칭 행)을 제자리 덮어쓰기(UPSERT)
+ *       - 새 요청에 요약 이미지가 없으면 기존 21열 이미지링크 보존
+ *       - 새 요청에 현장 사진이 없으면 기존 23열 현장사진링크 보존
+ *       - 기존 22열 상태가 비어 있지 않으면(계약완료 등) 기존 상태 보존
+ */
+function handleChecklist_(data) {
+  var lock = LockService.getScriptLock();
+  var locked = false;
+  try {
+    locked = lock.tryLock(25000);
+    if (!locked) return { ok: false, error: "LOCK_TIMEOUT" };
+
+    var props = Array.isArray(data.properties) ? data.properties : [];
+    if (!props.length) return { ok: true, rows: 0, images: 0, photos: 0, note: "no properties" };
+
+    var sheet = getChecklistSheet_();
+    var savedAt = formatKst_(data.savedAt || new Date());
+    var clientId = text_(data.clientId);
+    var customer = (data.customer && typeof data.customer === "object") ? data.customer : {};
+
+    // v8 UPSERT: 같은 방문묶음ID + 매물번호 키의 기존 행을 한 번에 읽어 둔다 (쓰기는 이 아래에서만)
+    var existingIndex = buildExistingChecklistIndex_(sheet);
+
+    var results = [];
+    var inserted = 0;
+    var updated = 0;
+    var imageCount = 0;
+    var photoCount = 0;
+    var imageErrors = [];
+    var photoErrors = [];
+    for (var i = 0; i < props.length; i++) {
+      var p = props[i] || {};
+      var link = "";
+      if (text_(p.imageBase64)) {
+        try {
+          link = saveImageToDrive_(
+            p.imageBase64,
+            text_(p.imageFileName) || defaultChecklistFileName_(p, i, customer, savedAt),
+            CHECK_IMAGE_FOLDER
+          );
+          if (link) imageCount++;
+        } catch (imgErr) {
+          imageErrors.push(String(imgErr));
+          link = "이미지 저장 실패: " + String(imgErr);
+        }
+      }
+
+      // v7/v8: 현장 사진 (최대 5장) → Drive 비공개 폴더에 저장 → 23열에 줄바꿈으로 기록
+      var photos = Array.isArray(p.photos) ? p.photos : [];
+      var photoLinks = [];
+      for (var j = 0; j < photos.length && photoLinks.length < MAX_PHOTOS; j++) {
+        var ph = photos[j] || {};
+        var phData = text_(ph.dataUrl);
+        if (!phData) continue;
+        var baseName = defaultChecklistFileName_(p, i, customer, savedAt).replace(/\.png$/i, "");
+        var phName = text_(ph.fileName);
+        if (!phName) {
+          var phExt = /^data:image\/png/i.test(phData) ? "png" : "jpg";
+          phName = baseName + "_현장" + pad2_(photoLinks.length + 1) + "." + phExt;
+        }
+        try {
+          var phLink = saveImageToDrive_(phData, phName, PHOTO_FOLDER);
+          if (phLink) { photoLinks.push(phLink); photoCount++; }
+        } catch (phErr) {
+          photoErrors.push(String(phErr));
+        }
+      }
+
+      var propKey = propNoKey_(propNoValue_(p.no, i));
+      var matchKey = (clientId && propKey) ? (clientId + "\u0000" + propKey) : "";
+      var existing = matchKey ? existingIndex[matchKey] : null;
+
+      if (existing) {
+        // 기존 행 제자리 덮어쓰기 — 새 요청에 없는 값(요약 이미지·현장 사진·상태)은 기존 값 보존
+        var old = existing.values || [];
+        var finalLink = text_(link);
+        if ((!finalLink || /^이미지 저장 실패:/.test(finalLink)) && text_(old[20])) finalLink = text_(old[20]);
+        var newPhotoCell = photoLinks.join("\n");
+        var finalPhotoCell = newPhotoCell || text_(old[PHOTO_COL - 1]);
+        var row = buildRow_(p, i, savedAt, clientId, customer, finalLink, finalPhotoCell);
+        var oldStatus = text_(old[STATUS_COL - 1]);
+        if (oldStatus) row[STATUS_COL - 1] = oldStatus; // 계약완료 등 기존 상태를 '진행중'으로 되돌리지 않음
+
+        sheet.getRange(existing.row, 1, 1, HEADERS.length).setValues([row]);
+        formatChecklistRow_(sheet, existing.row);
+        updated++;
+        results.push({ row: existing.row, mode: "updated", propNo: propKey });
+      } else {
+        var newRow = buildRow_(p, i, savedAt, clientId, customer, link, photoLinks.join("\n"));
+        var writeRow = sheet.getLastRow() + 1;
+        sheet.getRange(writeRow, 1, 1, HEADERS.length).setValues([newRow]);
+        formatChecklistRow_(sheet, writeRow);
+        inserted++;
+        results.push({ row: writeRow, mode: "inserted", propNo: propKey });
+        if (matchKey) {
+          existingIndex[matchKey] = {
+            row: writeRow,
+            values: newRow.map(function (v) { return (v == null) ? "" : String(v); })
+          };
+        }
+      }
+    }
+
+    var mode = (updated === 0) ? "inserted" : (inserted === 0 ? "updated" : "mixed");
+    var lastResult = results.length ? results[results.length - 1] : { row: 0, mode: mode };
+    return {
+      ok: true,
+      rows: results.length,
+      inserted: inserted,
+      updated: updated,
+      mode: mode,
+      row: lastResult.row,
+      results: results,
+      images: imageCount,
+      photos: photoCount,
+      clientId: clientId,
+      seq: data.seq || 1,
+      totalProperties: data.totalProperties || props.length,
+      imageErrors: imageErrors,
+      photoErrors: photoErrors
+    };
+  } catch (err) {
+    return { ok: false, error: String(err) };
+  } finally {
+    try { if (locked) lock.releaseLock(); } catch (ignore) {}
+  }
 }
 
 // ── 영수증 ────────────────────────────────────────────────────
@@ -773,7 +882,7 @@ function handleAdminStatus_(data, done) {
 // ── 웹앱 진입점 ───────────────────────────────────────────────
 /** 상태 확인용 (GET) — 데이터는 절대 반환하지 않음 */
 function doGet() {
-  return json_({ ok: true, service: "gagam-web-v7", mode: "write-only + admin(read/delete/status/photos)" });
+  return json_({ ok: true, service: "gagam-web-v8", mode: "write-only + admin(read/delete/status/photos) · upsert" });
 }
 
 /** POST: admin_list → 조회 / admin_delete·admin_complete·admin_reopen → 관리자 변경 / data.type === "receipt" → 영수증 / 그 외 → 체크리스트 */
@@ -812,17 +921,30 @@ function doPost(e) {
     }
   }
 
-  var lock = LockService.getScriptLock();
-  try {
-    lock.waitLock(20000);
-
-    if (data && data.type === "receipt") {
+  // 영수증은 여기서 잠금을 잡고 처리
+  // (v8: 체크리스트는 handleChecklist_ 내부에서 tryLock(25000)으로 직접 잠궠 UPSERT 를 직렬화 —
+  //      바깥에서 이중으로 잠그지 않아 tryLock 실패 오탐을 막음)
+  if (data && data.type === "receipt") {
+    var lock = LockService.getScriptLock();
+    try {
+      lock.waitLock(20000);
       return json_(handleReceipt_(data));
+    } catch (err) {
+      return json_({ ok: false, error: String(err) });
+    } finally {
+      try { lock.releaseLock(); } catch (ignore) {}
     }
+  }
+
+  // 체크리스트 저장(v8) — handleChecklist_ 가 LockService.getScriptLock().tryLock(25000) 직접 잠금
+  try {
     return json_(handleChecklist_(data));
   } catch (err) {
     return json_({ ok: false, error: String(err) });
-  } finally {
-    try { lock.releaseLock(); } catch (ignore) {}
   }
+}
+
+/** Drive 권한 재승인용 테스트 함수 — Apps Script 편집기에서 실행하면 Drive 접근 권한 승인 창이 뜸 (실제 데이터는 건드리지 않음) */
+function allowDrive() {
+  DriveApp.createFolder("_test").setTrashed(true);
 }

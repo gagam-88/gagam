@@ -1,3 +1,33 @@
+# 가감 웹 v8 (가감공인중개사사무소)
+
+## v8 변경점 (2026-12-24) — 체크리스트 중복 저장 방지(UPSERT) · 현장 사진 5장 확대
+
+- **버그 수정 배경**: `임현우 (010-5544-4444)` 고객의 `02 황금빌` 행이 두 번 저장됨 — ① `요약 이미지` 버튼의 조용한 `sendToSheetIfChanged()`가 **요약 이미지 없이** 먼저 POST(요약이미지링크 빈칸) → ② `저장하기`의 `saveAndSend()`가 요약 이미지와 함께 다시 POST(서버가 무조건 append).
+- **`google-apps-script.gs` → v8**
+  - `handleChecklist_` 에 **`LockService.getScriptLock().tryLock(25000)`** 직접 적용(`finally`에서 `releaseLock`) → 0.1초 차 동시 더블클릭까지 직렬화. 실패 시 `{ ok:false, error:"LOCK_TIMEOUT" }`.
+  - **UPSERT**: 같은 `방문묶음ID(clientId)`(trim 일치, 비어 있지 않음) + 같은 `매물번호`(정규화 키 `propNoKey_`: `2` · `"2"` · `"02"` · `"매물 2"` → 모두 `"2"`) 의 기존 행이 있으면 `append` 하지 않고 **그 행(여러 개면 가장 마지막 = 최신 매칭 행)을 제자리 덮어쓰기**.
+    - 새 요청에 요약 이미지가 없으면(빈값·저장 실패) 기존 **21열 `이미지링크` 보존**
+    - 새 요청에 현장 사진이 없으면 기존 **23열 `현장사진링크` 보존** (새 photos 가 오면 새 링크로 교체)
+    - 기존 **22열 `상태`** 가 비어 있지 않으면(`계약완료` 등) 기존 상태 보존 — `진행중`으로 되돌리지 않음
+  - 응답에 `mode: "inserted" | "updated" | "mixed"`, `row`, `inserted`, `updated`, `results:[{row, mode, propNo}]` 추가.
+  - `MAX_PHOTOS = 5` (현장 사진 최대 3장 → **5장**) · 주석 문구 정리.
+  - `handleAdminStatus_` · `handleAdminDelete_` · `readChecklistForAdmin_` 모두 `getDisplayValues()` 유지.
+  - `var ADMIN_PIN = "";` 빈칸 유지(하드코딩 없음) · 하단에 `function allowDrive() { DriveApp.createFolder("_test").setTrashed(true); }` 추가(Drive 권한 재승인용).
+  - `doGet` → `{ ok: true, service: "gagam-web-v8", ... }`.
+- **`index.html` (고객 체크리스트)**
+  - 전송 경로를 **`sendChangedProperties()` 하나로 통합**: `저장하기`·`요약 이미지`·`공유하기`·`결과 복사`·모달 다운로드/공유 버튼 모두 같은 파이프라인을 사용.
+    - `isSending` 가드 공유 → 어느 버튼에서든 전송 중에 또 누르면 즉시 건너뜀
+    - `state.sentHashes` 공유 → 이미 보낸 매물은 다음 버튼에서도 다시 보내지 않음(요약 이미지 먼저 → 저장하기 눌러도 행 1개)
+    - 항상 `buildSummaryCanvas` 요약 PNG(`imageBase64`)를 붙여 전송 → **요약 이미지 없는 단독 POST 0건**
+  - `saveAndSend()` 전송 중 **`btnSave.disabled = true` · `aria-busy="true"`** · 라벨 **`저장 중… (1/3)`** 진행 표시, 끝나면 복구.
+  - 현장 사진 UI **최대 5장**: `5 / 5`, `5장 첨부 완료`, 1~5장 자동 콜라주(1장 크게 · 2장 좌우 · 3장 위1+아래2 · 4장 2×2 · 5장 위1+2×2).
+- **`admin.html`**: `photoUrls` · `extraUrls` 모두 `.slice(0, 5)` · `📷 현장 사진 N장` 동적 표시(3장 하드코딩 없음).
+- 검증: `work/gagam-web-v8-tests/test_apps_script_v8.py` (목 57/57) · `v8_browser_test.py` (390×844 · 51/51) + 이전 dedupe 회귀 63/64(라벨 '전달 중' → '저장 중' 의도 변경 1건만 차이).
+- **Apps Script 다시 배포(대표님)**: `deliverables/gagam-web-v8/google-apps-script-v8.gs` 전체 붙여넣기 → ★ `var ADMIN_PIN = "";` 에 기존 비밀번호 **다시 입력** → 저장 → `배포 → 배포 관리 → (기존 배포) 편집 → 버전: 새 버전 → 배포` → Drive 권한 재승인.
+- 산출물: `deliverables/gagam-web-v8/` (`google-apps-script-v8.gs`, `index.html`, `admin.html`, 스크린샷 `01-summary-modal-4photos.png` · `02-summary-modal-5photos.png` · `03-index-5photos-mobile.png` · `04-admin-5photos-mobile.png`).
+
+---
+
 # 가감 웹 v7 (가감공인중개사사무소)
 
 ## v7 변경점 (2026-12-24) — 매물 현장 사진 첨부 · 요약 이미지 대표 사진 · 관리자 연동
