@@ -1,3 +1,24 @@
+# 가감 웹 v6 (가감공인중개사사무소)
+
+## v6 변경점 (2026-12-24) — 계약 완료 보관함 3탭 CRM + Apps Script v6
+
+- **`admin.html` (가감 관리)** 상단 탭 3개 (390px 한 줄): **`진행 중`** (`status`가 비었거나 `진행중`) | **`계약 완료`** (`계약완료` / `계약완료(계약매물)` 보관함) | **`영수증`**.
+  - 액션 줄: `+ 영수증 발급` | `새로고침` | **`고객 화면`**(`./index.html`, 작은 바로가기) | `로그아웃`.
+  - 진행 중 탭 매물 카드: 기존 `✕ 삭제` 옆에 골드 톤 **`✓ 계약 완료`** 버튼 → `confirm()` 확인("김경배 · B방을 계약 완료로 처리할까요?\n(이 고객의 A방·B방·C방·D방 전체 매물이 '계약 완료' 보관함으로 함께 이동합니다.)") → `{ action: "admin_complete", pin, groupId, row, savedAt }` POST.
+  - 같은 `groupId`(방문묶음ID) 전체 행이 즉시 보관함으로 이동 (`groupId`가 비면 해당 `row`만).
+  - 계약 완료 탭: 고객 묶음 안에 A·B·C·D 매물 전부 보존, 실제 계약한 매물에 골드 **`★ 계약 성사`** 배지·골드 강조, 작은 **`↩ 진행 중 복귀`** 버튼(`action: "admin_reopen"`).
+  - 건별 `✕ 삭제`는 진행 중·계약 완료·영수증 어디서든 그대로 동작. 구버전(v4/v5) 스크립트 응답이면 토스트 `아직 Apps Script가 v6로 업데이트되지 않았어요.`
+- **`google-apps-script.gs` (v6)**: v4/v5 기능(`admin_list`, `admin_delete`, PNG 저장, 주민번호 마스킹) 100% 유지 + `var ADMIN_PIN = "";` 빈칸.
+  - `시트1` **22열 `상태`** 자동 추가(헤더가 없을 때만 · 기존 21열 데이터 무손상 · `buildRow_` 기본값 `진행중`).
+  - `admin_list` 체크리스트 항목에 `status`(`text_(r[21]) || "진행중"`).
+  - 신규 `handleAdminStatus_(data, done)`: PIN 검증 + 잠금 안에서 `admin_complete`(요청 행 → `계약완료(계약매물)`, 같은 묶음 나머지 → `계약완료`) / `admin_reopen`(묶음 또는 단독 행 → `진행중`). 행 번호·`savedAt` 불일치 → `ROW_MISMATCH`.
+  - `doGet`: `{ ok: true, service: "gagam-web-v6", mode: "write-only + admin(read/delete/status)" }`.
+- 검증: `work/gagam-web-v6-tests/test_apps_script_v6.py` (목 75/75), `work/gagam-web-v6-tests/admin_v6_browser_test.py` (390×844 · 라이브 56/56).
+- **Apps Script 다시 배포(대표님)**: `deliverables/gagam-web-v6/google-apps-script-v6.gs` 전체 붙여넣기 → ★ `var ADMIN_PIN = "";` 에 기존 비밀번호 **다시 입력** → 저장 → `배포 → 배포 관리 → (기존 배포) 편집 → 버전: 새 버전 → 배포` → Drive 권한 재승인.
+- 산출물: `deliverables/gagam-web-v6/` (`google-apps-script-v6.gs`, `admin.html`, 스크린샷 `01-admin-active-mobile.png` · `02-admin-completed-mobile.png`).
+
+---
+
 # 가감 웹 v5 (가감공인중개사사무소)
 
 ## v5 변경점 (2026-12-24) — 가감 관리 삭제 기능 + Apps Script v5

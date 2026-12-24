@@ -136,12 +136,12 @@
   .loaded{margin-left:auto; font-size:11.5px; color:rgba(246,242,233,.72); white-space:nowrap;}
   .pill.is-busy{opacity:.6;}
   /* ── 대표님 전용 관리 메뉴 바 ── */
-  .anav{max-width:680px; margin:10px auto 0; display:flex; gap:7px;}
+  .anav{max-width:680px; margin:10px auto 0; display:flex; gap:6px;}
   .anav-btn{
-    flex:1; display:flex; align-items:center; justify-content:center; gap:5px; min-height:40px;
-    text-decoration:none; white-space:nowrap; text-align:center; padding:0 8px;
+    flex:1; display:flex; align-items:center; justify-content:center; gap:4px; min-height:40px;
+    text-decoration:none; white-space:nowrap; text-align:center; padding:0 6px;
     border-radius:99px; border:1px solid rgba(246,242,233,.28); background:rgba(246,242,233,.06);
-    color:rgba(246,242,233,.9); font-size:13.5px; font-weight:700; letter-spacing:.01em; line-height:1.2;
+    color:rgba(246,242,233,.9); font-size:13px; font-weight:700; letter-spacing:-.01em; line-height:1.2;
   }
   .anav-btn.is-active{
     background:linear-gradient(180deg, #d9c48f 0%, var(--gold) 100%);
@@ -234,6 +234,40 @@
   .btn-del:disabled{opacity:.45; cursor:default;}
   .r-head-right{display:flex; flex-direction:column; align-items:flex-end; gap:6px; flex:0 0 auto;}
   .r-head-right .btn-del{margin-left:0; align-self:flex-end;}
+  /* ── 매물 카드 버튼 묶음 · 계약 완료(골드) · 진행 중 복귀 ── */
+  .prop-actions{margin-left:auto; display:inline-flex; align-items:center; gap:6px; flex-wrap:nowrap;}
+  .prop-actions .btn-del{margin-left:0;}
+  .btn-done{
+    display:inline-flex; align-items:center; gap:3px; white-space:nowrap;
+    border:1px solid var(--gold); border-radius:8px; padding:5px 10px;
+    background:linear-gradient(180deg, #e6d4a6 0%, var(--gold) 100%);
+    color:var(--green); font-size:12px; font-weight:900; line-height:1.2;
+    box-shadow:0 2px 6px rgba(184,155,94,.28);
+  }
+  .btn-done::before{content:"✓"; font-size:11px; font-weight:900;}
+  .btn-done:active{transform:translateY(1px);}
+  .btn-done:disabled{opacity:.5; cursor:default;}
+  .btn-reopen{
+    display:inline-flex; align-items:center; gap:3px; white-space:nowrap;
+    border:1px solid rgba(8,50,36,.22); background:var(--cream); color:var(--green-2);
+    border-radius:8px; padding:4px 9px; font-size:11.5px; font-weight:700; line-height:1.2;
+  }
+  .btn-reopen::before{content:"↩"; font-size:10px; opacity:.75;}
+  .btn-reopen:active{background:var(--cream-2);}
+  .btn-reopen:disabled{opacity:.45; cursor:default;}
+  /* ── 계약 성사 배지 · 계약 매물 강조 ── */
+  .prop.is-deal{
+    margin:12px -7px 0; padding:12px 7px 0;
+    background:linear-gradient(180deg, rgba(239,227,200,.7) 0%, rgba(239,227,200,0) 88%);
+    border-top:1.5px solid var(--gold); border-radius:12px 12px 0 0;
+  }
+  .badge-deal{
+    display:inline-flex; align-items:center; gap:3px;
+    background:linear-gradient(180deg, #e6d4a6 0%, var(--gold) 100%); color:var(--green);
+    font-size:12px; font-weight:900; border-radius:99px; padding:3px 10px; line-height:1.4;
+    letter-spacing:.02em; box-shadow:0 2px 6px rgba(184,155,94,.4); white-space:nowrap;
+  }
+  .badge-deal::before{content:"★"; font-size:10px;}
   /* ── 토스트 ── */
   .toast{
     position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translate(-50%, 12px);
@@ -329,17 +363,21 @@
       </div>
       <span class="loaded" id="loadedAt"></span>
     </div>
-    <nav class="anav" aria-label="가감 관리 메뉴">
+    <nav class="anav" aria-label="가감 관리 메뉴" role="tablist">
       <button class="anav-btn is-active" id="tabChecklist" type="button" role="tab" aria-selected="true" aria-controls="checklistPane" data-tab="checklist">
-        고객 체크리스트 <span class="cnt" id="cntChecklist">0</span>
+        진행 중 <span class="cnt" id="cntChecklist">0</span>
+      </button>
+      <button class="anav-btn" id="tabCompleted" type="button" role="tab" aria-selected="false" aria-controls="completedPane" data-tab="completed">
+        계약 완료 <span class="cnt" id="cntCompleted">0</span>
       </button>
       <button class="anav-btn" id="tabReceipt" type="button" role="tab" aria-selected="false" aria-controls="receiptPane" data-tab="receipt">
-        영수증 내역 <span class="cnt" id="cntReceipt">0</span>
+        영수증 <span class="cnt" id="cntReceipt">0</span>
       </button>
     </nav>
     <div class="topbar-actions">
       <a class="pill pill-gold" href="./receipt.html">+ 영수증 발급</a>
       <button class="pill" id="btnRefresh" type="button">⟳ 새로고침</button>
+      <a class="pill pill-ghost" id="linkCustomer" href="./index.html">고객 화면</a>
       <button class="pill pill-ghost" id="btnLogout" type="button">로그아웃</button>
     </div>
   </header>
@@ -355,6 +393,7 @@
     <div class="status-line" id="statusLine" role="status" aria-live="polite"></div>
 
     <div id="checklistPane" role="tabpanel" aria-labelledby="tabChecklist"></div>
+    <div id="completedPane" role="tabpanel" aria-labelledby="tabCompleted" hidden></div>
     <div id="receiptPane" role="tabpanel" aria-labelledby="tabReceipt" hidden></div>
   </div>
 </section>
@@ -363,13 +402,15 @@
 
 <script>
 /* ═══════════════════════════════════════════════════════════
-   가감 관리 (admin) v5 — 대표님 전용
+   가감 관리 (admin) v6 — 대표님 전용
    · 비밀번호(PIN)는 이 파일 어디에도 없습니다.
      입력한 PIN을 Apps Script 서버(doPost action:"admin_list")로 보내
      서버에서 검증을 통과했을 때만 데이터를 돌려받습니다.
-   · v5: 매물·영수증 카드의 작은 "삭제" 버튼 → confirm() 확인 →
-     action:"admin_delete" ({ pin, sheet, row, savedAt|issuedAt, name })
-     서버가 행 번호 + 시각(이름)을 이중 확인한 뒤에만 시트 행과 Drive 이미지를 삭제합니다.
+   · v5: 매물·영수증 카드의 작은 "삭제" 버튼 → confirm() → action:"admin_delete".
+   · v6: 3탭(진행 중 / 계약 완료 / 영수증). 매물 카드의 골드 "계약 완료" 버튼 →
+     confirm() → action:"admin_complete" ({ pin, groupId, row, savedAt }) 로
+     같은 방문묶음 전체를 '계약 완료' 보관함으로 이동(계약한 매물에 '계약 성사' 배지).
+     보관함의 작은 "진행 중 복귀" 버튼 → action:"admin_reopen".
    · "이 기기에서 로그인 기억하기"를 켜면 이 기기의 localStorage에만
      PIN을 저장하고, 로그아웃하면 바로 지웁니다.
    ═══════════════════════════════════════════════════════════ */
@@ -377,6 +418,7 @@ const GOOGLE_SHEETS_ENDPOINT = "https://script.google.com/macros/s/AKfycbz1C7unM
 const PIN_KEY = "gagam-admin-pin";
 const AUTO_REFRESH_MS = 60000;
 const REQUEST_TIMEOUT_MS = 25000;
+const OLD_SERVER_V6_MSG = "아직 Apps Script가 v6로 업데이트되지 않았어요.";
 
 const state = {
   pin: "",
@@ -402,11 +444,14 @@ const els = {
   searchInput: document.getElementById("searchInput"),
   btnClearSearch: document.getElementById("btnClearSearch"),
   tabChecklist: document.getElementById("tabChecklist"),
+  tabCompleted: document.getElementById("tabCompleted"),
   tabReceipt: document.getElementById("tabReceipt"),
   cntChecklist: document.getElementById("cntChecklist"),
+  cntCompleted: document.getElementById("cntCompleted"),
   cntReceipt: document.getElementById("cntReceipt"),
   statusLine: document.getElementById("statusLine"),
   checklistPane: document.getElementById("checklistPane"),
+  completedPane: document.getElementById("completedPane"),
   receiptPane: document.getElementById("receiptPane"),
   toast: document.getElementById("toast")
 };
@@ -552,8 +597,8 @@ async function deleteRecord(kind, row, btn) {
       showToast("삭제했어요.");
     } else if (res && res.ok === true) {
       // 구버전(v4 이하) 스크립트는 admin_delete를 모르고 체크리스트 저장 응답을 돌려줍니다.
-      setStatus("아직 Apps Script가 v5로 업데이트되지 않았어요.", true);
-      showToast("아직 Apps Script가 v5로 업데이트되지 않았어요.", true);
+      setStatus(OLD_SERVER_V6_MSG, true);
+      showToast(OLD_SERVER_V6_MSG, true);
       restoreDelBtn(btn);
     } else {
       const code = (res && res.error) || "UNKNOWN";
@@ -582,6 +627,116 @@ async function deleteRecord(kind, row, btn) {
   }
 }
 
+/* ── 계약 완료 · 진행 중 복귀 (v6) ───────────────────── */
+const statusBusy = { busy: false };
+
+function isDoneStatus(s) { return String(s == null ? "" : s).trim().indexOf("계약완료") === 0; }
+function isDealStatus(s) { return String(s == null ? "" : s).trim().indexOf("계약매물") >= 0; }
+
+function josa(word, withFinal, withoutFinal) {
+  const s = String(word || "").trim();
+  if (!s) return withFinal;
+  const code = s.charCodeAt(s.length - 1);
+  const isHangul = code >= 0xAC00 && code <= 0xD7A3;
+  const hasFinal = isHangul && ((code - 0xAC00) % 28) !== 0;
+  return hasFinal ? withFinal : withoutFinal;
+}
+
+function groupItemsOf(it) {
+  const gid = String(it.groupId || "");
+  if (!gid) return [it];
+  return currentLists().checklists.filter((c) => String(c.groupId || "") === gid);
+}
+
+function statusConfirmMessage(kind, it) {
+  const names = groupItemsOf(it)
+    .slice()
+    .sort((a, b) => (Number(a.propNo) || 0) - (Number(b.propNo) || 0))
+    .map((x) => x.propName || "매물")
+    .join("·");
+  const who = it.name || "고객";
+  const what = it.propName || "매물";
+  const j = josa(what, "을", "를");
+  if (kind === "complete") {
+    return who + " · " + what + j + " 계약 완료로 처리할까요?\n" +
+      "(이 고객의 " + names + " 전체 매물이 '계약 완료' 보관함으로 함께 이동합니다.)";
+  }
+  return who + " · " + what + j + " 진행 중으로 되돌릴까요?\n" +
+    "(이 고객의 " + names + " 전체 매물이 '진행 중' 탭으로 함께 돌아갑니다.)";
+}
+
+function restoreStatusBtn(btn, kind) {
+  if (!btn) return;
+  btn.disabled = false;
+  btn.textContent = kind === "complete" ? "계약 완료" : "진행 중 복귀";
+}
+
+async function changeStatus(kind, row, btn) {
+  if (statusBusy.busy) return;
+  const item = currentLists().checklists.find((c) => Number(c.row) === Number(row));
+  if (!item) {
+    showToast("해당 매물을 찾지 못했어요. 새로고침해 주세요.", true);
+    return;
+  }
+  if (!window.confirm(statusConfirmMessage(kind, item))) return;
+
+  const action = kind === "complete" ? "admin_complete" : "admin_reopen";
+  const payload = {
+    action: action, pin: state.pin,
+    groupId: String(item.groupId || ""), row: item.row, savedAt: item.savedAt
+  };
+
+  statusBusy.busy = true;
+  if (btn) { btn.disabled = true; btn.textContent = kind === "complete" ? "처리 중…" : "복귀 중…"; }
+  try {
+    const res = await apiAdminDelete(payload);
+    if (res && res.ok === true && res.action === action) {
+      const gid = String(item.groupId || "");
+      state.data.checklists.forEach((c) => {
+        const inScope = gid ? (String(c.groupId || "") === gid) : (Number(c.row) === Number(item.row));
+        if (!inScope) return;
+        if (kind === "complete") {
+          const isTarget = Number(c.row) === Number(item.row) && String(c.savedAt) === String(item.savedAt);
+          c.status = isTarget ? "계약완료(계약매물)" : "계약완료";
+        } else {
+          c.status = "진행중";
+        }
+      });
+      renderAll();
+      setStatus("");
+      showToast(kind === "complete" ? "계약 완료 보관함으로 옮겼어요." : "진행 중으로 되돌렸어요.");
+    } else if (res && res.ok === true) {
+      // 구버전(v4/v5) 스크립트는 이 action을 모르고 체크리스트 저장 응답을 돌려줍니다.
+      setStatus(OLD_SERVER_V6_MSG, true);
+      showToast(OLD_SERVER_V6_MSG, true);
+      restoreStatusBtn(btn, kind);
+    } else {
+      const code = (res && res.error) || "UNKNOWN";
+      if (code === "INVALID_PIN" || code === "ADMIN_PIN_NOT_SET") {
+        clearSavedPin();
+        state.pin = "";
+        state.data = null;
+        showLock(errorMessage(code));
+      } else if (code === "ROW_MISMATCH") {
+        setStatus("시트 내용이 바뀌었어요. 새로고침한 뒤 다시 시도해 주세요.", true);
+        showToast("시트 내용이 바뀌었어요. 새로고침해 주세요.", true);
+        restoreStatusBtn(btn, kind);
+      } else {
+        const m = errorMessage(code);
+        setStatus(m, true);
+        showToast(m.split("\n")[0], true);
+        restoreStatusBtn(btn, kind);
+      }
+    }
+  } catch (err) {
+    setStatus("처리하지 못했어요. 잠시 후 다시 시도해 주세요.", true);
+    showToast("처리하지 못했어요. 연결을 확인하고 다시 시도해 주세요.", true);
+    restoreStatusBtn(btn, kind);
+  } finally {
+    statusBusy.busy = false;
+  }
+}
+
 /* ── 토스트 ─────────────────────────────────────────────── */
 let toastTimer = null;
 function showToast(message, isError) {
@@ -595,7 +750,7 @@ function showToast(message, isError) {
 
 function errorMessage(code) {
   if (code === "OLD_SERVER") {
-    return "아직 Apps Script가 최신(v5)으로 배포되지 않았어요.\ngoogle-apps-script-v5.gs 로 교체하고 새 버전을 배포한 뒤 다시 시도해 주세요.";
+    return "아직 Apps Script가 최신(v6)으로 배포되지 않았어요.\ngoogle-apps-script-v6.gs 로 교체하고 새 버전을 배포한 뒤 다시 시도해 주세요.";
   }
   if (code === "ADMIN_PIN_NOT_SET") {
     return "아직 관리자 비밀번호가 설정되지 않았어요.\nApps Script의 ADMIN_PIN 에 비밀번호를 입력하고 저장·새 버전 배포한 뒤 다시 시도해 주세요.";
@@ -604,7 +759,7 @@ function errorMessage(code) {
   if (code === "ROW_MISMATCH") return "시트 내용이 바뀌었어요. 새로고침한 뒤 다시 시도해 주세요.";
   if (code === "SHEET_NOT_FOUND") return "시트 탭을 찾지 못했어요. 시트 이름을 확인해 주세요.";
   if (code === "NO_ENDPOINT") return "서버 주소가 설정되지 않았어요.";
-  if (code === "BAD_RESPONSE") return "서버 응답을 읽지 못했어요. Apps Script v5가 배포되었는지 확인해 주세요.";
+  if (code === "BAD_RESPONSE") return "서버 응답을 읽지 못했어요. Apps Script v6가 배포되었는지 확인해 주세요.";
   if (String(code || "").indexOf("HTTP_") === 0) return "서버가 잠시 응답하지 않아요. 잠시 후 다시 시도해 주세요.";
   return "서버에 연결하지 못했어요. 인터넷 연결을 확인하고 잠시 후 다시 시도해 주세요.";
 }
@@ -716,6 +871,7 @@ function logout() {
   els.searchInput.value = "";
   els.btnClearSearch.hidden = true;
   els.checklistPane.innerHTML = "";
+  els.completedPane.innerHTML = "";
   els.receiptPane.innerHTML = "";
   els.rememberChk.checked = true;
   setTab("checklist");
@@ -795,7 +951,9 @@ function delBtnHtml(kind, it) {
          'aria-label="' + esc(label) + ' 삭제">삭제</button>';
 }
 
-function propCardHtml(it) {
+function propCardHtml(it, mode) {
+  const done = mode === "done";
+  const isDeal = done && isDealStatus(it.status);
   const prices = [];
   if (Number(it.deposit) > 0) prices.push('<span class="price">보증금 <b>' + esc(won(it.deposit)) + "</b></span>");
   if (Number(it.monthly) > 0) prices.push('<span class="price">월세 <b>' + esc(won(it.monthly)) + "</b></span>");
@@ -811,11 +969,19 @@ function propCardHtml(it) {
   if (it.satisfied) meta.push("<span>종합만족도</span> " + esc(it.satisfied));
   if (it.revisit) meta.push("<span>재방문·계약의향</span> " + esc(it.revisit));
 
-  let h = '<div class="prop">';
-  h += '<div class="prop-top"><span class="pno">' + esc(String(Number(it.propNo) || 0).padStart(2, "0")) + "</span>" +
+  const actionBtn = done
+    ? '<button class="btn-reopen" type="button" data-reopen="1" data-row="' + esc(it.row) +
+      '" aria-label="' + esc((it.propName || "매물") + " 진행 중 복귀") + '">진행 중 복귀</button>'
+    : '<button class="btn-done" type="button" data-complete="1" data-row="' + esc(it.row) +
+      '" aria-label="' + esc((it.propName || "매물") + " 계약 완료 처리") + '">계약 완료</button>';
+
+  let h = '<div class="prop' + (isDeal ? " is-deal" : "") + '">';
+  h += '<div class="prop-top">' +
+       (isDeal ? '<span class="badge-deal">계약 성사</span>' : "") +
+       '<span class="pno">' + esc(String(Number(it.propNo) || 0).padStart(2, "0")) + "</span>" +
        '<span class="pname">' + esc(it.propName || "매물") + "</span>" +
        (it.type ? '<span class="ptype">' + esc(it.type) + "</span>" : "") +
-       delBtnHtml("checklist", it) + "</div>";
+       '<span class="prop-actions">' + actionBtn + delBtnHtml("checklist", it) + "</span></div>";
   if (it.address) h += '<div class="paddr">' + esc(it.address) + "</div>";
   if (prices.length) h += '<div class="prices">' + prices.join("") + "</div>";
   h += '<div class="badges">' + badges + "</div>";
@@ -833,14 +999,14 @@ function propCardHtml(it) {
   return h;
 }
 
-function visitHtml(g) {
+function visitHtml(g, mode) {
   let h = '<article class="card visit">';
   h += '<div class="visit-head"><div>';
   h += '<div class="who"><span class="cname">' + esc(g.name || "고객") + "</span>" +
        '<span class="visit-count">' + g.items.length + "건</span></div>";
   if (g.phone) h += '<a class="phone" href="' + esc(telHref(g.phone)) + '">' + esc(g.phone) + "</a>";
   h += '</div><time class="stamp">' + esc(timeLabel(g.savedAt)) + "</time></div>";
-  g.items.forEach((it) => { h += propCardHtml(it); });
+  g.items.forEach((it) => { h += propCardHtml(it, mode); });
   h += "</article>";
   return h;
 }
@@ -902,26 +1068,42 @@ function renderAll() {
   const all = currentLists();
   const q = normSearch(state.query);
 
-  const chkFiltered = all.checklists.filter((it) => matches(q, [
+  const chkMatch = (it) => matches(q, [
     it.name, it.phone, it.propName, it.address, it.type, it.note, it.satisfied, it.revisit, it.detail
-  ]));
-  const recFiltered = all.receipts.filter((r) => matches(q, [
+  ]);
+  const recMatch = (r) => matches(q, [
     r.payee, r.tenantName, r.tenantPhone, r.landlordName, r.landlordPhone,
     r.address, r.unit, r.receiptType, r.dealType, r.amountFull, r.account, r.detail
-  ]));
+  ]);
 
-  const groupsAll = groupChecklists(all.checklists);
-  els.cntChecklist.textContent = String(groupsAll.length);
+  const activeAll = all.checklists.filter((it) => !isDoneStatus(it.status));
+  const doneAll = all.checklists.filter((it) => isDoneStatus(it.status));
+  const chkFiltered = activeAll.filter(chkMatch);
+  const doneFiltered = doneAll.filter(chkMatch);
+  const recFiltered = all.receipts.filter(recMatch);
+
+  els.cntChecklist.textContent = String(groupChecklists(activeAll).length);
+  els.cntCompleted.textContent = String(groupChecklists(doneAll).length);
   els.cntReceipt.textContent = String(all.receipts.length);
 
-  /* 체크리스트 */
+  /* 진행 중 */
   const groups = groupChecklists(chkFiltered);
   if (!groups.length) {
     els.checklistPane.innerHTML = state.query
       ? '<div class="empty"><b>검색 결과가 없어요</b>다른 이름·번호·주소로 찾아보세요.</div>'
-      : '<div class="empty"><b>아직 저장된 체크리스트가 없어요</b>고객이 체크리스트를 저장하면 여기에 바로 나타납니다.</div>';
+      : '<div class="empty"><b>아직 진행 중인 고객이 없어요</b>고객이 체크리스트를 저장하면 여기에 바로 나타납니다.</div>';
   } else {
-    els.checklistPane.innerHTML = groups.map(visitHtml).join("");
+    els.checklistPane.innerHTML = groups.map((g) => visitHtml(g, "active")).join("");
+  }
+
+  /* 계약 완료 보관함 */
+  const doneGroups = groupChecklists(doneFiltered);
+  if (!doneGroups.length) {
+    els.completedPane.innerHTML = state.query
+      ? '<div class="empty"><b>검색 결과가 없어요</b>다른 이름·번호·주소로 찾아보세요.</div>'
+      : '<div class="empty"><b>아직 계약 완료된 고객이 없어요</b>진행 중 탭의 매물 카드에서 <b style="display:inline">계약 완료</b>를 누르면 여기로 옮겨집니다.</div>';
+  } else {
+    els.completedPane.innerHTML = doneGroups.map((g) => visitHtml(g, "done")).join("");
   }
 
   /* 영수증 */
@@ -939,14 +1121,18 @@ function renderAll() {
 }
 
 function setTab(tab) {
-  state.tab = tab === "receipt" ? "receipt" : "checklist";
-  const isChk = state.tab === "checklist";
-  els.tabChecklist.classList.toggle("is-active", isChk);
-  els.tabReceipt.classList.toggle("is-active", !isChk);
-  els.tabChecklist.setAttribute("aria-selected", isChk ? "true" : "false");
-  els.tabReceipt.setAttribute("aria-selected", isChk ? "false" : "true");
-  els.checklistPane.hidden = !isChk;
-  els.receiptPane.hidden = isChk;
+  state.tab = (tab === "receipt" || tab === "completed") ? tab : "checklist";
+  const tabs = [
+    ["checklist", els.tabChecklist, els.checklistPane],
+    ["completed", els.tabCompleted, els.completedPane],
+    ["receipt", els.tabReceipt, els.receiptPane]
+  ];
+  tabs.forEach(([key, btn, pane]) => {
+    const on = state.tab === key;
+    btn.classList.toggle("is-active", on);
+    btn.setAttribute("aria-selected", on ? "true" : "false");
+    pane.hidden = !on;
+  });
 }
 
 /* ── 이벤트 ───────────────────────────────────────────── */
@@ -979,9 +1165,22 @@ els.btnClearSearch.addEventListener("click", () => {
 });
 
 els.tabChecklist.addEventListener("click", () => setTab("checklist"));
+els.tabCompleted.addEventListener("click", () => setTab("completed"));
 els.tabReceipt.addEventListener("click", () => setTab("receipt"));
 
 function onPaneClick(e) {
+  const compBtn = e.target.closest("button[data-complete]");
+  if (compBtn) {
+    e.preventDefault();
+    changeStatus("complete", Number(compBtn.getAttribute("data-row")), compBtn);
+    return;
+  }
+  const reopBtn = e.target.closest("button[data-reopen]");
+  if (reopBtn) {
+    e.preventDefault();
+    changeStatus("reopen", Number(reopBtn.getAttribute("data-row")), reopBtn);
+    return;
+  }
   const delBtn = e.target.closest("button[data-del]");
   if (delBtn) {
     e.preventDefault();
@@ -999,6 +1198,7 @@ function onPaneClick(e) {
   btn.textContent = open ? "항목별 상세 접기 ▴" : (id.indexOf("rdetail-") === 0 ? "상세 보기 ▾" : "항목별 상세 보기 ▾");
 }
 els.checklistPane.addEventListener("click", onPaneClick);
+els.completedPane.addEventListener("click", onPaneClick);
 els.receiptPane.addEventListener("click", onPaneClick);
 
 document.addEventListener("visibilitychange", () => {

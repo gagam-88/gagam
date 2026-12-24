@@ -1,40 +1,21 @@
 /**
  * ═══════════════════════════════════════════════════════════════
- *  가감 웹 v5 — Google Apps Script (웹앱 doPost)
- *  · v4 추가: 대표님 전용 관리자 조회 (action: "admin_list") — ADMIN_PIN 설정 시에만 동작
- *  · v5 추가: 대표님 전용 관리자 삭제 (action: "admin_delete") — 행 번호+시각 이중 일치 확인 후
- *           시트 1행 삭제 + 연결된 Drive 이미지 휴지통 이동 (ADMIN_PIN 검증 · LockService 잠금 안에서 실행)
- *  시트: 가감 고객 체크리스트
- *  https://docs.google.com/spreadsheets/d/1ofXl6eBrBiT2teM_pkPmDXPmwybocdpFEUmbp6uN_IM/edit
- *
- *  ■ 처리 내용
- *   0) 대표님 관리자 조회 (action === "admin_list") — 읽기
- *      · 아래 ADMIN_PIN 과 요청의 pin 이 정확히 같을 때만 최근 200행씩 반환
- *      · ADMIN_PIN 이 비어 있으면 절대 데이터를 주지 않음 (ADMIN_PIN_NOT_SET)
- *      · PIN 이 틀리면 INVALID_PIN
- *      · 비밀번호는 이 서버 코드에만 있고 admin.html 소스에는 넣지 않습니다.
- *   0-b) 대표님 관리자 삭제 (action === "admin_delete") — 시트 1행 + Drive 이미지 삭제 (v5)
- *      · PIN 검증(ADMIN_PIN_NOT_SET / INVALID_PIN) 후, 요청의 row 위치에 있는 행의
- *        저장시각/발급시각이 요청의 savedAt/issuedAt 과 정확히 같을 때만 삭제 (다르면 ROW_MISMATCH)
- *      · 마지막 열(이미지링크)의 Drive 파일 URL이면 DriveApp.getFileById(id).setTrashed(true)
- *        (이미지 삭제가 실패해도 행 삭제는 진행)
- *      · LockService.getScriptLock() 안에서 실행해 동시 저장·삭제 충돌 방지
- *      · 응답: { ok: true, action: "admin_delete", deletedRow, trashedImage: true/false }
- *   1) 체크리스트 (기본) — 탭 '시트1'
- *      · 기존 20열 유지 + 21열 '이미지링크' 자동 추가 (기존 데이터 무손상)
- *      · 매물 1건 = POST 1건 (같은 clientId 공유), 매물마다 요약 PNG가 함께 옴
- *      · imageBase64 → Drive 폴더 '가감 체크리스트 이미지'에 비공개 PNG 저장 → 21열에 파일 URL 기록
- *   2) 영수증 (data.type === "receipt") — 탭 '영수증' (없으면 자동 생성)
- *      · imageBase64 → Drive 폴더 '가감 영수증 이미지'에 비공개 PNG 저장 → '이미지링크' 열에 파일 URL 기록
+ *  가감 웹 v6 — Google Apps Script (웹앱 doPost)
+ *  · v4: 관리자 조회 (admin_list)
+ *  · v5: 관리자 삭제 (admin_delete) — 행 1개 삭제 + Drive 이미지 휴지통
+ *  · v6: 계약 완료 보관함 — 시트1 22열 '상태' 자동 추가
+ *        · admin_complete: 같은 방문묶음(groupId) 전체를 '계약완료', 요청 행은 '계약완료(계약매물)'
+ *        · admin_reopen  : 같은 방문묶음(또는 요청 행) 전체를 '진행중'으로 복귀
+ *        · admin_list 체크리스트 항목에 status 포함 · doGet "gagam-web-v6"
+ *  관리자 동작(조회·삭제·완료·복귀)은 모두 ADMIN_PIN 검증 후에만 실행됩니다.
+ *  (ADMIN_PIN 은 이 서버 코드에만 있고 admin.html 소스에는 없습니다.)
+ *  시트: https://docs.google.com/spreadsheets/d/1ofXl6eBrBiT2teM_pkPmDXPmwybocdpFEUmbp6uN_IM/edit
  *
  *  ■ 다시 배포하는 법
- *      시트 → [확장 프로그램 → Apps Script] → 이 코드 전체 붙여넣기 → 저장
+ *      시트 → [확장 프로그램 → Apps Script] → 이 코드 전체 붙여넣기 → ADMIN_PIN 입력 → 저장
  *      → [배포 → 배포 관리 → (기존 배포) 편집(연필) → 버전: '새 버전' → 배포]
  *      ※ 기존 배포를 편집하면 웹 앱 URL(.../exec)이 그대로 유지됩니다.
  *      ※ Drive 저장 권한 때문에 '권한 승인/다시 승인'을 한 번 요청할 수 있습니다.
- *
- *  · 일반 저장 요청은 쓰기 전용(POST append)입니다. 조회는 PIN 인증을 통과한 admin_list 하나뿐입니다.
- *  · 저장한 이미지는 공유 권한을 추가하지 않아 대표님 계정(비공개)만 볼 수 있습니다.
  * ═══════════════════════════════════════════════════════════════
  */
 
@@ -52,15 +33,19 @@ var RECEIPT_SHEET_NAME = "영수증";         // 영수증 탭 (없으면 자동
 var CHECK_IMAGE_FOLDER = "가감 체크리스트 이미지"; // Drive 폴더 (없으면 자동 생성)
 var RECEIPT_IMAGE_FOLDER = "가감 영수증 이미지";   // Drive 폴더 (없으면 자동 생성)
 
-// 체크리스트 헤더 21열 (기존 20열 그대로 + 21열 이미지링크)
+// 체크리스트 헤더 22열 (기존 20열 그대로 + 21열 이미지링크 + 22열 상태)
 var HEADERS = [
   "저장시각", "방문묶음ID", "고객이름", "연락처",
   "매물번호", "매물유형", "매물명", "주소",
   "보증금", "월세", "관리비", "매매가",
   "만족(O)", "확인(△)", "불만족(X)", "미체크",
   "항목별상세", "종합만족도", "재방문·계약의향", "추가메모",
-  "이미지링크"
+  "이미지링크", "상태"
 ];
+var STATUS_COL = 22;              // '상태' 열
+var STATUS_ACTIVE = "진행중";
+var STATUS_DONE = "계약완료";
+var STATUS_DEAL = "계약완료(계약매물)";
 
 // 영수증 탭 헤더 20열
 var RECEIPT_HEADERS = [
@@ -130,12 +115,14 @@ function getChecklistSheet_() {
     sh.setFrozenRows(1);
     return sh;
   }
-  // 기존 20열 데이터는 그대로 두고, 21열 '이미지링크' 헤더만 없으면 추가
+  // 기존 데이터는 그대로 두고, 비어 있는 헤더(21열 이미지링크 · 22열 상태)만 채움
   var lastCol = Math.max(sh.getLastColumn(), HEADERS.length);
   var headerRow = sh.getRange(1, 1, 1, lastCol).getValues()[0];
-  if (!text_(headerRow[HEADERS.length - 1])) {
-    sh.getRange(1, HEADERS.length).setValue(HEADERS[HEADERS.length - 1])
-      .setBackground(HEADER_BG).setFontColor(HEADER_FG).setFontWeight("bold").setVerticalAlignment("middle");
+  for (var c = 20; c < HEADERS.length; c++) {
+    if (!text_(headerRow[c])) {
+      sh.getRange(1, c + 1).setValue(HEADERS[c])
+        .setBackground(HEADER_BG).setFontColor(HEADER_FG).setFontWeight("bold").setVerticalAlignment("middle");
+    }
   }
   try { if (sh.getFrozenRows() < 1) sh.setFrozenRows(1); } catch (ignore) {}
   return sh;
@@ -262,7 +249,7 @@ function countMarks_(p) {
   return { o: o, d: d, x: x, unchecked: unchecked };
 }
 
-/** 매물 1개 → 시트 한 줄 (HEADERS 21열과 같은 순서 · 이미지링크는 마지막에 붙임) */
+/** 매물 1개 → 시트 한 줄 (HEADERS 22열과 같은 순서 · 이미지링크·상태는 끝에 붙임) */
 function buildRow_(p, idx, savedAt, clientId, customer, imageLink) {
   var items = Array.isArray(p.items) ? p.items : [];
   var counts = countMarks_(p);
@@ -293,7 +280,8 @@ function buildRow_(p, idx, savedAt, clientId, customer, imageLink) {
     text_(p.satisfied),
     text_(p.revisit),
     text_(p.note),
-    imageLink || ""
+    imageLink || "",
+    STATUS_ACTIVE
   ];
 }
 
@@ -531,7 +519,8 @@ function readChecklistForAdmin_() {
       satisfied: text_(r[17]),
       revisit: text_(r[18]),
       note: text_(r[19]),
-      imageUrl: linkValue_(r[20])
+      imageUrl: linkValue_(r[20]),
+      status: text_(r[21]) || STATUS_ACTIVE
     });
   }
   return out;
@@ -658,7 +647,8 @@ function handleAdminDelete_(data) {
     if (currentName !== reqName) return { ok: false, error: "ROW_MISMATCH" };
   }
 
-  var imageLink = text_(values[width - 1]);
+  // 체크리스트는 22열(상태)이 끝이라 이미지링크는 21열(인덱스 20)
+  var imageLink = text_(values[kind === "checklist" ? 20 : width - 1]);
   var trashed = false;
   var fileId = driveFileIdFromUrl_(imageLink);
   if (fileId) {
@@ -672,13 +662,65 @@ function handleAdminDelete_(data) {
   return { ok: true, action: "admin_delete", sheet: kind, deletedRow: row, trashedImage: trashed };
 }
 
+// ── 대표님 관리자 상태 변경 (v6) ──────────────────────────────
+/**
+ * action === "admin_complete" | "admin_reopen" — PIN 검증 + 행 번호·시각 일치 확인 후
+ * 같은 방문묶음(groupId) 전체의 22열 '상태'를 바꿉니다.
+ * · admin_complete(done=true) : 요청 행 → "계약완료(계약매물)", 같은 묶음 나머지 → "계약완료"
+ *                              (groupId 가 비면 요청 행만 "계약완료(계약매물)")
+ * · admin_reopen(done=false)  : 같은 묶음(groupId 가 비면 요청 행만) 전체 → "진행중"
+ * · doPost 에서 LockService 잠금을 잡은 상태로 호출합니다.
+ */
+function handleAdminStatus_(data, done) {
+  var adminPin = String(ADMIN_PIN == null ? "" : ADMIN_PIN).trim();
+  if (!adminPin) return { ok: false, error: "ADMIN_PIN_NOT_SET" };
+  var pin = String((data && data.pin != null) ? data.pin : "").trim();
+  if (!samePin_(pin, adminPin)) return { ok: false, error: "INVALID_PIN" };
+
+  var sh = getChecklistSheet_();
+  var lastRow = sh.getLastRow();
+  var row = Number(data && data.row);
+  var stamp = text_(data && data.savedAt);
+  if (!isFinite(row) || Math.floor(row) !== row || row < 2 || row > lastRow || !stamp) {
+    return { ok: false, error: "ROW_MISMATCH" };
+  }
+
+  var width = HEADERS.length;
+  var values = sh.getRange(2, 1, lastRow - 1, width).getValues();
+  var target = values[row - 2];
+  if (!target || text_(target[0]) !== stamp) return { ok: false, error: "ROW_MISMATCH" };
+
+  var groupId = text_(data && data.groupId);
+  if (groupId && text_(target[1]) !== groupId) return { ok: false, error: "ROW_MISMATCH" };
+
+  var statusIdx = width - 1;
+  var statuses = [];
+  var updated = 0;
+  var changed = false;
+  for (var i = 0; i < values.length; i++) {
+    var r = values[i];
+    var isTarget = (i === row - 2);
+    var inScope = isTarget || (groupId && text_(r[1]) === groupId);
+    var next = text_(r[statusIdx]);
+    if (inScope && (text_(r[0]) || text_(r[2]))) {
+      next = done ? (isTarget ? STATUS_DEAL : STATUS_DONE) : STATUS_ACTIVE;
+      updated++;
+    }
+    if (next !== text_(r[statusIdx])) changed = true;
+    statuses.push([next]);
+  }
+  if (changed) sh.getRange(2, STATUS_COL, statuses.length, 1).setValues(statuses);
+
+  return { ok: true, action: done ? "admin_complete" : "admin_reopen", updatedRows: updated };
+}
+
 // ── 웹앱 진입점 ───────────────────────────────────────────────
 /** 상태 확인용 (GET) — 데이터는 절대 반환하지 않음 */
 function doGet() {
-  return json_({ ok: true, service: "gagam-web-v5", mode: "write-only + admin(read/delete)" });
+  return json_({ ok: true, service: "gagam-web-v6", mode: "write-only + admin(read/delete/status)" });
 }
 
-/** POST: action === "admin_list" → 관리자 조회 / action === "admin_delete" → 관리자 삭제 / data.type === "receipt" → 영수증 / 그 외 → 체크리스트 */
+/** POST: admin_list → 조회 / admin_delete·admin_complete·admin_reopen → 관리자 변경 / data.type === "receipt" → 영수증 / 그 외 → 체크리스트 */
 function doPost(e) {
   if (!e || !e.postData || !e.postData.contents) {
     return json_({ ok: false, error: "empty body" });
@@ -700,16 +742,17 @@ function doPost(e) {
     }
   }
 
-  // 관리자 삭제(v5)는 시트·Drive 를 바꾸므로 고객 저장과 같은 잠금 안에서 처리 (동시 저장·삭제 충돌 방지)
-  if (data && data.action === "admin_delete") {
-    var delLock = LockService.getScriptLock();
+  // 관리자 삭제(v5)·계약 완료/복귀(v6)는 시트·Drive 를 바꾸므로 고객 저장과 같은 잠금 안에서 처리
+  if (data && (data.action === "admin_delete" || data.action === "admin_complete" || data.action === "admin_reopen")) {
+    var adminLock = LockService.getScriptLock();
     try {
-      delLock.waitLock(20000);
-      return json_(handleAdminDelete_(data));
+      adminLock.waitLock(20000);
+      if (data.action === "admin_delete") return json_(handleAdminDelete_(data));
+      return json_(handleAdminStatus_(data, data.action === "admin_complete"));
     } catch (err) {
       return json_({ ok: false, error: String(err) });
     } finally {
-      try { delLock.releaseLock(); } catch (ignore) {}
+      try { adminLock.releaseLock(); } catch (ignore) {}
     }
   }
 
