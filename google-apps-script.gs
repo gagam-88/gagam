@@ -1,12 +1,20 @@
 /**
  * ═══════════════════════════════════════════════════════════════
- *  가감 웹 v6 — Google Apps Script (웹앱 doPost)
+ *  가감 웹 v7 — Google Apps Script (웹앱 doPost)
  *  · v4: 관리자 조회 (admin_list)
  *  · v5: 관리자 삭제 (admin_delete) — 행 1개 삭제 + Drive 이미지 휴지통
  *  · v6: 계약 완료 보관함 — 시트1 22열 '상태' 자동 추가
  *        · admin_complete: 같은 방문묶음(groupId) 전체를 '계약완료', 요청 행은 '계약완료(계약매물)'
  *        · admin_reopen  : 같은 방문묶음(또는 요청 행) 전체를 '진행중'으로 복귀
- *        · admin_list 체크리스트 항목에 status 포함 · doGet "gagam-web-v6"
+ *        · admin_list 체크리스트 항목에 status 포함
+ *  · v7: 현장 사진 첨부 — 시트1 23열 '현장사진링크' 자동 추가
+ *        · handleChecklist_: properties[].photos[{ fileName, dataUrl }] (최대 3장)를
+ *          Drive 비공개 폴더(PHOTO_FOLDER)에 저장해 23열에 줄바꿈(\n)으로 기록
+ *        · admin_list: 체크리스트 항목에 photoUrls(유효 http(s) 링크 배열) 반환
+ *        · admin_delete: 21열 요약 이미지 + 23열 현장 사진들 모두 Drive 휴지통 이동
+ *        · doGet "gagam-web-v7"
+ *  ■ v6.2 수정 포함: handleAdminStatus_ 는 getDisplayValues()로 읽어 날짜 문자열이
+ *    표시값과 정확히 일치 (계약 완료 ROW_MISMATCH 버그 수정).
  *  관리자 동작(조회·삭제·완료·복귀)은 모두 ADMIN_PIN 검증 후에만 실행됩니다.
  *  (ADMIN_PIN 은 이 서버 코드에만 있고 admin.html 소스에는 없습니다.)
  *  시트: https://docs.google.com/spreadsheets/d/1ofXl6eBrBiT2teM_pkPmDXPmwybocdpFEUmbp6uN_IM/edit
@@ -32,17 +40,20 @@ var SHEET_NAME = "시트1";                 // 체크리스트 탭 (비우면 �
 var RECEIPT_SHEET_NAME = "영수증";         // 영수증 탭 (없으면 자동 생성)
 var CHECK_IMAGE_FOLDER = "가감 체크리스트 이미지"; // Drive 폴더 (없으면 자동 생성)
 var RECEIPT_IMAGE_FOLDER = "가감 영수증 이미지";   // Drive 폴더 (없으면 자동 생성)
+var PHOTO_FOLDER = "가감 현장 사진";              // 현장 사진 Drive 비공개 폴더 (v7 · 없으면 자동 생성)
 
-// 체크리스트 헤더 22열 (기존 20열 그대로 + 21열 이미지링크 + 22열 상태)
+// 체크리스트 헤더 23열 (기존 20열 그대로 + 21열 이미지링크 + 22열 상태 + 23열 현장사진링크)
 var HEADERS = [
   "저장시각", "방문묶음ID", "고객이름", "연락처",
   "매물번호", "매물유형", "매물명", "주소",
   "보증금", "월세", "관리비", "매매가",
   "만족(O)", "확인(△)", "불만족(X)", "미체크",
   "항목별상세", "종합만족도", "재방문·계약의향", "추가메모",
-  "이미지링크", "상태"
+  "이미지링크", "상태", "현장사진링크"
 ];
-var STATUS_COL = 22;              // '상태' 열
+var STATUS_COL = 22;              // '상태' 열 (1-based · 23열 현장사진링크에 덮어쓰지 않도록 이 상수만 사용)
+var PHOTO_COL = 23;               // '현장사진링크' 열
+var MAX_PHOTOS = 3;               // 매물당 저장하는 현장 사진 최대 장수
 var STATUS_ACTIVE = "진행중";
 var STATUS_DONE = "계약완료";
 var STATUS_DEAL = "계약완료(계약매물)";
@@ -115,7 +126,7 @@ function getChecklistSheet_() {
     sh.setFrozenRows(1);
     return sh;
   }
-  // 기존 데이터는 그대로 두고, 비어 있는 헤더(21열 이미지링크 · 22열 상태)만 채움
+  // 기존 데이터는 그대로 두고, 비어 있는 헤더(21열 이미지링크 · 22열 상태 · 23열 현장사진링크)만 채움
   var lastCol = Math.max(sh.getLastColumn(), HEADERS.length);
   var headerRow = sh.getRange(1, 1, 1, lastCol).getValues()[0];
   for (var c = 20; c < HEADERS.length; c++) {
@@ -249,8 +260,8 @@ function countMarks_(p) {
   return { o: o, d: d, x: x, unchecked: unchecked };
 }
 
-/** 매물 1개 → 시트 한 줄 (HEADERS 22열과 같은 순서 · 이미지링크·상태는 끝에 붙임) */
-function buildRow_(p, idx, savedAt, clientId, customer, imageLink) {
+/** 매물 1개 → 시트 한 줄 (HEADERS 23열과 같은 순서 · 이미지링크·상태·현장사진링크는 끝에 붙임) */
+function buildRow_(p, idx, savedAt, clientId, customer, imageLink, photoLinks) {
   var items = Array.isArray(p.items) ? p.items : [];
   var counts = countMarks_(p);
   var typeName = text_(p.typeName);
@@ -281,7 +292,8 @@ function buildRow_(p, idx, savedAt, clientId, customer, imageLink) {
     text_(p.revisit),
     text_(p.note),
     imageLink || "",
-    STATUS_ACTIVE
+    STATUS_ACTIVE,
+    photoLinks || ""
   ];
 }
 
@@ -294,10 +306,10 @@ function defaultChecklistFileName_(p, idx, customer, savedAt) {
   return ymd + "_" + who + "_" + no + "_" + nm + ".png";
 }
 
-/** 체크리스트 저장 처리 (POST 1건에 매물 1개 + 그 매물 요약 PNG) */
+/** 체크리스트 저장 처리 (POST 1건에 매물 1개 + 그 매물 요약 PNG + 현장 사진 최대 3장) */
 function handleChecklist_(data) {
   var props = Array.isArray(data.properties) ? data.properties : [];
-  if (!props.length) return { ok: true, rows: 0, images: 0, note: "no properties" };
+  if (!props.length) return { ok: true, rows: 0, images: 0, photos: 0, note: "no properties" };
 
   var sheet = getChecklistSheet_();
   var savedAt = formatKst_(data.savedAt || new Date());
@@ -306,7 +318,9 @@ function handleChecklist_(data) {
 
   var rows = [];
   var imageCount = 0;
+  var photoCount = 0;
   var imageErrors = [];
+  var photoErrors = [];
   for (var i = 0; i < props.length; i++) {
     var p = props[i] || {};
     var link = "";
@@ -323,26 +337,50 @@ function handleChecklist_(data) {
         link = "이미지 저장 실패: " + String(imgErr);
       }
     }
-    rows.push(buildRow_(p, i, savedAt, clientId, customer, link));
+
+    // v7: 현장 사진 (최대 3장) → Drive 비공개 폴더에 저장 → 23열에 줄바꿈으로 기록
+    var photos = Array.isArray(p.photos) ? p.photos : [];
+    var photoLinks = [];
+    for (var j = 0; j < photos.length && photoLinks.length < MAX_PHOTOS; j++) {
+      var ph = photos[j] || {};
+      var phData = text_(ph.dataUrl);
+      if (!phData) continue;
+      var baseName = defaultChecklistFileName_(p, i, customer, savedAt).replace(/\.png$/i, "");
+      var phName = text_(ph.fileName);
+      if (!phName) {
+        var phExt = /^data:image\/png/i.test(phData) ? "png" : "jpg";
+        phName = baseName + "_현장" + pad2_(photoLinks.length + 1) + "." + phExt;
+      }
+      try {
+        var phLink = saveImageToDrive_(phData, phName, PHOTO_FOLDER);
+        if (phLink) { photoLinks.push(phLink); photoCount++; }
+      } catch (phErr) {
+        photoErrors.push(String(phErr));
+      }
+    }
+
+    rows.push(buildRow_(p, i, savedAt, clientId, customer, link, photoLinks.join("\n")));
   }
 
   var startRow = sheet.getLastRow() + 1;
   sheet.getRange(startRow, 1, rows.length, HEADERS.length).setValues(rows);
 
-  // 보증금·월세·관리비·매매가(I~L열) 천 단위 콤마 / 항목별상세~이미지링크(Q~U열) 줄바꿈
+  // 보증금·월세·관리비·매매가(I~L열) 천 단위 콤마 / 항목별상세~현장사진링크(Q~W열) 줄바꿈
   try {
     sheet.getRange(startRow, 9, rows.length, 4).setNumberFormat("#,##0");
-    sheet.getRange(startRow, 17, rows.length, 5).setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
+    sheet.getRange(startRow, 17, rows.length, 7).setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
   } catch (fmtErr) { /* 서식은 실패해도 데이터는 이미 기록됨 */ }
 
   return {
     ok: true,
     rows: rows.length,
     images: imageCount,
+    photos: photoCount,
     clientId: clientId,
     seq: data.seq || 1,
     totalProperties: data.totalProperties || props.length,
-    imageErrors: imageErrors
+    imageErrors: imageErrors,
+    photoErrors: photoErrors
   };
 }
 
@@ -481,6 +519,10 @@ function linkValue_(v) {
   var s = text_(v);
   return /^https?:\/\//i.test(s) ? s : "";
 }
+/** 줄바꿈으로 묶인 링크 셀 → 유효한 http(s) 링크 배열 (v7 현장사진링크) */
+function linkListValue_(v) {
+  return text_(v).split(/\r?\n/).map(linkValue_).filter(function (u) { return !!u; });
+}
 
 /** 체크리스트 최근 행 → 최신순 객체 배열 */
 function readChecklistForAdmin_() {
@@ -520,7 +562,8 @@ function readChecklistForAdmin_() {
       revisit: text_(r[18]),
       note: text_(r[19]),
       imageUrl: linkValue_(r[20]),
-      status: text_(r[21]) || STATUS_ACTIVE
+      status: text_(r[21]) || STATUS_ACTIVE,
+      photoUrls: linkListValue_(r[PHOTO_COL - 1])
     });
   }
   return out;
@@ -647,19 +690,32 @@ function handleAdminDelete_(data) {
     if (currentName !== reqName) return { ok: false, error: "ROW_MISMATCH" };
   }
 
-  // 체크리스트는 22열(상태)이 끝이라 이미지링크는 21열(인덱스 20)
+  // 체크리스트 22열(상태)이 끝 · 21열(인덱스 20)=요약 이미지 · 23열(인덱스 22)=현장 사진 링크들(줄바꿈)
   var imageLink = text_(values[kind === "checklist" ? 20 : width - 1]);
-  var trashed = false;
+  var extraPhotoLinks = (kind === "checklist") ? linkListValue_(values[PHOTO_COL - 1]) : [];
+  var trashedImage = false;
+  var trashedPhotos = 0;
   var fileId = driveFileIdFromUrl_(imageLink);
   if (fileId) {
     try {
       DriveApp.getFileById(fileId).setTrashed(true);
-      trashed = true;
-    } catch (ignoreTrash) { trashed = false; }
+      trashedImage = true;
+    } catch (ignoreTrash) { trashedImage = false; }
+  }
+  for (var pi = 0; pi < extraPhotoLinks.length; pi++) {
+    var pFileId = driveFileIdFromUrl_(extraPhotoLinks[pi]);
+    if (!pFileId) continue;
+    try {
+      DriveApp.getFileById(pFileId).setTrashed(true);
+      trashedPhotos++;
+    } catch (ignorePhotoTrash) { /* 실패한 사진은 건너뛰고 행 삭제는 진행 */ }
   }
 
   sh.deleteRow(row);
-  return { ok: true, action: "admin_delete", sheet: kind, deletedRow: row, trashedImage: trashed };
+  return {
+    ok: true, action: "admin_delete", sheet: kind, deletedRow: row,
+    trashedImage: trashedImage, trashedPhotos: trashedPhotos
+  };
 }
 
 // ── 대표님 관리자 상태 변경 (v6) ──────────────────────────────
@@ -686,14 +742,14 @@ function handleAdminStatus_(data, done) {
   }
 
   var width = HEADERS.length;
-  var values = sh.getRange(2, 1, lastRow - 1, width).getValues();
+  var values = sh.getRange(2, 1, lastRow - 1, width).getDisplayValues();
   var target = values[row - 2];
   if (!target || text_(target[0]) !== stamp) return { ok: false, error: "ROW_MISMATCH" };
 
   var groupId = text_(data && data.groupId);
   if (groupId && text_(target[1]) !== groupId) return { ok: false, error: "ROW_MISMATCH" };
 
-  var statusIdx = width - 1;
+  var statusIdx = STATUS_COL - 1; // 22열 '상태'만 읽고 씀 (23열 현장사진링크 보존)
   var statuses = [];
   var updated = 0;
   var changed = false;
@@ -717,7 +773,7 @@ function handleAdminStatus_(data, done) {
 // ── 웹앱 진입점 ───────────────────────────────────────────────
 /** 상태 확인용 (GET) — 데이터는 절대 반환하지 않음 */
 function doGet() {
-  return json_({ ok: true, service: "gagam-web-v6", mode: "write-only + admin(read/delete/status)" });
+  return json_({ ok: true, service: "gagam-web-v7", mode: "write-only + admin(read/delete/status/photos)" });
 }
 
 /** POST: admin_list → 조회 / admin_delete·admin_complete·admin_reopen → 관리자 변경 / data.type === "receipt" → 영수증 / 그 외 → 체크리스트 */

@@ -185,6 +185,46 @@
   .field .won input{padding-right:30px;}
   .field .won::after{content:"원"; position:absolute; right:12px; top:50%; transform:translateY(-50%); font-size:13px; color:var(--muted); pointer-events:none;}
 
+  /* ── 현장 사진 (v7) ── */
+  .photo-hint{margin:0 0 10px; font-size:12.5px; color:var(--muted); line-height:1.5;}
+  .photo-add{
+    width:100%; border:1.5px dashed var(--gold); background:rgba(184,155,94,.08); color:var(--green);
+    border-radius:12px; padding:12px 10px; font-weight:800; font-size:14px; transition:.15s;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+  }
+  .photo-add:active{transform:scale(.99);}
+  .photo-add[disabled]{opacity:.55; border-style:solid; border-color:var(--line); color:var(--muted); background:transparent; cursor:default;}
+  .photo-grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:10px;}
+  .photo-grid:empty{display:none;}
+  .photo-thumb{
+    position:relative; margin:0; aspect-ratio:1 / 1; border-radius:12px; overflow:hidden;
+    border:1px solid var(--line); background:var(--cream-2); box-shadow:0 3px 10px rgba(8,50,36,.1);
+  }
+  .photo-open{display:block; width:100%; height:100%; padding:0; border:0; background:none;}
+  .photo-open img{width:100%; height:100%; object-fit:cover; display:block;}
+  .photo-del{
+    position:absolute; top:5px; right:5px; width:24px; height:24px; padding:0; border-radius:50%;
+    border:1.5px solid rgba(246,242,233,.92); background:rgba(8,50,36,.84); color:#fff;
+    font-size:14px; font-weight:900; line-height:1; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 2px 6px rgba(0,0,0,.28);
+  }
+  .photo-del:active{transform:scale(.92);}
+  .lightbox{
+    position:fixed; inset:0; z-index:200; background:#041a12;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:56px 14px 48px;
+  }
+  .lightbox[hidden]{display:none;}
+  .lb-stage{display:flex; align-items:center; justify-content:center; width:100%; height:100%;}
+  .lb-stage img{max-width:100%; max-height:calc(100vh - 120px); border-radius:12px; box-shadow:0 12px 40px rgba(0,0,0,.5); object-fit:contain; background:#071c14;}
+  .lb-close{
+    position:absolute; top:14px; right:14px; width:38px; height:38px; border-radius:50%; padding:0;
+    border:1.5px solid rgba(246,242,233,.65); background:rgba(8,50,36,.82); color:var(--cream);
+    font-size:18px; font-weight:800; line-height:1; display:flex; align-items:center; justify-content:center;
+  }
+  .lb-count{position:absolute; bottom:16px; left:50%; transform:translateX(-50%); font-size:12.5px; font-weight:700; color:var(--gold-2); letter-spacing:.04em;}
+  .lb-tip{position:absolute; top:20px; left:16px; font-size:12px; color:rgba(246,242,233,.75); font-weight:600;}
+
   /* ── 체크 항목 ── */
   .progress-row{display:flex; align-items:center; gap:8px; margin:2px 2px 12px;}
   .progress-track{flex:1; height:6px; background:var(--cream-2); border-radius:99px; overflow:hidden;}
@@ -388,6 +428,15 @@
     <div class="fields" id="fields"></div>
   </section>
 
+  <!-- 현장 사진 -->
+  <section class="card photo-card" aria-labelledby="photoTitle">
+    <h2 class="sec-title" id="photoTitle"><span class="bar"></span>현장 사진<small id="photoCount">0 / 3</small></h2>
+    <p class="photo-hint">집 볼 때 찍어 둔 현장 사진을 최대 3장까지 붙일 수 있어요. 첫 번째 사진이 요약 이미지의 대표 사진이 돼요.</p>
+    <input type="file" id="photoInput" accept="image/*" multiple hidden>
+    <button type="button" class="photo-add" id="photoAddBtn">📷 현장 사진 추가 (카메라 · 앨범)</button>
+    <div class="photo-grid" id="photoGrid" aria-live="polite"></div>
+  </section>
+
   <!-- 체크 항목 -->
   <section class="card" aria-labelledby="checkTitle">
     <h2 class="sec-title" id="checkTitle"><span class="bar"></span><span id="checkHeading">매물 체크 항목</span><small id="checkCount">0 / 10</small></h2>
@@ -481,12 +530,23 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<!-- 현장 사진 확대 라이트박스 -->
+<div class="lightbox" id="photoLightbox" role="dialog" aria-modal="true" aria-label="현장 사진 크게 보기" hidden>
+  <span class="lb-tip">현장 사진</span>
+  <button class="lb-close" id="lbClose" type="button" aria-label="닫기">✕</button>
+  <div class="lb-stage" id="lbStage"><img id="lbImg" alt="현장 사진 확대"></div>
+  <div class="lb-count" id="lbCount"></div>
+</div>
+
 <script>
 /* ═══════════════════════════════════════════════════════════
-   가감 매물 체크리스트 v2
+   가감 매물 체크리스트 v7
    · 저장/공유: 회원가입 0, 서버비 0 (localStorage + Canvas + Web Share)
    · 고객 정보(이름·연락처)는 매물 1~10개 탭 전체에 공통 적용·자동 저장
    · 매물은 기본 3개 + '+ 매물 추가'로 최대 10개까지
+   · v7: 매물별 '현장 사진(최대 3장)' — Canvas 자동 리사이즈(최장변 960px · JPEG 0.75)
+     후 IndexedDB(gagam-checklist-photos / photos)에 저장, 첫 사진은 요약 PNG 대표 사진으로 삽입,
+     '저장하기' payload 의 photos:[{fileName, dataUrl}] 로 함께 전송
    · 구글 시트 연동: 아래 GOOGLE_SHEETS_ENDPOINT 에 Apps Script 웹앱 URL(/exec)을
      넣으면 '저장하기' 시 작성한 매물 중 새로 쓴 매물·내용이 바뀐 매물만 1건씩 JSON POST로 전송합니다.
      (이미 같은 내용으로 보낸 매물은 다시 보내지 않음 · 쓰기 전용 · 비어 있으면 내 폰 저장만 하고 아무 것도 전송하지 않음)
@@ -497,6 +557,11 @@ const STORAGE_KEY = "gagam-checklist-v2";
 const LEGACY_KEY = "gagam-checklist-v1";
 const MAX_PROPS = 10;
 const MIN_PROPS = 3;
+const MAX_PHOTOS = 3;
+const PHOTO_DB_NAME = "gagam-checklist-photos";
+const PHOTO_STORE = "photos";
+const PHOTO_MAX_SIDE = 960;
+const PHOTO_JPEG_QUALITY = 0.75;
 
 const TYPES = {
   room: {
@@ -575,7 +640,7 @@ const MARK_SYMBOL = { O: "O", D: "△", X: "X" };
 
 /* ── 상태 ── */
 function newProp() {
-  return { type: "room", fields: {}, checks: {}, memos: {}, satisfied: "", revisit: "", note: "" };
+  return { type: "room", fields: {}, checks: {}, memos: {}, satisfied: "", revisit: "", note: "", photoIds: [] };
 }
 function newClientId() {
   const d = new Date();
@@ -591,7 +656,8 @@ function normalizeProp(p) {
     fields: (src.fields && typeof src.fields === "object") ? src.fields : {},
     checks: (src.checks && typeof src.checks === "object") ? src.checks : {},
     memos: (src.memos && typeof src.memos === "object") ? src.memos : {},
-    satisfied: src.satisfied || "", revisit: src.revisit || "", note: src.note || ""
+    satisfied: src.satisfied || "", revisit: src.revisit || "", note: src.note || "",
+    photoIds: Array.isArray(src.photoIds) ? src.photoIds.filter(x => typeof x === "string" && x).slice(0, MAX_PHOTOS) : []
   });
 }
 function freshState() {
@@ -656,7 +722,7 @@ function todayText() {
   return d.getFullYear() + "." + p(d.getMonth() + 1) + "." + p(d.getDate());
 }
 function propHasData(p) {
-  return !!(p.fields.name || p.fields.address || p.satisfied || p.revisit || p.note ||
+  return !!((p.photoIds && p.photoIds.length) || p.fields.name || p.fields.address || p.satisfied || p.revisit || p.note ||
     Object.values(p.fields).some(v => v) || Object.values(p.checks).some(v => v) ||
     Object.values(p.memos).some(v => v));
 }
@@ -713,6 +779,220 @@ function showToast(msg) {
   t.classList.add("show");
   clearTimeout(showToast._tm);
   showToast._tm = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+/* ══════════════ 현장 사진 (v7) — IndexedDB gagam-checklist-photos / photos ══════════════ */
+const photoCache = {}; // id → { id, dataUrl, fileName, createdAt }
+let photoDB = null;
+
+function openPhotoDB() {
+  return new Promise((resolve) => {
+    try {
+      if (!window.indexedDB) { resolve(null); return; }
+      const req = indexedDB.open(PHOTO_DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(PHOTO_STORE)) db.createObjectStore(PHOTO_STORE, { keyPath: "id" });
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+      req.onblocked = () => resolve(null);
+    } catch (e) { resolve(null); }
+  });
+}
+
+function photoTx(mode, fn) {
+  return new Promise((resolve, reject) => {
+    if (!photoDB) { resolve(null); return; }
+    try {
+      const tx = photoDB.transaction(PHOTO_STORE, mode);
+      const req = fn(tx.objectStore(PHOTO_STORE));
+      tx.oncomplete = () => resolve(req ? req.result : null);
+      tx.onerror = () => reject(tx.error || new Error("photo tx error"));
+      tx.onabort = () => reject(tx.error || new Error("photo tx abort"));
+    } catch (e) { reject(e); }
+  });
+}
+
+function idbPutPhoto(rec) {
+  return photoTx("readwrite", (st) => st.put(rec)).catch(() => null);
+}
+function idbDeletePhoto(id) {
+  return photoTx("readwrite", (st) => st.delete(id)).catch(() => null);
+}
+function clearPhotoStore() {
+  Object.keys(photoCache).forEach((k) => delete photoCache[k]);
+  try {
+    if (photoDB) photoDB.transaction(PHOTO_STORE, "readwrite").objectStore(PHOTO_STORE).clear();
+  } catch (e) { /* IndexedDB 를 못 쓰면 캐시만 비움 */ }
+}
+
+async function loadPhotosFromDB() {
+  photoDB = await openPhotoDB();
+  if (!photoDB) return;
+  let all = [];
+  try { all = await photoTx("readonly", (st) => st.getAll()) || []; } catch (e) { all = []; }
+  all.forEach((rec) => { if (rec && rec.id && rec.dataUrl) photoCache[rec.id] = rec; });
+  // 저장소에 없는 사진 ID 는 정리 (사생활 보호 모드·저장소 삭제 대비)
+  let changed = false;
+  state.props.forEach((p) => {
+    const kept = (p.photoIds || []).filter((id) => !!photoCache[id]);
+    if (kept.length !== (p.photoIds || []).length) { p.photoIds = kept; changed = true; }
+  });
+  if (changed) saveState();
+  renderPhotoSection();
+  renderPropTabs();
+}
+
+/* 선택한 이미지 파일 → Canvas 자동 리사이즈·압축 (최장변 960px · JPEG 0.75) → dataURL */
+function resizeImageFile(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+        if (!iw || !ih) throw new Error("empty image");
+        const scale = Math.min(1, PHOTO_MAX_SIDE / Math.max(iw, ih));
+        const w = Math.max(1, Math.round(iw * scale));
+        const h = Math.max(1, Math.round(ih * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h); // 투명 PNG → 흰 배경
+        ctx.drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        resolve(canvas.toDataURL("image/jpeg", PHOTO_JPEG_QUALITY));
+      } catch (e) { URL.revokeObjectURL(url); reject(e); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("image load failed")); };
+    img.src = url;
+  });
+}
+
+function photosOfProp(p) {
+  return (p.photoIds || []).map((id) => photoCache[id]).filter(Boolean).slice(0, MAX_PHOTOS);
+}
+
+function buildPhotoFileName(p, idx, n) {
+  return buildImageFileName(p, idx).replace(/\.png$/i, "") + "_현장" + String(n + 1).padStart(2, "0") + ".jpg";
+}
+
+/* 매물 1건의 현장 사진 payload: [{ fileName, dataUrl }] (최대 3장) */
+function buildPhotosPayload(p, idx) {
+  return photosOfProp(p).map((rec, n) => ({ fileName: buildPhotoFileName(p, idx, n), dataUrl: rec.dataUrl }));
+}
+
+let lbPhotos = [];
+let lbIndex = 0;
+
+function renderPhotoSection() {
+  const p = currentProp();
+  const grid = document.getElementById("photoGrid");
+  if (!grid) return;
+  const recs = photosOfProp(p);
+  const countEl = document.getElementById("photoCount");
+  if (countEl) countEl.textContent = recs.length + " / " + MAX_PHOTOS;
+  const addBtn = document.getElementById("photoAddBtn");
+  if (addBtn) {
+    const full = recs.length >= MAX_PHOTOS;
+    addBtn.disabled = full;
+    addBtn.textContent = full ? "현장 사진 3장 모두 첨부했어요" : "📷 현장 사진 추가 (카메라 · 앨범)";
+  }
+  grid.innerHTML = recs.map((rec, n) => `
+    <figure class="photo-thumb" data-photo-id="${esc(rec.id)}">
+      <button type="button" class="photo-open" data-photo-open="${n}" aria-label="현장 사진 ${n + 1} 크게 보기">
+        <img src="${esc(rec.dataUrl)}" alt="현장 사진 ${n + 1}" draggable="false">
+      </button>
+      <button type="button" class="photo-del" data-photo-del="${esc(rec.id)}" aria-label="현장 사진 ${n + 1} 삭제">✕</button>
+    </figure>`).join("");
+  grid.querySelectorAll("[data-photo-open]").forEach((btn) => {
+    btn.addEventListener("click", () => openLightbox(recs, Number(btn.dataset.photoOpen)));
+  });
+  grid.querySelectorAll("[data-photo-del]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      removePhoto(btn.dataset.photoDel);
+    });
+  });
+}
+
+function openLightbox(recs, idx) {
+  if (!recs.length) return;
+  lbPhotos = recs;
+  lbIndex = Math.max(0, Math.min(recs.length - 1, idx || 0));
+  const img = document.getElementById("lbImg");
+  img.src = recs[lbIndex].dataUrl;
+  document.getElementById("lbCount").textContent = (lbIndex + 1) + " / " + recs.length;
+  const lb = document.getElementById("photoLightbox");
+  lb.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function closeLightbox() {
+  const lb = document.getElementById("photoLightbox");
+  if (!lb || lb.hidden) return;
+  lb.hidden = true;
+  document.getElementById("lbImg").src = "";
+  document.body.style.overflow = "";
+}
+
+function removePhoto(id) {
+  const p = currentProp();
+  p.photoIds = (p.photoIds || []).filter((x) => x !== id);
+  delete photoCache[id];
+  saveState(true);
+  renderPhotoSection();
+  renderPropTabs();
+  idbDeletePhoto(id);
+  showToast("현장 사진을 삭제했어요.");
+}
+
+async function onPhotoFilesChosen(e) {
+  const files = Array.from((e.target && e.target.files) || []);
+  if (e.target) e.target.value = ""; // 같은 파일 다시 고를 수 있게 초기화
+  if (!files.length) return;
+  const p = currentProp();
+  const propIndex = state.active;
+  const remaining = MAX_PHOTOS - photosOfProp(p).length;
+  if (remaining <= 0) { showToast("현장 사진은 최대 " + MAX_PHOTOS + "장까지 첨부할 수 있어요."); return; }
+  const toAdd = files.slice(0, remaining);
+  if (files.length > remaining) showToast("현장 사진은 최대 " + MAX_PHOTOS + "장까지 — " + remaining + "장만 추가했어요.");
+  let added = 0;
+  for (const f of toAdd) {
+    try {
+      if (!f || (f.type && !/^image\//i.test(f.type))) continue;
+      const dataUrl = await resizeImageFile(f);
+      const id = "ph_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+      const rec = {
+        id: id, dataUrl: dataUrl,
+        fileName: (f.name || ("현장사진_" + (added + 1) + ".jpg")).slice(0, 120),
+        createdAt: new Date().toISOString(), propIndex: propIndex
+      };
+      photoCache[id] = rec;
+      await idbPutPhoto(rec);
+      if ((p.photoIds || []).length < MAX_PHOTOS) p.photoIds.push(id);
+      added++;
+    } catch (err) { /* 읽지 못한 사진은 건너뜀 */ }
+  }
+  if (added) { saveState(true); renderPropTabs(); }
+  renderPhotoSection();
+  if (added && files.length <= remaining) showToast("현장 사진 " + added + "장을 추가했어요.");
+  else if (!added) showToast("사진을 추가하지 못했어요. 다른 사진으로 다시 시도해 주세요.");
+}
+
+function bindPhotoSection() {
+  const input = document.getElementById("photoInput");
+  const addBtn = document.getElementById("photoAddBtn");
+  if (addBtn && input) addBtn.addEventListener("click", () => { if (!input.disabled) input.click(); });
+  if (input) input.addEventListener("change", onPhotoFilesChosen);
+  const lb = document.getElementById("photoLightbox");
+  if (lb) lb.addEventListener("click", (e) => {
+    if (e.target === lb || e.target.id === "lbStage") closeLightbox();
+  });
+  const lbClose = document.getElementById("lbClose");
+  if (lbClose) lbClose.addEventListener("click", closeLightbox);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLightbox(); });
 }
 
 /* ── 렌더 ── */
@@ -902,6 +1182,7 @@ function renderAll() {
   renderPropTabs();
   renderTypeTabs();
   renderFields();
+  renderPhotoSection();
   renderItems();
   renderOverall();
 }
@@ -1013,7 +1294,14 @@ function buildPropertyPayload(p, idx) {
 
 function collectPayload() {
   const properties = [];
-  state.props.forEach((p, i) => { if (propHasData(p)) properties.push(buildPropertyPayload(p, i)); });
+  state.props.forEach((p, i) => {
+    if (propHasData(p)) {
+      const item = buildPropertyPayload(p, i);
+      const ph = buildPhotosPayload(p, i);
+      if (ph.length) item.photos = ph;
+      properties.push(item);
+    }
+  });
   return {
     version: 2,
     clientId: state.clientId,
@@ -1104,17 +1392,20 @@ function propSignature(p, i) {
     b.deposit, b.monthly, b.maintenance, b.salePrice, b.premium,
     s(b.hopeBiz), s(b.recBiz), s(b.infra), s(b.toilet), s(b.vat), s(b.otherCond),
     b.items.map(it => [it.id, it.mark, s(it.memo)]),
-    s(b.satisfied), s(b.revisit), s(b.note)
+    s(b.satisfied), s(b.revisit), s(b.note),
+    (p.photoIds || []).slice(0, MAX_PHOTOS)
   ]);
 }
 
-/* 매물 1건 = POST 1건 (같은 clientId 공유 · 이미지 포함 시 함께 전송) */
+/* 매물 1건 = POST 1건 (같은 clientId 공유 · 요약 이미지·현장 사진 포함 시 함께 전송) */
 function buildSinglePayload(p, idx, savedAt, seq, total, imageBase64, imageFileName) {
   const item = buildPropertyPayload(p, idx);
   if (imageBase64) {
     item.imageBase64 = imageBase64;
     item.imageFileName = imageFileName || buildImageFileName(p, idx);
   }
+  const photos = buildPhotosPayload(p, idx);
+  if (photos.length) item.photos = photos.slice(0, MAX_PHOTOS);
   return {
     version: 3,
     clientId: state.clientId,
@@ -1225,6 +1516,10 @@ function loadImage(src) {
 async function buildSummaryCanvas(p, idx) {
   try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
   const wordmark = await loadImage("assets/gagam-wordmark.png");
+  // v7: 대표 사진 = 해당 매물의 첫 번째 현장 사진
+  const repPhoto = photosOfProp(p)[0] || null;
+  const repPhotoImg = repPhoto ? await loadImage(repPhoto.dataUrl) : null;
+  const PHOTO_H = 420;
 
   const W = 900, PAD = 56, INNER = W - PAD * 2;
   const C = { green: "#083224", green2: "#0d4433", gold: "#B89B5E", gold2: "#d8c191", cream: "#F6F2E9", muted: "#b9c7bf" };
@@ -1280,6 +1575,7 @@ async function buildSummaryCanvas(p, idx) {
   H += nameLines.length * 44 + 10;
   font(700, 18); H += 30;        // 유형
   if (addrLines.length) H += 10 + addrLines.length * 30;
+  if (repPhotoImg) H += PHOTO_H + 14; // v7 대표 현장 사진
   H += 26;                       // 구분선 여백
   H += priceRows.length * 34 + (priceRows.length ? 16 : 0);
   H += 96;                       // 카운트 박스
@@ -1339,6 +1635,28 @@ async function buildSummaryCanvas(p, idx) {
     addrLines.forEach(line => { ctx.fillText(line, PAD, y + 24); y += 30; });
   }
   y += 14;
+
+  // v7: 대표 현장 사진 1장 (둥근 모서리 + 골드 헤어라인 테두리 · cover 크롭)
+  if (repPhotoImg) {
+    ctx.save();
+    roundRect(ctx, PAD, y, INNER, PHOTO_H, 18);
+    ctx.clip();
+    drawCoverImage(ctx, repPhotoImg, PAD, y, INNER, PHOTO_H);
+    ctx.restore();
+    roundRect(ctx, PAD, y, INNER, PHOTO_H, 18);
+    ctx.strokeStyle = C.gold; ctx.lineWidth = 2;
+    ctx.stroke();
+    // 사진 위 작은 라벨
+    const tag = "현장 사진";
+    ctx.font = "700 16px " + F;
+    const tw = ctx.measureText(tag).width + 24;
+    ctx.fillStyle = "rgba(8,50,36,.82)";
+    roundRect(ctx, PAD + 16, y + 16, tw, 30, 15); ctx.fill();
+    ctx.fillStyle = C.gold2; ctx.textAlign = "center";
+    ctx.fillText(tag, PAD + 16 + tw / 2, y + 37);
+    ctx.textAlign = "left";
+    y += PHOTO_H + 14;
+  }
 
   // 구분선
   ctx.strokeStyle = "rgba(184,155,94,.45)"; ctx.lineWidth = 1.5;
@@ -1467,6 +1785,19 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
+/* 이미지 → (x,y,w,h) 박스에 꽉 차게 cover 크롭 (가운데 기준) */
+function drawCoverImage(ctx, img, x, y, w, h) {
+  const iw = img.naturalWidth || img.width;
+  const ih = img.naturalHeight || img.height;
+  if (!iw || !ih) return;
+  const scale = Math.max(w / iw, h / ih);
+  const sw = Math.min(iw, w / scale);
+  const sh = Math.min(ih, h / scale);
+  const sx = (iw - sw) / 2;
+  const sy = (ih - sh) / 2;
+  ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+}
+
 /* ── 액션 ── */
 let lastBlob = null, lastFile = null;
 
@@ -1536,10 +1867,11 @@ async function shareSummary() {
 
 function resetAll() {
   const n = state.props.length;
-  if (!confirm("작성한 매물 " + n + "개의 체크 내용·메모와 고객 정보를 모두 지울까요?\n되돌릴 수 없어요.")) return;
+  if (!confirm("작성한 매물 " + n + "개의 체크 내용·메모와 고객 정보를 모두 지울까요?\n현장 사진도 함께 지워지고 되돌릴 수 없어요.")) return;
   state = freshState();
   state.sentHashes = {};
   lastSentKey = "";
+  clearPhotoStore();
   try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(LEGACY_KEY); } catch (e) {}
   renderAll();
   syncCustomerInputs();
@@ -1551,6 +1883,8 @@ function resetAll() {
 loadState();
 renderAll();
 bindCustomer();
+bindPhotoSection();
+loadPhotosFromDB();
 
 document.getElementById("btnSave").addEventListener("click", saveAndSend);
 document.getElementById("btnImage").addEventListener("click", makeSummaryImage);

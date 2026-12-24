@@ -1,3 +1,29 @@
+# 가감 웹 v7 (가감공인중개사사무소)
+
+## v7 변경점 (2026-12-24) — 매물 현장 사진 첨부 · 요약 이미지 대표 사진 · 관리자 연동
+
+- **`index.html` (고객 체크리스트)**
+  - 각 매물 탭 안에 **`현장 사진 (최대 3장)`** 카드 추가: `<input type="file" accept="image/*" multiple>`(카메라·앨범) · `📷 현장 사진 추가` 버튼.
+  - 선택한 이미지는 Canvas로 자동 리사이즈·압축(최장변 960px · JPEG 0.75 · 실사진 기준 1장 약 60~140KB) 후 **IndexedDB `gagam-checklist-photos` / store `photos`** 에 매물별 저장(localStorage 5MB 한도 보호).
+  - 썸네일 3열 그리드(정사각 1:1 · `object-fit: cover` · 둥근 모서리) + 각 사진 우상단 `✕` 삭제 + 썸네일 탭 시 전체화면 라이트박스(닫기 ✕ · 배경 탭 · ESC).
+  - `propSignature(p, i)` 에 첨부 사진 ID 목록 포함 → 사진 추가·삭제 시에만 해당 매물 재전송(중복 전송 방지 유지).
+  - `buildSummaryCanvas(p, idx)`: 사진이 1장 이상이면 **첫 번째 사진(대표 사진)** 을 상단 정보 아래에 둥근 모서리(18px) + 골드 헤어라인(2px) 테두리로 자동 삽입(788×420 cover 크롭 · '현장 사진' 라벨).
+  - `저장하기` payload `properties[0].photos: [{ fileName, dataUrl }]` (최대 3장). `resetAll()` 시 IndexedDB 사진도 함께 삭제.
+- **`google-apps-script.gs` → v7**
+  - v6.2 미커밋 수정(`handleAdminStatus_` 의 `getDisplayValues()`) 포함.
+  - `시트1` **23열 `현장사진링크`** 자동 추가(기존 22열 데이터 무손상), `PHOTO_FOLDER = "가감 현장 사진"`.
+  - `handleChecklist_`: `p.photos` 최대 3장을 Drive 비공개 폴더에 저장해 23열에 줄바꿈(`\n`) 링크로 기록.
+  - `admin_list`: 체크리스트 항목에 `photoUrls`(유효 `http(s)` 링크 배열) 반환.
+  - `admin_delete`: 21열 요약 이미지 + 23열 현장 사진들 모두 Drive 휴지통 이동(`trashedPhotos` 반환).
+  - `handleAdminStatus_`: `STATUS_COL`(22)만 `setValues` — 23열 현장사진링크 무손상, 날짜 셀도 `getDisplayValues()` 표시 문자열로 일치.
+  - `doGet` → `{ ok: true, service: "gagam-web-v7", ... }` · `var ADMIN_PIN = "";` 빈칸 유지.
+- **`admin.html` (가감 관리)**: `p.photoUrls` 가 1개 이상 있는 매물 카드에 **`📷 현장 사진 N장`** + `📷 현장 사진 1~3` 링크 버튼(`target="_blank" rel="noopener"`). `photoUrls` 가 없는 v6 서버 응답에서도 깨짐 없이 그대로 동작.
+- 검증: `work/gagam-web-v7-tests/test_apps_script_v7.py` (목 50/50) · `v7_browser_test.py` (390×844 · 로컬/라이브 57/57) + v6 회귀 `save_dedupe 64/64 · admin_v6 56/56 · bulk_delete 64/64 · receipt_prefill 49/49`.
+- **Apps Script 다시 배포(대표님)**: `deliverables/gagam-web-v7/google-apps-script-v7.gs` 전체 붙여넣기 → ★ `var ADMIN_PIN = "";` 에 기존 비밀번호 **다시 입력** → 저장 → `배포 → 배포 관리 → (기존 배포) 편집 → 버전: 새 버전 → 배포` → Drive 권한 재승인.
+- 산출물: `deliverables/gagam-web-v7/` (`google-apps-script-v7.gs`, `index.html`, `admin.html`, 스크린샷 `01-index-photos-mobile.png` · `02-index-photo-lightbox.png` · `03-summary-with-photo.png` · `04-admin-photo-links-mobile.png`).
+
+---
+
 # 가감 웹 v6 (가감공인중개사사무소)
 
 ## v6 변경점 (2026-12-24) — 계약 완료 보관함 3탭 CRM + Apps Script v6

@@ -367,6 +367,16 @@
   .thumb-link{display:block; border-radius:11px; overflow:hidden; border:1px solid var(--line); background:var(--cream-2); margin-bottom:8px;}
   .thumb{width:100%; height:auto; max-height:230px; object-fit:cover; object-position:top;}
   .media.no-thumb .thumb-link{display:none;}
+  /* ── 현장 사진 링크 (v7) ── */
+  .photo-block{margin-top:10px;}
+  .photo-block-head{font-size:12.5px; font-weight:800; color:var(--green); margin-bottom:6px;}
+  .photo-links{display:flex; flex-wrap:wrap; gap:6px;}
+  .photo-link{
+    display:inline-flex; align-items:center; gap:4px; text-decoration:none; white-space:nowrap;
+    font-size:12px; font-weight:800; color:var(--green-2); background:var(--cream);
+    border:1px solid var(--gold); border-radius:99px; padding:6px 11px; line-height:1.2;
+  }
+  .photo-link:active{background:var(--gold-pale);}
 
   /* ── 영수증 카드 ── */
   .r-head{display:flex; align-items:flex-start; justify-content:space-between; gap:8px;}
@@ -1215,6 +1225,20 @@ function detailHtml(detail) {
   }).join("");
 }
 
+function photoLinksHtml(it) {
+  // v7 서버 응답의 photoUrls 배열 — v6 서버(photoUrls 없음)에서도 안전하게 동작
+  const raw = Array.isArray(it && it.photoUrls) ? it.photoUrls : [];
+  const urls = raw.filter((u) => typeof u === "string" && /^https?:\/\//i.test(u.trim())).map((u) => u.trim()).slice(0, 3);
+  if (!urls.length) return "";
+  let h = '<div class="photo-block">';
+  h += '<div class="photo-block-head">📷 현장 사진 ' + urls.length + "장</div><div class=\"photo-links\">";
+  urls.forEach((url, n) => {
+    h += '<a class="photo-link" href="' + esc(url) + '" target="_blank" rel="noopener">📷 현장 사진 ' + (n + 1) + "</a>";
+  });
+  h += "</div></div>";
+  return h;
+}
+
 function mediaHtml(url, label) {
   if (!url) return "";
   const id = driveIdFrom(url);
@@ -1293,6 +1317,7 @@ function propCardHtml(it, mode) {
        '<button class="btn-soft" type="button" data-toggle="' + detailId + '" aria-expanded="false">항목별 상세 보기 ▾</button>' +
        "</div>";
   h += '<div class="detail" id="' + detailId + '" hidden>' + detailHtml(it.detail) + "</div>";
+  h += photoLinksHtml(it);
   h += mediaHtml(it.imageUrl, "요약 이미지 보기");
   h += "</div>";
   return h;
