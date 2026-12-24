@@ -491,7 +491,7 @@
   <div class="actions">
     <button class="btn btn-gold" id="btnSave" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
-      <span id="btnSaveLabel">저장하기 (내 폰 저장 · 담당자 전달)</span>
+      <span id="btnSaveLabel">현재 매물 저장하기 (내 폰 저장 · 담당자 전달)</span>
     </button>
     <div class="btn-row btn-row-3">
       <button class="btn btn-green" id="btnImage" type="button">
@@ -1461,25 +1461,26 @@ async function sendChangedProperties() {
   if (!GOOGLE_SHEETS_ENDPOINT) return { skipped: true };
   const targets = [];
   let hasData = false;
-  state.props.forEach((p, i) => {
-    if (!propHasData(p)) return;
+  const activeIdx = state.active;
+  const activeProp = state.props[activeIdx];
+  if (activeProp && propHasData(activeProp)) {
     hasData = true;
-    const sig = propSignature(p, i);
-    if (state.sentHashes[i] !== sig) targets.push({ p: p, i: i, sig: sig }); // 새로 작성했거나 내용이 바뀐 매물만
-  });
-  if (!hasData) return { empty: true };
-  if (!targets.length) return { duplicate: true };
+    const sig = propSignature(activeProp, activeIdx);
+    if (state.sentHashes[activeIdx] !== sig) targets.push({ p: activeProp, i: activeIdx, sig: sig }); // 지금 보고 있는 매물 1개만
+  }
+  if (!hasData) return { empty: true, activeNo: activeIdx + 1 };
+  if (!targets.length) return { duplicate: true, activeNo: activeIdx + 1 };
   isSending = true;
   const btn = document.getElementById("btnSave");
   const label = document.getElementById("btnSaveLabel");
-  const defaultLabel = "저장하기 (내 폰 저장 · 담당자 전달)";
+  const defaultLabel = "현재 매물 저장하기 (내 폰 저장 · 담당자 전달)";
   if (btn) { btn.disabled = true; btn.classList.add("is-busy"); btn.setAttribute("aria-busy", "true"); }
   const savedAt = kstIso(new Date());
   let sent = 0, images = 0;
   try {
     for (let k = 0; k < targets.length; k++) {
       const p = targets[k].p, i = targets[k].i;
-      if (label) label.textContent = "저장 중… (" + (k + 1) + "/" + targets.length + ")";
+      if (label) label.textContent = "매물 " + (i + 1) + " 저장 중…";
       let imageBase64 = "", imageFileName = "";
       try {
         const canvas = await buildSummaryCanvas(p, i);
@@ -1500,7 +1501,7 @@ async function sendChangedProperties() {
     if (btn) { btn.disabled = false; btn.classList.remove("is-busy"); btn.removeAttribute("aria-busy"); }
     if (label) label.textContent = defaultLabel;
   }
-  return { ok: sent === targets.length, sent: sent, images: images, total: targets.length };
+  return { ok: sent === targets.length, sent: sent, images: images, total: targets.length, activeNo: activeIdx + 1 };
 }
 
 /* 이미지·공유·복사 후 조용히 전송 — saveAndSend 와 같은 파이프라인(요약 PNG 첨부 · sentHashes 공유 · isSending 가드).
@@ -1583,7 +1584,7 @@ function buildSinglePayload(p, idx, savedAt, seq, total, imageBase64, imageFileN
   };
 }
 
-/* 메인 버튼: 내 폰 저장 + 아직 안 보냈거나 내용이 바뀐 매물만 요약 PNG와 함께 1건씩 순차 전송 */
+/* 메인 버튼: 내 폰 저장 + 지금 보고 있는 매물 탭 1개만 요약 PNG와 함께 전송 */
 async function saveAndSend() {
   if (isSending) return; // 빠른 더블탭 방지
   saveState(true);
@@ -1593,21 +1594,20 @@ async function saveAndSend() {
   }
   const res = await sendChangedProperties();
   if (res.busy || res.skipped) return;
+  const no = res.activeNo || (state.active + 1);
   if (res.empty) {
-    showToast("내 폰에 저장했어요. 체크한 매물이 있으면 함께 전달돼요.");
+    showToast("매물 " + no + "에 입력한 내용이 없어요. 체크 후 다시 눌러 주세요.");
     return;
   }
   if (res.duplicate) {
-    showToast("변경된 내용이 없어 이미 담당자에게 전달돼 있어요.");
+    showToast("매물 " + no + "은 변경된 내용이 없어 이미 담당자에게 전달돼 있어요.");
     return;
   }
   if (res.ok) {
     lastSentKey = payloadKey(collectPayload());
-    showToast(res.images ? ("내 폰에 저장하고 담당자에게 전달했어요. (요약 이미지 " + res.images + "장)") : "내 폰에 저장하고 담당자에게 전달했어요.");
-  } else if (res.sent > 0) {
-    showToast(res.sent + "/" + res.total + "개만 전달됐어요. 다시 시도해 주세요.");
+    showToast("매물 " + no + "을 저장하고 담당자에게 전달했어요." + (res.images ? " (요약 이미지 포함)" : ""));
   } else {
-    showToast("내 폰에는 저장했어요. 전달은 다시 시도해 주세요.");
+    showToast("내 폰에는 저장했어요. 매물 " + no + " 전달은 다시 시도해 주세요.");
   }
 }
 
