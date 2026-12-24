@@ -1374,17 +1374,19 @@ function photoLinksHtml(it) {
   return h;
 }
 
-function mediaHtml(url, label) {
+function mediaHtml(url, label, extraUrls) {
   if (!url) return "";
   const id = driveIdFrom(url);
   const thumb = id ? ("https://drive.google.com/thumbnail?id=" + encodeURIComponent(id) + "&sz=w600") : "";
-  let h = '<div class="media">';
+  const extras = Array.isArray(extraUrls) ? extraUrls.filter((u) => typeof u === "string" && /^https?:\/\//i.test(u.trim())).map((u) => u.trim()).slice(0, 3) : [];
+  const allUrls = [url].concat(extras);
+  let h = '<div class="media" data-gallery-urls="' + esc(allUrls.join("\n")) + '">';
   if (thumb) {
-    h += '<a class="thumb-link" href="' + esc(url) + '" target="_blank" rel="noopener">' +
+    h += '<a class="thumb-link" href="' + esc(url) + '" data-media-open="0" aria-label="' + esc(label) + ' 크게 보기">' +
          '<img class="thumb" src="' + esc(thumb) + '" alt="' + esc(label) + ' 미리보기" loading="lazy" ' +
          'onerror="this.closest(\'.media\').classList.add(\'no-thumb\')"></a>';
   }
-  h += '<div class="link-row"><a class="btn-soft" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(label) + " ↗</a></div>";
+  h += '<div class="link-row"><button class="btn-soft" type="button" data-media-open="0">' + esc(label) + " (크게 · 넘겨보기)</button></div>";
   h += "</div>";
   return h;
 }
@@ -1453,7 +1455,7 @@ function propCardHtml(it, mode) {
        "</div>";
   h += '<div class="detail" id="' + detailId + '" hidden>' + detailHtml(it.detail) + "</div>";
   h += photoLinksHtml(it);
-  h += mediaHtml(it.imageUrl, "요약 이미지 보기");
+  h += mediaHtml(it.imageUrl, "요약 이미지 보기", it.photoUrls);
   h += "</div>";
   return h;
 }
@@ -1700,6 +1702,14 @@ function onPaneClick(e) {
     const block = photoBtn.closest(".photo-block");
     const urls = block ? String(block.getAttribute("data-photo-urls") || "").split("\n") : [];
     openGallery(urls, Number(photoBtn.getAttribute("data-photo-open")));
+    return;
+  }
+  const mediaOpen = e.target.closest("[data-media-open]");
+  if (mediaOpen) {
+    e.preventDefault();
+    const box = mediaOpen.closest(".media");
+    const urls = box ? String(box.getAttribute("data-gallery-urls") || "").split("\n") : [];
+    openGallery(urls, Number(mediaOpen.getAttribute("data-media-open")));
     return;
   }
   const btn = e.target.closest("button[data-toggle]");

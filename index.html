@@ -1628,10 +1628,14 @@ function loadImage(src) {
 async function buildSummaryCanvas(p, idx) {
   try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
   const wordmark = await loadImage("assets/gagam-wordmark.png");
-  // v7: 대표 사진 = 해당 매물의 첫 번째 현장 사진
-  const repPhoto = photosOfProp(p)[0] || null;
-  const repPhotoImg = repPhoto ? await loadImage(repPhoto.dataUrl) : null;
-  const PHOTO_H = 420;
+  // v7.2: 첨부된 현장 사진 전부 (1장·2장·3장 자동 콜라주!)
+  const allPhotoRecs = photosOfProp(p);
+  const loadedPhotos = (await Promise.all(allPhotoRecs.map((rec) => loadImage(rec.dataUrl)))).filter(Boolean).slice(0, MAX_PHOTOS);
+  const PHOTO_GAP = 12;
+  const PHOTO_H = loadedPhotos.length === 1 ? 420
+                : loadedPhotos.length === 2 ? 290
+                : loadedPhotos.length >= 3 ? (320 + PHOTO_GAP + 210)
+                : 0;
 
   const W = 900, PAD = 56, INNER = W - PAD * 2;
   const C = { green: "#083224", green2: "#0d4433", gold: "#B89B5E", gold2: "#d8c191", cream: "#F6F2E9", muted: "#b9c7bf" };
@@ -1687,7 +1691,7 @@ async function buildSummaryCanvas(p, idx) {
   H += nameLines.length * 44 + 10;
   font(700, 18); H += 30;        // 유형
   if (addrLines.length) H += 10 + addrLines.length * 30;
-  if (repPhotoImg) H += PHOTO_H + 14; // v7 대표 현장 사진
+  if (loadedPhotos.length) H += PHOTO_H + 14; // v7.2 현장 사진 1~3장 콜라주
   H += 26;                       // 구분선 여백
   H += priceRows.length * 34 + (priceRows.length ? 16 : 0);
   H += 96;                       // 카운트 박스
@@ -1748,25 +1752,38 @@ async function buildSummaryCanvas(p, idx) {
   }
   y += 14;
 
-  // v7: 대표 현장 사진 1장 (둥근 모서리 + 골드 헤어라인 테두리 · cover 크롭)
-  if (repPhotoImg) {
-    ctx.save();
-    roundRect(ctx, PAD, y, INNER, PHOTO_H, 18);
-    ctx.clip();
-    drawCoverImage(ctx, repPhotoImg, PAD, y, INNER, PHOTO_H);
-    ctx.restore();
-    roundRect(ctx, PAD, y, INNER, PHOTO_H, 18);
-    ctx.strokeStyle = C.gold; ctx.lineWidth = 2;
-    ctx.stroke();
-    // 사진 위 작은 라벨
-    const tag = "현장 사진";
-    ctx.font = "700 16px " + F;
-    const tw = ctx.measureText(tag).width + 24;
-    ctx.fillStyle = "rgba(8,50,36,.82)";
-    roundRect(ctx, PAD + 16, y + 16, tw, 30, 15); ctx.fill();
-    ctx.fillStyle = C.gold2; ctx.textAlign = "center";
-    ctx.fillText(tag, PAD + 16 + tw / 2, y + 37);
-    ctx.textAlign = "left";
+  // v7.2: 현장 사진 1~3장 자동 콜라주 (1장 크게 · 2장 좌우 · 3장 위1+아래2)
+  if (loadedPhotos.length) {
+    const drawPhotoTile = (img, x, ty, w, h, tagText) => {
+      ctx.save();
+      roundRect(ctx, x, ty, w, h, 16);
+      ctx.clip();
+      drawCoverImage(ctx, img, x, ty, w, h);
+      ctx.restore();
+      roundRect(ctx, x, ty, w, h, 16);
+      ctx.strokeStyle = C.gold; ctx.lineWidth = 2;
+      ctx.stroke();
+      if (tagText) {
+        ctx.font = "700 15px " + F;
+        const tw = ctx.measureText(tagText).width + 22;
+        ctx.fillStyle = "rgba(8,50,36,.84)";
+        roundRect(ctx, x + 12, ty + 12, tw, 28, 14); ctx.fill();
+        ctx.fillStyle = C.gold2; ctx.textAlign = "center";
+        ctx.fillText(tagText, x + 12 + tw / 2, ty + 31);
+        ctx.textAlign = "left";
+      }
+    };
+    const halfW = (INNER - PHOTO_GAP) / 2;
+    if (loadedPhotos.length === 1) {
+      drawPhotoTile(loadedPhotos[0], PAD, y, INNER, 420, "현장 사진");
+    } else if (loadedPhotos.length === 2) {
+      drawPhotoTile(loadedPhotos[0], PAD, y, halfW, 290, "현장 사진 1");
+      drawPhotoTile(loadedPhotos[1], PAD + halfW + PHOTO_GAP, y, halfW, 290, "현장 사진 2");
+    } else {
+      drawPhotoTile(loadedPhotos[0], PAD, y, INNER, 320, "대표 사진 1");
+      drawPhotoTile(loadedPhotos[1], PAD, y + 320 + PHOTO_GAP, halfW, 210, "현장 사진 2");
+      drawPhotoTile(loadedPhotos[2], PAD + halfW + PHOTO_GAP, y + 320 + PHOTO_GAP, halfW, 210, "현장 사진 3");
+    }
     y += PHOTO_H + 14;
   }
 
