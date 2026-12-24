@@ -1,3 +1,24 @@
+# 가감 웹 v5 (가감공인중개사사무소)
+
+## v5 변경점 (2026-12-24) — 가감 관리 삭제 기능 + Apps Script v5
+
+- **`admin.html` (가감 관리)**: 고객 체크리스트 **매물 카드 1건마다** · **영수증 내역 카드 1건마다** 작은 **`삭제`** 버튼 추가(한 방문묶음에 매물이 2~3개여도 매물 1건 단위로 정확히 삭제).
+  - 클릭 시 `confirm()` 확인 창(`"홍길동 · 황금동 투룸 기록을 삭제할까요?\n(시트 행과 저장된 이미지가 함께 삭제됩니다.)"`) → 취소하면 아무 요청도 보내지 않음.
+  - 확인 시 `{ action: "admin_delete", pin, sheet: "checklist" | "receipt", row, savedAt | issuedAt, name }` POST.
+  - 성공 시 해당 카드 즉시 제거 · 카운트 배지 갱신(상단 탭 카운트, 방문묶음 안 `N건` 배지) · 토스트 `삭제했어요.`
+  - 구버전(v4) Apps Script 응답이면 `아직 Apps Script가 v5로 업데이트되지 않았어요.` 안내, `ROW_MISMATCH`면 `시트 내용이 바뀌었어요. 새로고침한 뒤 다시 시도해 주세요.` 안내.
+  - 방문묶음 헤더의 `전체 삭제`는 두지 않음(앞 행이 지워지면 행 번호가 밀려 이중 검증이 무의미해지므로 건별 삭제만 제공).
+- **`google-apps-script.gs` (v5)**: v4 기능(`admin_list`, 체크리스트/영수증 PNG 저장, 주민번호 마스킹) 100% 유지 + `handleAdminDelete_` 신규.
+  - PIN 엄격 검증(`ADMIN_PIN_NOT_SET` / `INVALID_PIN`), `LockService.getScriptLock()` 잠금 안에서 실행.
+  - 지우기 직전 행의 `저장시각`/`발급시각`(+고객 이름)이 요청과 정확히 같을 때만 삭제, 다르면 `{ ok: false, error: "ROW_MISMATCH" }`.
+  - 마지막 열 `이미지링크`의 Drive 파일 ID 추출 → `DriveApp.getFileById(id).setTrashed(true)` (실패해도 행 삭제는 진행) → `sh.deleteRow(row)` → `{ ok: true, action: "admin_delete", deletedRow, trashedImage }`.
+  - `doGet`: `{ ok: true, service: "gagam-web-v5", mode: "write-only + admin(read/delete)" }`.
+- 검증: `work/gagam-web-v5-tests/test_apps_script_v5.py` (목 53/53), `work/gagam-web-v5-tests/admin_delete_browser_test.py` (390×844 · 라이브 39/39).
+- **Apps Script 다시 배포(대표님)**: `deliverables/gagam-web-v5/google-apps-script-v5.gs` 전체 붙여넣기 → ★ `var ADMIN_PIN = "";` 에 기존 비밀번호 **다시 입력** → 저장 → `배포 → 배포 관리 → (기존 배포) 편집 → 버전: 새 버전 → 배포` → Drive 권한 재승인.
+- 산출물: `deliverables/gagam-web-v5/` (`google-apps-script-v5.gs`, `admin.html`, 스크린샷 `01-admin-delete-button-mobile.png` · `02-admin-receipt-delete-button-mobile.png` · `03-admin-after-delete-toast-mobile.png`).
+
+---
+
 # 가감 웹 v4.1 (가감공인중개사사무소)
 
 ## v4.1 변경점 (2026-12-24) — 고객·관리자 메뉴 분리 + 부동산 정보 페이지

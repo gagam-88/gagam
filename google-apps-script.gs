@@ -1,7 +1,9 @@
 /**
  * ═══════════════════════════════════════════════════════════════
- *  가감 웹 v4 — Google Apps Script (웹앱 doPost)
+ *  가감 웹 v5 — Google Apps Script (웹앱 doPost)
  *  · v4 추가: 대표님 전용 관리자 조회 (action: "admin_list") — ADMIN_PIN 설정 시에만 동작
+ *  · v5 추가: 대표님 전용 관리자 삭제 (action: "admin_delete") — 행 번호+시각 이중 일치 확인 후
+ *           시트 1행 삭제 + 연결된 Drive 이미지 휴지통 이동 (ADMIN_PIN 검증 · LockService 잠금 안에서 실행)
  *  시트: 가감 고객 체크리스트
  *  https://docs.google.com/spreadsheets/d/1ofXl6eBrBiT2teM_pkPmDXPmwybocdpFEUmbp6uN_IM/edit
  *
@@ -11,6 +13,13 @@
  *      · ADMIN_PIN 이 비어 있으면 절대 데이터를 주지 않음 (ADMIN_PIN_NOT_SET)
  *      · PIN 이 틀리면 INVALID_PIN
  *      · 비밀번호는 이 서버 코드에만 있고 admin.html 소스에는 넣지 않습니다.
+ *   0-b) 대표님 관리자 삭제 (action === "admin_delete") — 시트 1행 + Drive 이미지 삭제 (v5)
+ *      · PIN 검증(ADMIN_PIN_NOT_SET / INVALID_PIN) 후, 요청의 row 위치에 있는 행의
+ *        저장시각/발급시각이 요청의 savedAt/issuedAt 과 정확히 같을 때만 삭제 (다르면 ROW_MISMATCH)
+ *      · 마지막 열(이미지링크)의 Drive 파일 URL이면 DriveApp.getFileById(id).setTrashed(true)
+ *        (이미지 삭제가 실패해도 행 삭제는 진행)
+ *      · LockService.getScriptLock() 안에서 실행해 동시 저장·삭제 충돌 방지
+ *      · 응답: { ok: true, action: "admin_delete", deletedRow, trashedImage: true/false }
  *   1) 체크리스트 (기본) — 탭 '시트1'
  *      · 기존 20열 유지 + 21열 '이미지링크' 자동 추가 (기존 데이터 무손상)
  *      · 매물 1건 = POST 1건 (같은 clientId 공유), 매물마다 요약 PNG가 함께 옴
@@ -588,13 +597,88 @@ function handleAdminList_(data) {
   };
 }
 
+// ── 대표님 관리자 삭제 (v5) ──────────────────────────────────
+/** Drive 파일 URL → 파일 ID 추출 (".../d/<id>/..." 또는 "...?id=<id>") */
+function driveFileIdFromUrl_(url) {
+  var s = text_(url);
+  if (!s) return "";
+  var m = /[?&]id=([\w-]+)/.exec(s);
+  if (m) return m[1];
+  m = /\/d\/([\w-]+)/.exec(s);
+  return m ? m[1] : "";
+}
+
+/**
+ * action === "admin_delete" — PIN 검증 + 행 번호·시각 이중 일치 후 1행 삭제 (v5)
+ * · data: { action: "admin_delete", pin, sheet: "checklist" | "receipt", row, savedAt | issuedAt, name }
+ * · 체크리스트(시트1): 1열=저장시각, 3열=고객이름, 21열=이미지링크
+ * · 영수증(영수증): 1열=발급시각, 2열=귀하, 20열=이미지링크
+ * · 행 번호가 밀렸거나 다른 행이면 절대 지우지 않고 ROW_MISMATCH 반환
+ * · 이미지링크가 Drive 파일이면 휴지통으로 이동(실패해도 행 삭제는 진행)
+ * · doPost 에서 LockService.getScriptLock() 을 잡은 상태로 호출합니다.
+ */
+function handleAdminDelete_(data) {
+  var adminPin = String(ADMIN_PIN == null ? "" : ADMIN_PIN).trim();
+  if (!adminPin) return { ok: false, error: "ADMIN_PIN_NOT_SET" };
+
+  var pin = String((data && data.pin != null) ? data.pin : "").trim();
+  if (!samePin_(pin, adminPin)) return { ok: false, error: "INVALID_PIN" };
+
+  var kind = text_(data && data.sheet);
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = null;
+  var stamp = "";
+  var width = HEADERS.length;
+  if (kind === "checklist") {
+    sh = SHEET_NAME ? ss.getSheetByName(SHEET_NAME) : null;
+    if (!sh) sh = ss.getSheets()[0];
+    stamp = text_(data && data.savedAt);
+  } else if (kind === "receipt") {
+    sh = ss.getSheetByName(RECEIPT_SHEET_NAME);
+    stamp = text_(data && data.issuedAt) || text_(data && data.savedAt);
+    width = RECEIPT_HEADERS.length;
+  } else {
+    return { ok: false, error: "INVALID_SHEET" };
+  }
+  if (!sh) return { ok: false, error: "SHEET_NOT_FOUND" };
+
+  var row = Number(data && data.row);
+  var lastRow = sh.getLastRow();
+  if (!isFinite(row) || Math.floor(row) !== row || row < 2 || row > lastRow) {
+    return { ok: false, error: "ROW_MISMATCH" };
+  }
+  if (!stamp) return { ok: false, error: "ROW_MISMATCH" };
+
+  // 지우기 직전 행을 다시 읽어 시각(과 이름)이 정확히 같은지 확인 — 다른 행이면 절대 지우지 않음
+  var values = sh.getRange(row, 1, 1, width).getDisplayValues()[0];
+  if (text_(values[0]) !== stamp) return { ok: false, error: "ROW_MISMATCH" };
+  var reqName = text_(data && data.name);
+  if (reqName) {
+    var currentName = text_(kind === "checklist" ? values[2] : values[1]);
+    if (currentName !== reqName) return { ok: false, error: "ROW_MISMATCH" };
+  }
+
+  var imageLink = text_(values[width - 1]);
+  var trashed = false;
+  var fileId = driveFileIdFromUrl_(imageLink);
+  if (fileId) {
+    try {
+      DriveApp.getFileById(fileId).setTrashed(true);
+      trashed = true;
+    } catch (ignoreTrash) { trashed = false; }
+  }
+
+  sh.deleteRow(row);
+  return { ok: true, action: "admin_delete", sheet: kind, deletedRow: row, trashedImage: trashed };
+}
+
 // ── 웹앱 진입점 ───────────────────────────────────────────────
 /** 상태 확인용 (GET) — 데이터는 절대 반환하지 않음 */
 function doGet() {
-  return json_({ ok: true, service: "gagam-web-v4", mode: "write-only + admin(read)" });
+  return json_({ ok: true, service: "gagam-web-v5", mode: "write-only + admin(read/delete)" });
 }
 
-/** POST: action === "admin_list" → 관리자 조회 / data.type === "receipt" → 영수증 / 그 외 → 체크리스트 */
+/** POST: action === "admin_list" → 관리자 조회 / action === "admin_delete" → 관리자 삭제 / data.type === "receipt" → 영수증 / 그 외 → 체크리스트 */
 function doPost(e) {
   if (!e || !e.postData || !e.postData.contents) {
     return json_({ ok: false, error: "empty body" });
@@ -613,6 +697,19 @@ function doPost(e) {
       return json_(handleAdminList_(data));
     } catch (err) {
       return json_({ ok: false, error: String(err) });
+    }
+  }
+
+  // 관리자 삭제(v5)는 시트·Drive 를 바꾸므로 고객 저장과 같은 잠금 안에서 처리 (동시 저장·삭제 충돌 방지)
+  if (data && data.action === "admin_delete") {
+    var delLock = LockService.getScriptLock();
+    try {
+      delLock.waitLock(20000);
+      return json_(handleAdminDelete_(data));
+    } catch (err) {
+      return json_({ ok: false, error: String(err) });
+    } finally {
+      try { delLock.releaseLock(); } catch (ignore) {}
     }
   }
 

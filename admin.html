@@ -221,6 +221,30 @@
     border-radius:10px; padding:8px 12px; font-size:12.5px; font-weight:800; line-height:1.2;
   }
   .btn-soft:active{background:var(--gold-pale);}
+  /* ── 삭제 버튼 (건별 1건) ── */
+  .btn-del{
+    margin-left:auto; align-self:flex-start; flex:0 0 auto;
+    display:inline-flex; align-items:center; gap:3px;
+    border:1px solid rgba(124,61,52,.22); background:#fff; color:var(--brick);
+    border-radius:8px; padding:4px 9px; font-size:11.5px; font-weight:700; line-height:1.2;
+    white-space:nowrap;
+  }
+  .btn-del::before{content:"✕"; font-size:10px; font-weight:900; opacity:.7;}
+  .btn-del:active{background:var(--brick-bg);}
+  .btn-del:disabled{opacity:.45; cursor:default;}
+  .r-head-right{display:flex; flex-direction:column; align-items:flex-end; gap:6px; flex:0 0 auto;}
+  .r-head-right .btn-del{margin-left:0; align-self:flex-end;}
+  /* ── 토스트 ── */
+  .toast{
+    position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translate(-50%, 12px);
+    z-index:60; max-width:calc(100vw - 40px);
+    background:rgba(8,50,36,.94); color:var(--cream); border:1px solid rgba(184,155,94,.55);
+    border-radius:99px; padding:10px 18px; font-size:13px; font-weight:700; line-height:1.35;
+    box-shadow:0 10px 26px rgba(0,0,0,.28); text-align:center; word-break:keep-all;
+    opacity:0; pointer-events:none; transition:opacity .18s ease, transform .18s ease;
+  }
+  .toast.is-show{opacity:1; transform:translate(-50%, 0);}
+  .toast.is-error{background:rgba(124,61,52,.96); border-color:rgba(247,230,226,.5);}
   .detail{margin-top:10px; border-radius:11px; background:var(--cream); border:1px solid var(--line); padding:10px 11px;}
   .d-line{font-size:12.5px; line-height:1.6; padding:3px 0 3px 13px; position:relative; word-break:break-word; color:var(--green-2);}
   .d-line::before{content:""; position:absolute; left:1px; top:10px; width:6px; height:6px; border-radius:99px; background:var(--muted);}
@@ -335,12 +359,17 @@
   </div>
 </section>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
 /* ═══════════════════════════════════════════════════════════
-   가감 관리 (admin) v4 — 대표님 전용
+   가감 관리 (admin) v5 — 대표님 전용
    · 비밀번호(PIN)는 이 파일 어디에도 없습니다.
      입력한 PIN을 Apps Script 서버(doPost action:"admin_list")로 보내
      서버에서 검증을 통과했을 때만 데이터를 돌려받습니다.
+   · v5: 매물·영수증 카드의 작은 "삭제" 버튼 → confirm() 확인 →
+     action:"admin_delete" ({ pin, sheet, row, savedAt|issuedAt, name })
+     서버가 행 번호 + 시각(이름)을 이중 확인한 뒤에만 시트 행과 Drive 이미지를 삭제합니다.
    · "이 기기에서 로그인 기억하기"를 켜면 이 기기의 localStorage에만
      PIN을 저장하고, 로그아웃하면 바로 지웁니다.
    ═══════════════════════════════════════════════════════════ */
@@ -378,7 +407,8 @@ const els = {
   cntReceipt: document.getElementById("cntReceipt"),
   statusLine: document.getElementById("statusLine"),
   checklistPane: document.getElementById("checklistPane"),
-  receiptPane: document.getElementById("receiptPane")
+  receiptPane: document.getElementById("receiptPane"),
+  toast: document.getElementById("toast")
 };
 
 /* ── 유틸 ─────────────────────────────────────────────── */
@@ -445,16 +475,136 @@ function isAdminResponse(res) {
   return !!(res && res.ok === true && res.action === "admin_list" && Array.isArray(res.checklists) && Array.isArray(res.receipts));
 }
 
+/* ── 서버 삭제 요청 (v5) ──────────────────────────────── */
+async function apiAdminDelete(payload) {
+  if (!GOOGLE_SHEETS_ENDPOINT) throw new Error("NO_ENDPOINT");
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    const res = await fetch(GOOGLE_SHEETS_ENDPOINT, {
+      method: "POST",
+      mode: "cors",
+      redirect: "follow",
+      cache: "no-store",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload),
+      signal: ctrl.signal
+    });
+    if (!res.ok) throw new Error("HTTP_" + res.status);
+    const text = await res.text();
+    let json;
+    try { json = JSON.parse(text); } catch (e) { throw new Error("BAD_RESPONSE"); }
+    return json;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+const deleting = { busy: false };
+function restoreDelBtn(btn) {
+  if (!btn) return;
+  btn.disabled = false;
+  btn.textContent = "삭제";
+}
+
+function deleteConfirmMessage(kind, item) {
+  const tail = "\n(시트 행과 저장된 이미지가 함께 삭제됩니다.)";
+  if (kind === "receipt") {
+    const who = item.payee || "귀하";
+    const what = item.receiptType ? (" " + item.receiptType) : " 영수증";
+    return who + " ·" + what + " 기록을 삭제할까요?" + tail;
+  }
+  const who = item.name || "고객";
+  const what = item.propName || "매물";
+  return who + " · " + what + " 기록을 삭제할까요?" + tail;
+}
+
+async function deleteRecord(kind, row, btn) {
+  if (deleting.busy) return;
+  const all = currentLists();
+  const item = kind === "receipt"
+    ? all.receipts.find((r) => Number(r.row) === Number(row))
+    : all.checklists.find((c) => Number(c.row) === Number(row));
+  if (!item) {
+    showToast("해당 기록을 찾지 못했어요. 새로고침해 주세요.", true);
+    return;
+  }
+  if (!window.confirm(deleteConfirmMessage(kind, item))) return;
+
+  const payload = kind === "receipt"
+    ? { action: "admin_delete", pin: state.pin, sheet: "receipt", row: item.row, issuedAt: item.issuedAt, name: item.payee || "" }
+    : { action: "admin_delete", pin: state.pin, sheet: "checklist", row: item.row, savedAt: item.savedAt, name: item.name || "" };
+
+  deleting.busy = true;
+  if (btn) { btn.disabled = true; btn.textContent = "삭제 중…"; }
+  try {
+    const res = await apiAdminDelete(payload);
+    if (res && res.ok === true && res.action === "admin_delete") {
+      if (kind === "receipt") {
+        state.data.receipts = state.data.receipts.filter((r) =>
+          !(Number(r.row) === Number(item.row) && String(r.issuedAt) === String(item.issuedAt)));
+      } else {
+        state.data.checklists = state.data.checklists.filter((c) =>
+          !(Number(c.row) === Number(item.row) && String(c.savedAt) === String(item.savedAt)));
+      }
+      renderAll();
+      setStatus("");
+      showToast("삭제했어요.");
+    } else if (res && res.ok === true) {
+      // 구버전(v4 이하) 스크립트는 admin_delete를 모르고 체크리스트 저장 응답을 돌려줍니다.
+      setStatus("아직 Apps Script가 v5로 업데이트되지 않았어요.", true);
+      showToast("아직 Apps Script가 v5로 업데이트되지 않았어요.", true);
+      restoreDelBtn(btn);
+    } else {
+      const code = (res && res.error) || "UNKNOWN";
+      if (code === "INVALID_PIN" || code === "ADMIN_PIN_NOT_SET") {
+        clearSavedPin();
+        state.pin = "";
+        state.data = null;
+        showLock(errorMessage(code));
+      } else if (code === "ROW_MISMATCH") {
+        setStatus("시트 내용이 바뀌었어요. 새로고침한 뒤 다시 시도해 주세요.", true);
+        showToast("시트 내용이 바뀌었어요. 새로고침해 주세요.", true);
+        restoreDelBtn(btn);
+      } else {
+        const m = errorMessage(code);
+        setStatus(m, true);
+        showToast(m.split("\n")[0], true);
+        restoreDelBtn(btn);
+      }
+    }
+  } catch (err) {
+    setStatus("삭제하지 못했어요. 잠시 후 다시 시도해 주세요.", true);
+    showToast("삭제하지 못했어요. 연결을 확인하고 다시 시도해 주세요.", true);
+    restoreDelBtn(btn);
+  } finally {
+    deleting.busy = false;
+  }
+}
+
+/* ── 토스트 ─────────────────────────────────────────────── */
+let toastTimer = null;
+function showToast(message, isError) {
+  if (!els.toast) return;
+  els.toast.textContent = message || "";
+  els.toast.classList.toggle("is-error", !!isError);
+  els.toast.classList.add("is-show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { els.toast.classList.remove("is-show"); }, 2600);
+}
+
 function errorMessage(code) {
   if (code === "OLD_SERVER") {
-    return "아직 Apps Script가 v4로 배포되지 않았어요.\ngoogle-apps-script-v4.gs 로 교체하고 새 버전을 배포한 뒤 다시 시도해 주세요.";
+    return "아직 Apps Script가 최신(v5)으로 배포되지 않았어요.\ngoogle-apps-script-v5.gs 로 교체하고 새 버전을 배포한 뒤 다시 시도해 주세요.";
   }
   if (code === "ADMIN_PIN_NOT_SET") {
     return "아직 관리자 비밀번호가 설정되지 않았어요.\nApps Script의 ADMIN_PIN 에 비밀번호를 입력하고 저장·새 버전 배포한 뒤 다시 시도해 주세요.";
   }
   if (code === "INVALID_PIN") return "비밀번호가 맞지 않아요. 다시 확인해 주세요.";
+  if (code === "ROW_MISMATCH") return "시트 내용이 바뀌었어요. 새로고침한 뒤 다시 시도해 주세요.";
+  if (code === "SHEET_NOT_FOUND") return "시트 탭을 찾지 못했어요. 시트 이름을 확인해 주세요.";
   if (code === "NO_ENDPOINT") return "서버 주소가 설정되지 않았어요.";
-  if (code === "BAD_RESPONSE") return "서버 응답을 읽지 못했어요. Apps Script v4가 배포되었는지 확인해 주세요.";
+  if (code === "BAD_RESPONSE") return "서버 응답을 읽지 못했어요. Apps Script v5가 배포되었는지 확인해 주세요.";
   if (String(code || "").indexOf("HTTP_") === 0) return "서버가 잠시 응답하지 않아요. 잠시 후 다시 시도해 주세요.";
   return "서버에 연결하지 못했어요. 인터넷 연결을 확인하고 잠시 후 다시 시도해 주세요.";
 }
@@ -639,6 +789,12 @@ function mediaHtml(url, label) {
   return h;
 }
 
+function delBtnHtml(kind, it) {
+  const label = kind === "receipt" ? (it.payee || "영수증") : (it.propName || "매물");
+  return '<button class="btn-del" type="button" data-del="' + kind + '" data-row="' + esc(it.row) + '" ' +
+         'aria-label="' + esc(label) + ' 삭제">삭제</button>';
+}
+
 function propCardHtml(it) {
   const prices = [];
   if (Number(it.deposit) > 0) prices.push('<span class="price">보증금 <b>' + esc(won(it.deposit)) + "</b></span>");
@@ -658,7 +814,8 @@ function propCardHtml(it) {
   let h = '<div class="prop">';
   h += '<div class="prop-top"><span class="pno">' + esc(String(Number(it.propNo) || 0).padStart(2, "0")) + "</span>" +
        '<span class="pname">' + esc(it.propName || "매물") + "</span>" +
-       (it.type ? '<span class="ptype">' + esc(it.type) + "</span>" : "") + "</div>";
+       (it.type ? '<span class="ptype">' + esc(it.type) + "</span>" : "") +
+       delBtnHtml("checklist", it) + "</div>";
   if (it.address) h += '<div class="paddr">' + esc(it.address) + "</div>";
   if (prices.length) h += '<div class="prices">' + prices.join("") + "</div>";
   h += '<div class="badges">' + badges + "</div>";
@@ -714,7 +871,8 @@ function receiptCardHtml(r) {
 
   let h = '<article class="card receipt">';
   h += '<div class="r-head"><div class="r-payee">' + esc(r.payee || "귀하") + " 귀하</div>" +
-       '<time class="stamp">' + esc(timeLabel(r.issuedAt)) + "</time></div>";
+       '<div class="r-head-right"><time class="stamp">' + esc(timeLabel(r.issuedAt)) + "</time>" +
+       delBtnHtml("receipt", r) + "</div></div>";
   if (chips.length) h += '<div class="r-types">' + chips.join("") + "</div>";
 
   const amountMain = won(r.amount);
@@ -824,6 +982,12 @@ els.tabChecklist.addEventListener("click", () => setTab("checklist"));
 els.tabReceipt.addEventListener("click", () => setTab("receipt"));
 
 function onPaneClick(e) {
+  const delBtn = e.target.closest("button[data-del]");
+  if (delBtn) {
+    e.preventDefault();
+    deleteRecord(delBtn.getAttribute("data-del"), Number(delBtn.getAttribute("data-row")), delBtn);
+    return;
+  }
   const btn = e.target.closest("button[data-toggle]");
   if (!btn) return;
   const id = btn.getAttribute("data-toggle");
