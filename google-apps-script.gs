@@ -1,10 +1,16 @@
 /**
  * ═══════════════════════════════════════════════════════════════
- *  가감 웹 v3 — Google Apps Script (웹앱 doPost)
+ *  가감 웹 v4 — Google Apps Script (웹앱 doPost)
+ *  · v4 추가: 대표님 전용 관리자 조회 (action: "admin_list") — ADMIN_PIN 설정 시에만 동작
  *  시트: 가감 고객 체크리스트
  *  https://docs.google.com/spreadsheets/d/1ofXl6eBrBiT2teM_pkPmDXPmwybocdpFEUmbp6uN_IM/edit
  *
  *  ■ 처리 내용
+ *   0) 대표님 관리자 조회 (action === "admin_list") — 읽기
+ *      · 아래 ADMIN_PIN 과 요청의 pin 이 정확히 같을 때만 최근 200행씩 반환
+ *      · ADMIN_PIN 이 비어 있으면 절대 데이터를 주지 않음 (ADMIN_PIN_NOT_SET)
+ *      · PIN 이 틀리면 INVALID_PIN
+ *      · 비밀번호는 이 서버 코드에만 있고 admin.html 소스에는 넣지 않습니다.
  *   1) 체크리스트 (기본) — 탭 '시트1'
  *      · 기존 20열 유지 + 21열 '이미지링크' 자동 추가 (기존 데이터 무손상)
  *      · 매물 1건 = POST 1건 (같은 clientId 공유), 매물마다 요약 PNG가 함께 옴
@@ -18,12 +24,20 @@
  *      ※ 기존 배포를 편집하면 웹 앱 URL(.../exec)이 그대로 유지됩니다.
  *      ※ Drive 저장 권한 때문에 '권한 승인/다시 승인'을 한 번 요청할 수 있습니다.
  *
- *  · 쓰기 전용(POST append)만 합니다. 고객 데이터를 조회/반환하는 기능 없음.
+ *  · 일반 저장 요청은 쓰기 전용(POST append)입니다. 조회는 PIN 인증을 통과한 admin_list 하나뿐입니다.
  *  · 저장한 이미지는 공유 권한을 추가하지 않아 대표님 계정(비공개)만 볼 수 있습니다.
  * ═══════════════════════════════════════════════════════════════
  */
 
 // ── 설정 ──────────────────────────────────────────────────────
+// ★ 대표님 전용 비밀번호 — 아래 따옴표 안에 직접 입력하고 저장하세요! (예: "123456")
+//   · 이 값은 admin.html 에는 없고, 오직 이 Apps Script 서버에서만 검사합니다.
+//   · 비워 두면 관리자 조회가 전부 차단됩니다. 숫자 4~8자리 정도를 권장합니다.
+var ADMIN_PIN = "";
+
+// 관리자 화면에 보여 줄 최근 행 수 (체크리스트/영수증 각각)
+var ADMIN_RECENT_LIMIT = 200;
+
 var SHEET_NAME = "시트1";                 // 체크리스트 탭 (비우면 첫 번째 탭)
 var RECEIPT_SHEET_NAME = "영수증";         // 영수증 탭 (없으면 자동 생성)
 var CHECK_IMAGE_FOLDER = "가감 체크리스트 이미지"; // Drive 폴더 (없으면 자동 생성)
@@ -433,28 +447,160 @@ function handleReceipt_(data) {
   };
 }
 
+// ── 대표님 관리자 조회 (v4) ───────────────────────────────────
+/** 길이가 같을 때만 문자 하나씩 비교 (단순 비교보다 타이밍 차이를 줄임) */
+function samePin_(a, b) {
+  if (a.length !== b.length) return false;
+  var diff = 0;
+  for (var i = 0; i < a.length; i++) diff |= (a.charCodeAt(i) ^ b.charCodeAt(i));
+  return diff === 0;
+}
+
+function numValue_(v) {
+  var s = text_(v).replace(/,/g, "");
+  if (!s) return 0;
+  var n = Number(s);
+  return isFinite(n) ? n : 0;
+}
+function linkValue_(v) {
+  var s = text_(v);
+  return /^https?:\/\//i.test(s) ? s : "";
+}
+
+/** 체크리스트 최근 행 → 최신순 객체 배열 */
+function readChecklistForAdmin_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = SHEET_NAME ? ss.getSheetByName(SHEET_NAME) : null;
+  if (!sh) sh = ss.getSheets()[0];
+  var lastRow = sh.getLastRow();
+  if (lastRow < 2) return [];
+  var start = Math.max(2, lastRow - ADMIN_RECENT_LIMIT + 1);
+  var count = lastRow - start + 1;
+  var width = Math.min(Math.max(sh.getLastColumn(), 1), HEADERS.length);
+  var values = sh.getRange(start, 1, count, width).getDisplayValues();
+  var out = [];
+  for (var i = values.length - 1; i >= 0; i--) {
+    var r = values[i];
+    if (!text_(r[0]) && !text_(r[2])) continue;
+    out.push({
+      row: start + i,
+      savedAt: text_(r[0]),
+      groupId: text_(r[1]),
+      name: text_(r[2]),
+      phone: text_(r[3]),
+      propNo: numValue_(r[4]),
+      type: text_(r[5]),
+      propName: text_(r[6]),
+      address: text_(r[7]),
+      deposit: numValue_(r[8]),
+      monthly: numValue_(r[9]),
+      maintenance: numValue_(r[10]),
+      salePrice: numValue_(r[11]),
+      o: numValue_(r[12]),
+      d: numValue_(r[13]),
+      x: numValue_(r[14]),
+      unchecked: numValue_(r[15]),
+      detail: text_(r[16]),
+      satisfied: text_(r[17]),
+      revisit: text_(r[18]),
+      note: text_(r[19]),
+      imageUrl: linkValue_(r[20])
+    });
+  }
+  return out;
+}
+
+/** 영수증 최근 행 → 최신순 객체 배열 (탭이 없으면 빈 배열, 새로 만들지 않음) */
+function readReceiptsForAdmin_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(RECEIPT_SHEET_NAME);
+  if (!sh) return [];
+  var lastRow = sh.getLastRow();
+  if (lastRow < 2) return [];
+  var start = Math.max(2, lastRow - ADMIN_RECENT_LIMIT + 1);
+  var count = lastRow - start + 1;
+  var width = Math.min(Math.max(sh.getLastColumn(), 1), RECEIPT_HEADERS.length);
+  var values = sh.getRange(start, 1, count, width).getDisplayValues();
+  var out = [];
+  for (var i = values.length - 1; i >= 0; i--) {
+    var r = values[i];
+    if (!text_(r[0]) && !text_(r[1])) continue;
+    out.push({
+      row: start + i,
+      issuedAt: text_(r[0]),
+      payee: text_(r[1]),
+      dealType: text_(r[2]),
+      receiptType: text_(r[3]),
+      amount: numValue_(r[4]),
+      amountFull: text_(r[5]),
+      address: text_(r[6]),
+      unit: text_(r[7]),
+      deposit: numValue_(r[8]),
+      monthly: numValue_(r[9]),
+      maintenance: numValue_(r[10]),
+      contractDate: text_(r[11]),
+      moveDate: text_(r[12]),
+      tenantName: text_(r[13]),
+      tenantPhone: text_(r[14]),
+      landlordName: text_(r[15]),
+      landlordPhone: text_(r[16]),
+      account: text_(r[17]),
+      detail: text_(r[18]),
+      imageUrl: linkValue_(r[19])
+    });
+  }
+  return out;
+}
+
+/** action === "admin_list" — PIN 검증 후에만 데이터 반환 */
+function handleAdminList_(data) {
+  var adminPin = String(ADMIN_PIN == null ? "" : ADMIN_PIN).trim();
+  if (!adminPin) return { ok: false, error: "ADMIN_PIN_NOT_SET" };
+
+  var pin = String((data && data.pin != null) ? data.pin : "").trim();
+  if (!samePin_(pin, adminPin)) return { ok: false, error: "INVALID_PIN" };
+
+  return {
+    ok: true,
+    action: "admin_list",
+    checklists: readChecklistForAdmin_(),
+    receipts: readReceiptsForAdmin_(),
+    limits: { recent: ADMIN_RECENT_LIMIT },
+    generatedAt: formatKst_(new Date())
+  };
+}
+
 // ── 웹앱 진입점 ───────────────────────────────────────────────
 /** 상태 확인용 (GET) — 데이터는 절대 반환하지 않음 */
 function doGet() {
-  return json_({ ok: true, service: "gagam-web-v3", mode: "write-only" });
+  return json_({ ok: true, service: "gagam-web-v4", mode: "write-only + admin(read)" });
 }
 
-/** POST: data.type === "receipt" → 영수증 / 그 외 → 체크리스트 */
+/** POST: action === "admin_list" → 관리자 조회 / data.type === "receipt" → 영수증 / 그 외 → 체크리스트 */
 function doPost(e) {
+  if (!e || !e.postData || !e.postData.contents) {
+    return json_({ ok: false, error: "empty body" });
+  }
+
+  var data;
+  try {
+    data = JSON.parse(e.postData.contents);
+  } catch (err) {
+    return json_({ ok: false, error: "invalid json" });
+  }
+
+  // 관리자 조회는 시트 쓰기가 아니므로 잠금 없이 바로 처리 (고객 저장을 막지 않음)
+  if (data && data.action === "admin_list") {
+    try {
+      return json_(handleAdminList_(data));
+    } catch (err) {
+      return json_({ ok: false, error: String(err) });
+    }
+  }
+
   var lock = LockService.getScriptLock();
   try {
     lock.waitLock(20000);
-
-    if (!e || !e.postData || !e.postData.contents) {
-      return json_({ ok: false, error: "empty body" });
-    }
-
-    var data;
-    try {
-      data = JSON.parse(e.postData.contents);
-    } catch (err) {
-      return json_({ ok: false, error: "invalid json" });
-    }
 
     if (data && data.type === "receipt") {
       return json_(handleReceipt_(data));

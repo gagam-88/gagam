@@ -1,0 +1,31 @@
+{
+  "name": "가감 관리",
+  "short_name": "가감 관리",
+  "description": "가감공인중개사사무소 대표님 전용 관리 화면 — 고객 체크리스트와 영수증 내역",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./admin.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#083224",
+  "background_color": "#083224",
+  "icons": [
+    {
+      "src": "assets/favicon-32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
