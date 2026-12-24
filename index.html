@@ -121,6 +121,12 @@
   }
   .prop-add:active{transform:scale(.98);}
   .prop-add[disabled]{opacity:.6; border-style:solid; border-color:var(--line); color:var(--muted); background:transparent; font-weight:700; cursor:default;}
+  .prop-del-btn{
+    margin-left:auto; border:1px solid rgba(154,59,46,.32); background:#fff; color:#9a3b2e;
+    border-radius:999px; padding:4px 10px; font-size:11.5px; font-weight:700; cursor:pointer;
+  }
+  .prop-del-btn:active{background:#fff1ef;}
+  .prop-del-btn[hidden]{display:none;}
   .saved-line{display:flex; justify-content:flex-end; align-items:center; gap:5px; height:16px; margin-top:5px; font-size:11px; color:var(--muted); opacity:.85;}
   .saved-line .live{width:6px; height:6px; border-radius:50%; background:#3f8d68;}
 
@@ -425,7 +431,7 @@
 
   <!-- 매물 정보 -->
   <section class="card" aria-labelledby="infoTitle">
-    <h2 class="sec-title" id="infoTitle"><span class="bar"></span>매물 정보</h2>
+    <h2 class="sec-title" id="infoTitle"><span class="bar"></span>매물 정보<button type="button" class="prop-del-btn" id="btnDelProp" hidden>이 매물 삭제</button></h2>
     <div class="fields" id="fields"></div>
   </section>
 
@@ -1032,6 +1038,7 @@ function renderPropTabs() {
   });
   const addBtn = document.getElementById("btnAddProp");
   if (addBtn) addBtn.addEventListener("click", addProperty);
+  syncDeletePropBtn();
 }
 
 function addProperty() {
@@ -1042,6 +1049,39 @@ function addProperty() {
   renderAll();
   showToast("매물 " + state.props.length + "을 추가했어요. 지금 매물 " + state.props.length + "을 체크하고 있어요.");
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function deleteCurrentProperty() {
+  if (state.props.length <= 1) { showToast("최소 1개의 매물 탭은 남겨 두어야 해요."); return; }
+  const idx = state.active;
+  const p = state.props[idx];
+  const nm = (p && p.fields && p.fields.name) ? (" (" + p.fields.name + ")") : "";
+  if (!confirm("매물 " + (idx + 1) + nm + " 탭을 삭제할까요?\n(입력한 내용과 첨부한 사진이 함께 지워져요.)")) return;
+  if (p && Array.isArray(p.photoIds)) {
+    p.photoIds.forEach((id) => { delete photoCache[id]; idbDeletePhoto(id); });
+  }
+  state.props.splice(idx, 1);
+  const oldHashes = state.sentHashes || {};
+  const newHashes = {};
+  Object.keys(oldHashes).forEach((k) => {
+    const n = Number(k);
+    if (!Number.isInteger(n)) return;
+    if (n < idx) newHashes[n] = oldHashes[k];
+    else if (n > idx) newHashes[n - 1] = oldHashes[k];
+  });
+  state.sentHashes = newHashes;
+  if (state.active >= state.props.length) state.active = state.props.length - 1;
+  saveState(true);
+  renderAll();
+  showToast("매물 탭을 삭제했어요.");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function syncDeletePropBtn() {
+  const b = document.getElementById("btnDelProp");
+  if (!b) return;
+  b.hidden = state.props.length <= 1;
+  b.textContent = "매물 " + (state.active + 1) + " 삭제";
 }
 
 function renderTypeTabs() {
@@ -1901,6 +1941,8 @@ bindPhotoSection();
 loadPhotosFromDB();
 
 document.getElementById("btnSave").addEventListener("click", saveAndSend);
+const delPropBtn = document.getElementById("btnDelProp");
+if (delPropBtn) delPropBtn.addEventListener("click", deleteCurrentProperty);
 document.getElementById("btnImage").addEventListener("click", makeSummaryImage);
 document.getElementById("btnCopy").addEventListener("click", copySummary);
 document.getElementById("btnShare").addEventListener("click", shareSummary);
