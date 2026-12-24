@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#083224">
+<title>가감 매물 체크리스트 | 가감공인중개사사무소</title>
+<meta name="description" content="회원가입·앱 설치 없이 집 볼 때 체크하고 내 폰에 바로 저장하세요. 가감공인중개사사무소 매물 체크리스트.">
+<link rel="icon" type="image/png" href="assets/gagam-symbol.png">
+<link rel="apple-touch-icon" href="assets/gagam-symbol.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green:#083224;
+    --green-2:#0d4433;
+    --green-3:#12543f;
+    --gold:#B89B5E;
+    --gold-2:#d8c191;
+    --gold-pale:#efe3c8;
+    --cream:#F6F2E9;
+    --cream-2:#EFE9DC;
+    --line:#dcd4c2;
+    --muted:#6c7871;
+    --brick:#7c3d34;
+    --radius:16px;
+    --shadow:0 6px 20px rgba(8,50,36,.08);
+    --font:'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', '맑은 고딕', sans-serif;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; background:var(--cream); color:var(--green);
+    font-family:var(--font); font-size:16px; line-height:1.5;
+    -webkit-font-smoothing:antialiased; word-break:keep-all;
+  }
+  button, input, textarea, select{font-family:inherit; font-size:inherit; color:inherit;}
+  button{cursor:pointer;}
+  img{max-width:100%; display:block;}
+
+  .wrap{max-width:680px; margin:0 auto; padding:0 16px 120px;}
+
+  /* ── 헤더 ── */
+  .hero{
+    background:
+      radial-gradient(120% 90% at 85% 0%, rgba(184,155,94,.22) 0%, rgba(184,155,94,0) 55%),
+      linear-gradient(160deg, #0a3a2a 0%, var(--green) 45%, #05251a 100%);
+    color:var(--cream);
+    margin:0 -16px 18px;
+    padding:30px 24px 30px;
+    border-radius:0 0 26px 26px;
+    position:relative; overflow:hidden;
+  }
+  .hero::after{
+    content:""; position:absolute; left:24px; right:24px; bottom:0; height:2px;
+    background:linear-gradient(90deg, rgba(184,155,94,0), var(--gold), rgba(184,155,94,0));
+  }
+  .hero-top{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px;}
+  .wordmark{height:44px; width:auto;}
+  .hero-est{font-size:10px; letter-spacing:.28em; color:var(--gold-2); font-weight:500; white-space:nowrap;}
+  .hero h1{margin:0; font-size:25px; font-weight:900; letter-spacing:-.02em; line-height:1.25;}
+  .hero .tagline{margin:6px 0 0; color:var(--gold-2); font-size:13px; letter-spacing:.04em;}
+  .hero .intro{
+    margin:18px 0 0; padding:13px 16px;
+    background:rgba(246,242,233,.08); border:1px solid rgba(184,155,94,.35);
+    border-radius:12px; font-size:14.5px; line-height:1.55; color:#f3eddd; font-weight:500;
+  }
+
+  /* ── 매물 탭 (sticky) ── */
+  .prop-bar{
+    position:sticky; top:0; z-index:30;
+    background:rgba(246,242,233,.94); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    margin:0 -16px 14px; padding:10px 16px 9px;
+    border-bottom:1px solid rgba(8,50,36,.08);
+  }
+  .prop-tabs{display:grid; grid-template-columns:repeat(3,1fr); gap:8px;}
+  .prop-tab{
+    position:relative; border:1.5px solid var(--line); background:#fff; color:var(--muted);
+    border-radius:999px; padding:9px 6px; font-weight:700; font-size:14.5px;
+    transition:.15s; display:flex; align-items:center; justify-content:center; gap:5px;
+  }
+  .prop-tab .dot{width:6px; height:6px; border-radius:50%; background:var(--gold); opacity:0; transition:.15s;}
+  .prop-tab.has-data .dot{opacity:1;}
+  .prop-tab[aria-selected="true"]{background:var(--green); border-color:var(--green); color:var(--cream); box-shadow:0 3px 10px rgba(8,50,36,.22);}
+  .prop-tab[aria-selected="true"] .dot{background:var(--gold-2);}
+  .saved-line{display:flex; justify-content:flex-end; align-items:center; gap:5px; height:16px; margin-top:5px; font-size:11px; color:var(--muted); opacity:.85;}
+  .saved-line .live{width:6px; height:6px; border-radius:50%; background:#3f8d68;}
+
+  /* ── 매물 유형 탭 ── */
+  .type-tabs{
+    display:flex; gap:6px; background:var(--cream-2); border:1px solid var(--line);
+    padding:5px; border-radius:14px; margin-bottom:16px;
+  }
+  .type-tab{
+    flex:1; border:0; background:transparent; color:var(--muted); font-weight:700;
+    font-size:13px; padding:10px 4px; border-radius:10px; line-height:1.25; transition:.15s;
+  }
+  .type-tab[aria-selected="true"]{background:var(--gold); color:var(--green); box-shadow:0 2px 6px rgba(184,155,94,.35);}
+
+  /* ── 카드/섹션 ── */
+  .card{
+    background:#fff; border:1px solid rgba(8,50,36,.08); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:18px 16px; margin-bottom:14px;
+  }
+  .sec-title{display:flex; align-items:center; gap:8px; margin:0 0 12px; font-size:16px; font-weight:900; letter-spacing:-.01em;}
+  .sec-title .bar{width:4px; height:16px; border-radius:2px; background:var(--gold);}
+  .sec-title small{font-weight:500; font-size:12px; color:var(--muted); margin-left:auto;}
+
+  .fields{display:grid; grid-template-columns:1fr 1fr; gap:10px 10px;}
+  .field{display:flex; flex-direction:column; gap:4px; min-width:0;}
+  .field.full{grid-column:1 / -1;}
+  .field label{font-size:12px; font-weight:700; color:var(--muted); padding-left:2px;}
+  .field input, .field select, .field textarea{
+    width:100%; border:1.5px solid var(--line); background:#fdfcf8; border-radius:10px;
+    padding:10px 11px; font-size:15px; outline:none; transition:.15s; -webkit-appearance:none; appearance:none;
+  }
+  .field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236c7871' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 12px center; padding-right:30px;}
+  .field input:focus, .field select:focus, .field textarea:focus{border-color:var(--gold); background:#fff; box-shadow:0 0 0 3px rgba(184,155,94,.18);}
+  .field input::placeholder, .field textarea::placeholder{color:#a8b0ab;}
+  .field .won{position:relative;}
+  .field .won input{padding-right:30px;}
+  .field .won::after{content:"원"; position:absolute; right:12px; top:50%; transform:translateY(-50%); font-size:13px; color:var(--muted); pointer-events:none;}
+
+  /* ── 체크 항목 ── */
+  .progress-row{display:flex; align-items:center; gap:8px; margin:2px 2px 12px;}
+  .progress-track{flex:1; height:6px; background:var(--cream-2); border-radius:99px; overflow:hidden;}
+  .progress-fill{height:100%; width:0; background:linear-gradient(90deg, var(--gold), #d9c48f); border-radius:99px; transition:width .25s;}
+  .progress-text{font-size:12px; color:var(--muted); font-weight:700; white-space:nowrap;}
+
+  .items{display:flex; flex-direction:column; gap:10px;}
+  .item{
+    border:1px solid var(--line); border-radius:13px; padding:12px 12px 11px; background:#fffaf1;
+    transition:border-color .15s, background .15s;
+  }
+  .item.is-checked{background:#fff;}
+  .item-head{display:flex; gap:9px; align-items:flex-start; margin-bottom:9px;}
+  .num{
+    flex:0 0 auto; width:26px; height:26px; border-radius:50%; background:var(--green); color:var(--gold-2);
+    font-size:11.5px; font-weight:900; display:flex; align-items:center; justify-content:center; margin-top:1px;
+  }
+  .item-title{font-size:15.5px; font-weight:700; line-height:1.35; letter-spacing:-.01em;}
+  .item-hint{font-size:12.5px; color:var(--muted); line-height:1.45; margin-top:1px;}
+
+  .marks{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px;}
+  .mark{
+    border:1.5px solid var(--line); background:#fff; border-radius:10px; padding:7px 4px 6px;
+    display:flex; flex-direction:column; align-items:center; line-height:1.15; gap:1px; transition:.12s;
+  }
+  .mark b{font-size:16px; font-weight:900;}
+  .mark span{font-size:10.5px; color:var(--muted); font-weight:500;}
+  .mark:active{transform:scale(.97);}
+  .mark[aria-pressed="true"].o{background:var(--green); border-color:var(--green); color:var(--cream);}
+  .mark[aria-pressed="true"].o span{color:var(--gold-2);}
+  .mark[aria-pressed="true"].d{background:var(--gold); border-color:var(--gold); color:var(--green);}
+  .mark[aria-pressed="true"].d span{color:#3c3218;}
+  .mark[aria-pressed="true"].x{background:var(--brick); border-color:var(--brick); color:var(--cream);}
+  .mark[aria-pressed="true"].x span{color:#f1d3cc;}
+
+  .memo{
+    width:100%; border:0; border-bottom:1.5px solid var(--line); background:transparent;
+    padding:7px 2px 6px; font-size:14px; outline:none; border-radius:0;
+  }
+  .memo:focus{border-bottom-color:var(--gold);}
+  .memo::placeholder{color:#a8b0ab;}
+
+  /* ── 종합 ── */
+  .choice-row{margin-bottom:14px;}
+  .choice-row:last-child{margin-bottom:0;}
+  .choice-label{font-size:12.5px; font-weight:700; color:var(--muted); margin-bottom:6px; padding-left:2px;}
+  .choices{display:grid; grid-template-columns:repeat(3,1fr); gap:6px;}
+  .choice{
+    border:1.5px solid var(--line); background:#fdfcf8; border-radius:10px; padding:9px 4px;
+    font-size:13px; font-weight:700; color:var(--muted); transition:.12s;
+  }
+  .choice[aria-pressed="true"]{background:var(--green); border-color:var(--green); color:var(--cream);}
+  .note-area{
+    width:100%; min-height:84px; border:1.5px solid var(--line); background:#fdfcf8; border-radius:12px;
+    padding:11px 12px; resize:vertical; outline:none; font-size:14.5px; line-height:1.55;
+  }
+  .note-area:focus{border-color:var(--gold); background:#fff; box-shadow:0 0 0 3px rgba(184,155,94,.18);}
+
+  /* ── 액션 ── */
+  .actions{display:flex; flex-direction:column; gap:9px; margin:16px 0 18px;}
+  .btn{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    border-radius:14px; padding:15px 16px; font-size:15.5px; font-weight:800; border:1.5px solid transparent; transition:.15s;
+    text-decoration:none;
+  }
+  .btn:active{transform:scale(.985);}
+  .btn svg{width:18px; height:18px; flex:0 0 auto;}
+  .btn-gold{background:var(--gold); color:var(--green); box-shadow:0 4px 14px rgba(184,155,94,.35);}
+  .btn-green{background:var(--green); color:var(--cream); box-shadow:0 4px 14px rgba(8,50,36,.22);}
+  .btn-outline{background:transparent; border-color:var(--line); color:var(--muted); font-weight:700; font-size:13.5px; padding:11px;}
+  .btn-row{display:grid; grid-template-columns:1fr 1fr; gap:9px;}
+  .btn-row .btn{padding:14px 8px; font-size:14.5px;}
+
+  /* ── 사무소 안내 ── */
+  .office{
+    background:
+      radial-gradient(120% 100% at 100% 0%, rgba(184,155,94,.2) 0%, rgba(184,155,94,0) 55%),
+      linear-gradient(160deg, #0a3a2a 0%, var(--green) 55%, #05251a 100%);
+    color:var(--cream); border-radius:20px; padding:22px 20px 20px; margin-top:22px;
+    position:relative; overflow:hidden;
+  }
+  .office::before{content:""; position:absolute; left:20px; right:20px; top:0; height:2px; background:linear-gradient(90deg, rgba(184,155,94,0), var(--gold), rgba(184,155,94,0));}
+  .office-top{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;}
+  .office-top img{height:28px; width:auto;}
+  .office-badge{font-size:10px; letter-spacing:.2em; color:var(--gold-2); border:1px solid rgba(184,155,94,.45); border-radius:99px; padding:4px 9px;}
+  .office h2{margin:0; font-size:19px; font-weight:900; letter-spacing:-.01em;}
+  .office .ceo{font-size:13px; color:var(--gold-2); margin:4px 0 14px; font-weight:500;}
+  .office-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:9px;}
+  .office-list li{display:flex; align-items:flex-start; gap:10px; font-size:14px; line-height:1.5;}
+  .office-list .ico{
+    flex:0 0 auto; width:24px; height:24px; border-radius:50%; background:rgba(184,155,94,.18);
+    display:flex; align-items:center; justify-content:center; margin-top:1px; color:var(--gold-2); font-size:12px; font-weight:900;
+  }
+  .office-list a{color:var(--cream); text-decoration:none; font-weight:700; border-bottom:1px solid rgba(184,155,94,.45);}
+  .office-list .sub{color:rgba(246,242,233,.7); font-size:12.5px;}
+  .office-links{display:flex; gap:8px; margin-top:16px; padding-top:14px; border-top:1px solid rgba(184,155,94,.3);}
+  .office-links a{
+    flex:1; display:flex; align-items:center; justify-content:center; gap:6px; text-decoration:none;
+    color:var(--gold-2); border:1px solid rgba(184,155,94,.4); border-radius:11px; padding:9px 6px; font-size:12.5px; font-weight:700;
+  }
+  .office .slogan{margin:14px 0 0; text-align:center; font-size:12px; color:rgba(184,155,94,.85); letter-spacing:.06em;}
+
+  .footnote{text-align:center; font-size:11.5px; color:var(--muted); margin-top:16px; line-height:1.7;}
+
+  /* ── 토스트/모달 ── */
+  .toast{
+    position:fixed; left:50%; bottom:26px; transform:translate(-50%, 20px); z-index:100;
+    background:var(--green); color:var(--cream); padding:12px 18px; border-radius:99px;
+    font-size:13.5px; font-weight:700; box-shadow:0 8px 24px rgba(0,0,0,.25);
+    opacity:0; pointer-events:none; transition:.22s; max-width:calc(100vw - 40px); text-align:center;
+    border:1px solid rgba(184,155,94,.5);
+  }
+  .toast.show{opacity:1; transform:translate(-50%, 0);}
+
+  .modal{
+    position:fixed; inset:0; z-index:120; background:rgba(5,37,26,.72); backdrop-filter:blur(3px);
+    display:none; align-items:flex-end; justify-content:center; padding:0;
+  }
+  .modal.open{display:flex;}
+  .modal-sheet{
+    background:var(--cream); width:100%; max-width:680px; max-height:92vh; overflow-y:auto;
+    border-radius:22px 22px 0 0; padding:14px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+    animation:up .22s ease-out;
+  }
+  @keyframes up{from{transform:translateY(30px); opacity:.5} to{transform:translateY(0); opacity:1}}
+  .modal-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
+  .modal-head h3{margin:0; font-size:16px; font-weight:900;}
+  .modal-close{border:0; background:var(--cream-2); color:var(--green); width:32px; height:32px; border-radius:50%; font-size:17px; font-weight:700; line-height:1;}
+  .modal-body img{width:100%; border-radius:12px; box-shadow:0 8px 24px rgba(8,50,36,.18); border:1px solid rgba(8,50,36,.08);}
+  .modal-hint{font-size:12.5px; color:var(--muted); text-align:center; margin:10px 0 12px; line-height:1.5;}
+  .modal-actions{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+
+  @media (max-width:380px){
+    .hero h1{font-size:22px;}
+    .type-tab{font-size:12px; padding:9px 2px;}
+    .mark b{font-size:15px;}
+  }
+  @media (min-width:560px){
+    .hero{padding:36px 32px 32px;}
+    .hero h1{font-size:29px;}
+    .card{padding:22px 20px;}
+    .fields{gap:12px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 헤더 -->
+  <header class="hero">
+    <div class="hero-top">
+      <img class="wordmark" src="assets/gagam-wordmark.png" alt="GAGAM">
+      <span class="hero-est">GAGAM REAL ESTATE</span>
+    </div>
+    <h1>가감공인중개사사무소</h1>
+    <p class="tagline">더하고, 덜어내다. 가치를 완성하다.</p>
+    <p class="intro">회원가입·앱 설치 없이,<br>집 볼 때 체크하고 내 폰에 바로 저장하세요.</p>
+  </header>
+
+  <!-- 매물 탭 -->
+  <div class="prop-bar">
+    <div class="prop-tabs" role="tablist" aria-label="매물 선택" id="propTabs"></div>
+    <div class="saved-line"><span class="live"></span><span id="savedText">이 폰에 자동 저장돼요</span></div>
+  </div>
+
+  <!-- 매물 유형 탭 -->
+  <div class="type-tabs" role="tablist" aria-label="매물 유형" id="typeTabs"></div>
+
+  <!-- 매물 정보 -->
+  <section class="card" aria-labelledby="infoTitle">
+    <h2 class="sec-title" id="infoTitle"><span class="bar"></span>매물 정보</h2>
+    <div class="fields" id="fields"></div>
+  </section>
+
+  <!-- 체크 항목 -->
+  <section class="card" aria-labelledby="checkTitle">
+    <h2 class="sec-title" id="checkTitle"><span class="bar"></span><span id="checkHeading">매물 체크 항목</span><small id="checkCount">0 / 10</small></h2>
+    <div class="progress-row">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <span class="progress-text" id="progressText">0%</span>
+    </div>
+    <p style="margin:0 0 12px; font-size:12.5px; color:var(--muted); line-height:1.5;">직접 둘러보며 <b style="color:var(--green);">O(만족)</b> · <b style="color:#8a6d2c;">△(추가확인)</b> · <b style="color:var(--brick);">X(불만족)</b>에 표시하고, 확인할 점은 메모에 적어 주세요.</p>
+    <div class="items" id="items"></div>
+  </section>
+
+  <!-- 종합 -->
+  <section class="card" aria-labelledby="overallTitle">
+    <h2 class="sec-title" id="overallTitle"><span class="bar"></span>종합 · 추가 메모</h2>
+    <div class="choice-row">
+      <div class="choice-label">종합 만족도</div>
+      <div class="choices" id="satisfiedChoices"></div>
+    </div>
+    <div class="choice-row">
+      <div class="choice-label">재방문 · 계약 의향</div>
+      <div class="choices" id="revisitChoices"></div>
+    </div>
+    <div class="choice-row">
+      <div class="choice-label">추가 메모 · 재확인 사항</div>
+      <textarea class="note-area" id="noteArea" placeholder="그 밖에 기억할 점, 다시 확인할 사항을 적어 주세요."></textarea>
+    </div>
+  </section>
+
+  <!-- 액션 -->
+  <div class="actions">
+    <button class="btn btn-gold" id="btnImage" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="M21 15l-5-5L5 21"/></svg>
+      요약 이미지 저장 (PNG)
+    </button>
+    <div class="btn-row">
+      <button class="btn btn-green" id="btnShare" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+        공유하기
+      </button>
+      <button class="btn btn-green" id="btnCopy" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        결과 복사
+      </button>
+    </div>
+    <button class="btn btn-outline" id="btnReset" type="button">체크 내용 전체 초기화</button>
+  </div>
+
+  <!-- 사무소 안내 -->
+  <section class="office" aria-labelledby="officeTitle">
+    <div class="office-top">
+      <img src="assets/gagam-wordmark.png" alt="GAGAM">
+      <span class="office-badge">REAL ESTATE</span>
+    </div>
+    <h2 id="officeTitle">가감 공인중개사사무소</h2>
+    <p class="ceo">대표 공인중개사 이종훈</p>
+    <ul class="office-list">
+      <li><span class="ico">T</span><a href="tel:053-756-3333">053-756-3333</a></li>
+      <li><span class="ico">M</span><a href="tel:010-7723-8873">010-7723-8873</a></li>
+      <li><span class="ico">@</span><a href="mailto:gagam_88@naver.com">gagam_88@naver.com</a></li>
+      <li><span class="ico">⌂</span><span>대구광역시 수성구 청수로25길 48-18 (황금동 853-1), 1층</span></li>
+    </ul>
+    <div class="office-links">
+      <a href="https://instagram.com/gagam.88" target="_blank" rel="noopener">Instagram @gagam.88</a>
+      <a href="https://youtube.com/@gagam.88" target="_blank" rel="noopener">YouTube @gagam.88</a>
+    </div>
+    <p class="slogan">더하고, 덜어내다. 가치를 완성하다.</p>
+  </section>
+
+  <p class="footnote">이 체크리스트는 고객님이 직접 확인한 내용을 정리하기 위한 참고용입니다.<br>입력하신 내용은 이 기기(브라우저)에만 저장되며, 외부로 전송되지 않습니다.</p>
+</div>
+
+<!-- 요약 이미지 모달 -->
+<div class="modal" id="imgModal" role="dialog" aria-modal="true" aria-labelledby="imgModalTitle">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h3 id="imgModalTitle">요약 이미지</h3>
+      <button class="modal-close" id="modalClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body"><img id="summaryImg" alt="매물 체크 요약 이미지"></div>
+    <p class="modal-hint">아래 <b>이미지 저장</b>을 누르거나, 이미지를 길게 눌러 ‘사진에 저장’을 선택하세요.</p>
+    <div class="modal-actions">
+      <a class="btn btn-gold" id="imgDownload" download="가감-매물체크.png" href="#">이미지 저장</a>
+      <button class="btn btn-green" id="imgShare" type="button" hidden>이미지 공유</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   가감 매물 체크리스트 v1
+   · 저장/공유: 회원가입 0, 서버비 0 (localStorage + Canvas + Web Share)
+   · 추후 구글 시트 연동: 아래 GOOGLE_SHEETS_ENDPOINT 에 웹앱 URL을 넣으면
+     요약 이미지 생성/공유 시 자동으로 전송됩니다. (비어 있으면 아무 것도 하지 않음)
+   ═══════════════════════════════════════════════════════════ */
+const GOOGLE_SHEETS_ENDPOINT = "";
+
+const STORAGE_KEY = "gagam-checklist-v1";
+const MAX_PROPS = 3;
+
+const TYPES = {
+  room: {
+    label: "원·투룸/다가구",
+    name: "원룸 · 투룸 · 다가구",
+    fields: ["name", "address", "deposit", "monthly", "maintenance"],
+    items: [
+      { id: "r01", t: "채광·햇빛", h: "창 방향, 낮에 드는 해의 양" },
+      { id: "r02", t: "환기·습기·곰팡이", h: "환기되는 창, 벽·천장·창틀의 곰팡이 흔적" },
+      { id: "r03", t: "방 크기·구조", h: "침대·책상 놓을 자리, 문과 동선" },
+      { id: "r04", t: "수압·온수", h: "싱크대·샤워기 물 세기와 온수 온도" },
+      { id: "r05", t: "화장실 상태·배수", h: "변기·타일 상태, 배수 냄새·막힘" },
+      { id: "r06", t: "주방·싱크대 상태", h: "싱크대·가스대·수납장 상태" },
+      { id: "r07", t: "옵션", h: "냉장고·세탁기·에어컨 등 가전 작동 여부" },
+      { id: "r08", t: "창문·현관문 보안·방음", h: "잠금장치 상태, 외부 소음" },
+      { id: "r09", t: "주차 공간·편의성", h: "주차 가능 여부, 출입 동선·계단" },
+      { id: "r10", t: "주변 편의시설·교통", h: "마트·편의점·병원, 버스·지하철 거리" }
+    ]
+  },
+  apt: {
+    label: "오피스텔/아파트",
+    name: "오피스텔 · 아파트",
+    fields: ["name", "address", "deposit", "monthly", "maintenance", "salePrice"],
+    items: [
+      { id: "a01", t: "채광·햇빛", h: "창 방향, 해 드는 시간" },
+      { id: "a02", t: "전망·층수", h: "앞 건물·경관, 층에 따른 채광" },
+      { id: "a03", t: "방·거실 크기·구조", h: "가구 배치, 방 개수·수납" },
+      { id: "a04", t: "층간·외부 소음", h: "위층 발소리, 도로·공사장 소음" },
+      { id: "a05", t: "화장실·주방 내부 시설", h: "환풍기, 타일·수전 상태" },
+      { id: "a06", t: "난방·냉방 시설", h: "개별/중앙 방식, 작동 확인" },
+      { id: "a07", t: "엘리베이터·공동현관", h: "대기 시간, 공동현관·경비 등 공용시설" },
+      { id: "a08", t: "주차 공간·편의성", h: "세대당 주차 대수, 입차 동선" },
+      { id: "a09", t: "관리비 수준·항목", h: "관리비 고지서, 포함·별도 항목" },
+      { id: "a10", t: "주변 교통·상권·편의시설", h: "역 거리, 마트·병원·학교" }
+    ]
+  },
+  shop: {
+    label: "상가 임대·매매",
+    name: "상가 임대 · 매매",
+    fields: ["name", "address", "hopeBiz", "recBiz", "infra", "toilet", "premium", "deposit", "monthly", "maintenance", "salePrice", "vat", "otherCond"],
+    items: [
+      { id: "s01", t: "유동인구·주변 상권", h: "시간대별 유동인구, 인근 업종" },
+      { id: "s02", t: "도로변 노출·간판 설치 위치", h: "간판 설치 위치, 가리는 시설" },
+      { id: "s03", t: "고객 접근성", h: "출입구 동선, 대중교통·주차 후 이동" },
+      { id: "s04", t: "주차 공간·편의성", h: "고객 주차 가능 대수, 주차 방식" },
+      { id: "s05", t: "내부 면적·희망 업종 적합도", h: "면적·구조가 업종에 맞는지" },
+      { id: "s06", t: "화장실 위치·개수·관리 상태", h: "내부/외부, 개수·청결" },
+      { id: "s07", t: "수도·전기·배수·냉난방", h: "용량·배관 위치, 냉난방 방식" },
+      { id: "s08", t: "층고·출입구·내부 동선", h: "층고, 출입구 폭, 손님 동선" },
+      { id: "s09", t: "권리금·임대료·관리비", h: "시세 대비 적정한지" },
+      { id: "s10", t: "희망 업종 영업 가능 여부", h: "건물 용도·건축물대장, 영업 가능 여부" }
+    ]
+  }
+};
+
+const FIELD_DEFS = {
+  name:       { label: "매물명", ph: "예: 황금동 투룸 A", full: true },
+  address:    { label: "주소", ph: "예: 대구 수성구 황금동 …", full: true },
+  deposit:    { label: "보증금", money: true, ph: "10,000,000" },
+  monthly:    { label: "월세", money: true, ph: "500,000" },
+  maintenance:{ label: "관리비", money: true, ph: "70,000" },
+  salePrice:  { label: "매매가", money: true, ph: "해당 시 입력" },
+  premium:    { label: "권리금", money: true, ph: "해당 시 입력" },
+  hopeBiz:    { label: "희망 업종", ph: "예: 카페, 베이커리" },
+  recBiz:     { label: "추천 업종", ph: "예: 디저트 전문점" },
+  infra:      { label: "주변 인프라", ph: "유동인구·인근 업종·편의시설", full: true },
+  toilet:     { label: "화장실 위치", select: ["선택 안 함", "내부", "외부", "공용"] },
+  vat:        { label: "부가가치세", select: ["선택 안 함", "포함", "별도", "해당없음"] },
+  otherCond:  { label: "그 밖의 조건", ph: "예: 시설 인수, 원상복구 조건", full: true }
+};
+
+const SATISFIED = ["마음에 든다", "보통이다", "마음에 들지 않는다"];
+const REVISIT = ["있음", "보류", "없음"];
+const MARK_LABEL = { O: "만족", D: "추가확인", X: "불만족" };
+const MARK_SYMBOL = { O: "O", D: "△", X: "X" };
+
+/* ── 상태 ── */
+function newProp() {
+  return { type: "room", fields: {}, checks: {}, memos: {}, satisfied: "", revisit: "", note: "" };
+}
+let state = { active: 0, props: [newProp(), newProp(), newProp()] };
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (!saved || !Array.isArray(saved.props)) return;
+    const props = [];
+    for (let i = 0; i < MAX_PROPS; i++) {
+      const p = saved.props[i] || newProp();
+      props.push(Object.assign(newProp(), p, {
+        type: TYPES[p.type] ? p.type : "room",
+        fields: p.fields || {}, checks: p.checks || {}, memos: p.memos || {}
+      }));
+    }
+    state = { active: Math.min(Math.max(0, saved.active | 0), MAX_PROPS - 1), props };
+  } catch (e) { /* 저장소를 못 쓰면 빈 상태로 시작 */ }
+}
+
+let saveTimer = null;
+function saveState(flash) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (flash) {
+      const t = document.getElementById("savedText");
+      t.textContent = "저장됨";
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => { t.textContent = "이 폰에 자동 저장돼요"; }, 1400);
+    }
+  } catch (e) { /* 사생활 보호 모드 등에서 저장 불가해도 화면은 계속 동작 */ }
+}
+
+/* ── 유틸 ── */
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function digitsOnly(s) { return String(s || "").replace(/[^\d]/g, ""); }
+function comma(n) { return n ? Number(n).toLocaleString("ko-KR") : ""; }
+function wonText(v) { const d = digitsOnly(v); return d ? Number(d).toLocaleString("ko-KR") + "원" : ""; }
+function todayText() {
+  const d = new Date();
+  const p = (x) => String(x).padStart(2, "0");
+  return d.getFullYear() + "." + p(d.getMonth() + 1) + "." + p(d.getDate());
+}
+function propHasData(p) {
+  return !!(p.fields.name || p.fields.address || p.satisfied || p.revisit || p.note ||
+    Object.values(p.fields).some(v => v) || Object.values(p.checks).some(v => v) ||
+    Object.values(p.memos).some(v => v));
+}
+function currentProp() { return state.props[state.active]; }
+function currentType() { return TYPES[currentProp().type]; }
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(showToast._tm);
+  showToast._tm = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+/* ── 렌더 ── */
+function renderPropTabs() {
+  const el = document.getElementById("propTabs");
+  el.innerHTML = state.props.map((p, i) => `
+    <button class="prop-tab ${propHasData(p) ? "has-data" : ""}" role="tab" type="button"
+      aria-selected="${i === state.active}" data-prop="${i}">
+      <span class="dot"></span>매물 ${i + 1}
+    </button>`).join("");
+  el.querySelectorAll(".prop-tab").forEach(b => {
+    b.addEventListener("click", () => {
+      const i = Number(b.dataset.prop);
+      if (i === state.active) return;
+      state.active = i; saveState();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+}
+
+function renderTypeTabs() {
+  const p = currentProp();
+  const el = document.getElementById("typeTabs");
+  el.innerHTML = Object.keys(TYPES).map(k => `
+    <button class="type-tab" role="tab" type="button" aria-selected="${p.type === k}" data-type="${k}">
+      ${esc(TYPES[k].label)}
+    </button>`).join("");
+  el.querySelectorAll(".type-tab").forEach(b => {
+    b.addEventListener("click", () => {
+      if (p.type === b.dataset.type) return;
+      p.type = b.dataset.type;
+      saveState(true);
+      renderFields(); renderItems(); renderOverall(); renderPropTabs();
+    });
+  });
+}
+
+function renderFields() {
+  const p = currentProp();
+  const t = currentType();
+  const el = document.getElementById("fields");
+  el.innerHTML = t.fields.map(key => {
+    const def = FIELD_DEFS[key];
+    const val = p.fields[key] || "";
+    const full = def.full ? " full" : "";
+    let control;
+    if (def.select) {
+      control = `<select data-field="${key}" aria-label="${esc(def.label)}">
+        ${def.select.map(o => `<option value="${o === "선택 안 함" ? "" : esc(o)}" ${val === (o === "선택 안 함" ? "" : o) ? "selected" : ""}>${esc(o)}</option>`).join("")}
+      </select>`;
+    } else if (def.money) {
+      control = `<div class="won"><input type="text" inputmode="numeric" autocomplete="off" data-field="${key}" value="${esc(comma(digitsOnly(val)))}" placeholder="${esc(def.ph || "")}"></div>`;
+    } else {
+      control = `<input type="text" autocomplete="off" data-field="${key}" value="${esc(val)}" placeholder="${esc(def.ph || "")}">`;
+    }
+    return `<div class="field${full}">
+      <label>${esc(def.label)}</label>${control}
+    </div>`;
+  }).join("");
+
+  el.querySelectorAll("[data-field]").forEach(inp => {
+    const key = inp.dataset.field;
+    const def = FIELD_DEFS[key];
+    const handler = () => {
+      if (def.money) {
+        const d = digitsOnly(inp.value);
+        p.fields[key] = d;
+        const formatted = comma(d);
+        if (inp.value !== formatted) {
+          const pos = inp.selectionStart;
+          const before = inp.value.length;
+          inp.value = formatted;
+          const diff = formatted.length - before;
+          try { inp.setSelectionRange(Math.max(0, pos + diff), Math.max(0, pos + diff)); } catch (e) {}
+        }
+      } else {
+        p.fields[key] = inp.value;
+      }
+      saveState(true);
+      renderPropTabs();
+    };
+    inp.addEventListener("input", handler);
+    if (def.select) inp.addEventListener("change", handler);
+  });
+}
+
+function renderItems() {
+  const p = currentProp();
+  const t = currentType();
+  document.getElementById("checkHeading").textContent = t.name + " 체크 항목";
+  const el = document.getElementById("items");
+  el.innerHTML = t.items.map((it, idx) => {
+    const cur = p.checks[it.id] || "";
+    const memo = p.memos[it.id] || "";
+    return `<div class="item ${cur ? "is-checked" : ""}" data-id="${it.id}">
+      <div class="item-head">
+        <span class="num">${String(idx + 1).padStart(2, "0")}</span>
+        <div class="item-text">
+          <div class="item-title">${esc(it.t)}</div>
+          <div class="item-hint">${esc(it.h)}</div>
+        </div>
+      </div>
+      <div class="marks" role="group" aria-label="${esc(it.t)} 평가">
+        <button type="button" class="mark o" data-v="O" aria-pressed="${cur === "O"}"><b>O</b><span>만족</span></button>
+        <button type="button" class="mark d" data-v="D" aria-pressed="${cur === "D"}"><b>△</b><span>추가확인</span></button>
+        <button type="button" class="mark x" data-v="X" aria-pressed="${cur === "X"}"><b>X</b><span>불만족</span></button>
+      </div>
+      <input class="memo" type="text" autocomplete="off" placeholder="메모 (확인할 점)" value="${esc(memo)}" aria-label="${esc(it.t)} 메모">
+    </div>`;
+  }).join("");
+
+  el.querySelectorAll(".item").forEach(row => {
+    const id = row.dataset.id;
+    const marks = row.querySelectorAll(".mark");
+    marks.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const v = btn.dataset.v;
+        const was = p.checks[id] || "";
+        if (was === v) { delete p.checks[id]; } else { p.checks[id] = v; }
+        marks.forEach(m => m.setAttribute("aria-pressed", String(m === btn && was !== v)));
+        row.classList.toggle("is-checked", !!(p.checks[id]));
+        saveState(true);
+        updateProgress();
+        renderPropTabs();
+      });
+    });
+    row.querySelector(".memo").addEventListener("input", (e) => {
+      const val = e.target.value;
+      if (val) p.memos[id] = val; else delete p.memos[id];
+      saveState(true);
+    });
+  });
+  updateProgress();
+}
+
+function updateProgress() {
+  const p = currentProp();
+  const t = currentType();
+  const done = t.items.filter(it => p.checks[it.id]).length;
+  const total = t.items.length;
+  const pct = Math.round(done / total * 100);
+  document.getElementById("progressFill").style.width = pct + "%";
+  document.getElementById("progressText").textContent = pct + "%";
+  document.getElementById("checkCount").textContent = done + " / " + total;
+}
+
+function renderOverall() {
+  const p = currentProp();
+  document.getElementById("satisfiedChoices").innerHTML = SATISFIED.map(v =>
+    `<button type="button" class="choice" aria-pressed="${p.satisfied === v}" data-v="${esc(v)}">${esc(v)}</button>`).join("");
+  document.getElementById("revisitChoices").innerHTML = REVISIT.map(v =>
+    `<button type="button" class="choice" aria-pressed="${p.revisit === v}" data-v="${esc(v)}">${esc(v)}</button>`).join("");
+  document.querySelectorAll("#satisfiedChoices .choice").forEach(b => b.addEventListener("click", () => {
+    p.satisfied = p.satisfied === b.dataset.v ? "" : b.dataset.v;
+    renderOverall(); saveState(true); renderPropTabs();
+  }));
+  document.querySelectorAll("#revisitChoices .choice").forEach(b => b.addEventListener("click", () => {
+    p.revisit = p.revisit === b.dataset.v ? "" : b.dataset.v;
+    renderOverall(); saveState(true); renderPropTabs();
+  }));
+  const note = document.getElementById("noteArea");
+  note.value = p.note || "";
+  if (!note.dataset.bound) {
+    note.dataset.bound = "1";
+    note.addEventListener("input", (e) => { currentProp().note = e.target.value; saveState(true); });
+  }
+}
+
+function renderAll() {
+  renderPropTabs();
+  renderTypeTabs();
+  renderFields();
+  renderItems();
+  renderOverall();
+}
+
+/* ── 요약 텍스트 ── */
+function priceLines(p) {
+  const out = [];
+  const t = TYPES[p.type];
+  const order = p.type === "shop"
+    ? [["premium", "권리금"], ["deposit", "보증금"], ["monthly", "월세"], ["maintenance", "관리비"], ["salePrice", "매매가"]]
+    : [["deposit", "보증금"], ["monthly", "월세"], ["maintenance", "관리비"], ["salePrice", "매매가"]];
+  order.forEach(([k, label]) => {
+    if (t.fields.includes(k) && digitsOnly(p.fields[k])) out.push([label, wonText(p.fields[k])]);
+  });
+  if (p.type === "shop") {
+    if (p.fields.hopeBiz) out.push(["희망 업종", p.fields.hopeBiz]);
+    if (p.fields.recBiz) out.push(["추천 업종", p.fields.recBiz]);
+    if (p.fields.toilet) out.push(["화장실 위치", p.fields.toilet]);
+    if (p.fields.vat) out.push(["부가가치세", p.fields.vat]);
+    if (p.fields.infra) out.push(["주변 인프라", p.fields.infra]);
+    if (p.fields.otherCond) out.push(["그 밖의 조건", p.fields.otherCond]);
+  }
+  return out;
+}
+
+function buildSummaryText(p, idx) {
+  const t = TYPES[p.type];
+  const name = p.fields.name || ("매물 " + (idx + 1));
+  const L = [];
+  L.push("[가감 매물 체크리스트]");
+  L.push("■ " + name + " (" + t.name + ")");
+  if (p.fields.address) L.push("주소: " + p.fields.address);
+  const prices = priceLines(p).filter(([k]) => ["권리금", "보증금", "월세", "관리비", "매매가"].includes(k));
+  if (prices.length) L.push(prices.map(([k, v]) => k + " " + v).join(" / "));
+  if (p.type === "shop") {
+    ["희망 업종", "추천 업종", "화장실 위치", "부가가치세", "주변 인프라", "그 밖의 조건"].forEach(k => {
+      const row = priceLines(p).find(([label]) => label === k);
+      if (row) L.push(row[0] + ": " + row[1]);
+    });
+  }
+  L.push("──────────────");
+  let done = 0;
+  t.items.forEach((it, i) => {
+    const c = p.checks[it.id];
+    if (c) done++;
+    const sym = c === "O" ? "○" : c === "D" ? "△" : c === "X" ? "✕" : "－";
+    const memo = p.memos[it.id] ? " — " + p.memos[it.id] : "";
+    L.push(sym + " " + String(i + 1).padStart(2, "0") + " " + it.t + (c ? " (" + MARK_LABEL[c] + ")" : " (미체크)") + memo);
+  });
+  L.push("──────────────");
+  const counts = { O: 0, D: 0, X: 0 };
+  Object.values(p.checks).forEach(v => { if (counts[v] != null) counts[v]++; });
+  L.push("체크 " + done + "/" + t.items.length + " · 만족 " + counts.O + " · 추가확인 " + counts.D + " · 불만족 " + counts.X);
+  L.push("종합 만족도: " + (p.satisfied || "미선택"));
+  L.push("재방문·계약 의향: " + (p.revisit || "미선택"));
+  if (p.note) L.push("추가 메모: " + p.note);
+  L.push("");
+  L.push("가감공인중개사사무소 · 대표 공인중개사 이종훈");
+  L.push("T 053-756-3333 / M 010-7723-8873");
+  L.push("대구광역시 수성구 청수로25길 48-18 (황금동 853-1), 1층");
+  L.push("인스타그램·유튜브 @gagam.88");
+  return L.join("\n");
+}
+
+/* ── 구글 시트 연동 훅 (ENDPOINT가 비어 있으면 조용히 아무 것도 안 함) ── */
+function submitToSheet(p, idx) {
+  if (!GOOGLE_SHEETS_ENDPOINT) return;
+  try {
+    const payload = {
+      time: new Date().toISOString(),
+      property: p.fields.name || ("매물 " + (idx + 1)),
+      type: TYPES[p.type].name,
+      fields: p.fields,
+      checks: p.checks,
+      memos: p.memos,
+      satisfied: p.satisfied,
+      revisit: p.revisit,
+      note: p.note
+    };
+    fetch(GOOGLE_SHEETS_ENDPOINT, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    }).catch(() => {});
+  } catch (e) { /* 조용히 무시 */ }
+}
+
+/* ── 요약 이미지 (Canvas) ── */
+function wrapLines(ctx, text, maxWidth) {
+  const lines = [];
+  String(text || "").split(/\n/).forEach(para => {
+    if (!para) { lines.push(""); return; }
+    let cur = "";
+    for (const ch of para) {
+      if (ctx.measureText(cur + ch).width > maxWidth && cur) {
+        lines.push(cur); cur = ch;
+      } else {
+        cur += ch;
+      }
+    }
+    if (cur) lines.push(cur);
+  });
+  return lines;
+}
+
+function loadImage(src) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+async function buildSummaryCanvas(p, idx) {
+  try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
+  const wordmark = await loadImage("assets/gagam-wordmark.png");
+
+  const W = 900, PAD = 56, INNER = W - PAD * 2;
+  const C = { green: "#083224", green2: "#0d4433", gold: "#B89B5E", gold2: "#d8c191", cream: "#F6F2E9", muted: "#b9c7bf" };
+  const F = "'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
+
+  // 1차 패스: 측정용 캔버스로 높이 계산
+  const measure = document.createElement("canvas").getContext("2d");
+  function font(weight, size) { measure.font = weight + " " + size + "px " + F; }
+
+  const t = TYPES[p.type];
+  const name = p.fields.name || ("매물 " + (idx + 1));
+  const blocks = []; // {type, ...}
+
+  font(900, 34);
+  const nameLines = wrapLines(measure, name, INNER);
+
+  font(700, 21);
+  const addrLines = p.fields.address ? wrapLines(measure, p.fields.address, INNER) : [];
+
+  const pr = priceLines(p);
+  const priceRows = [];
+  font(500, 20);
+  pr.forEach(([k, v]) => {
+    const lines = wrapLines(measure, v, INNER - 170);
+    priceRows.push({ label: k, lines });
+  });
+
+  const itemRows = [];
+  t.items.forEach((it, i) => {
+    font(700, 21);
+    const titleLines = wrapLines(measure, String(i + 1).padStart(2, "0") + ". " + it.t, INNER - 54);
+    const memo = p.memos[it.id] || "";
+    font(500, 18);
+    const memoLines = memo ? wrapLines(measure, memo, INNER - 54) : [];
+    itemRows.push({ it, i, state: p.checks[it.id] || "", titleLines, memoLines });
+  });
+
+  font(500, 19);
+  const noteLines = p.note ? wrapLines(measure, p.note, INNER - 20) : [];
+
+  // 높이 계산
+  let H = 0;
+  H += 46;                       // 상단 골드 바 + 여백
+  H += 54;                       // 워드마크
+  H += 26;
+  H += 20;                       // "매물 체크 결과" 라벨
+  H += 14;
+  H += nameLines.length * 44 + 10;
+  font(700, 18); H += 30;        // 유형
+  if (addrLines.length) H += 10 + addrLines.length * 30;
+  H += 26;                       // 구분선 여백
+  H += priceRows.length * 34 + (priceRows.length ? 16 : 0);
+  H += 96;                       // 카운트 박스
+  H += 30;
+  H += itemRows.reduce((s, r) => s + 14 + r.titleLines.length * 29 + (r.memoLines.length ? r.memoLines.length * 26 + 4 : 0) + 12, 0);
+  H += 26;
+  H += 86;                       // 종합/의향
+  if (noteLines.length) H += 44 + noteLines.length * 28;
+  H += 30;                       // 구분선
+  H += 116;                      // 사무소 정보
+  H += 34;                       // 하단 바
+  H = Math.ceil(H);
+
+  const canvas = document.createElement("canvas");
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+
+  // 배경
+  const g = ctx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, "#0b3d2c"); g.addColorStop(.5, C.green); g.addColorStop(1, "#052419");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // 상단 골드 바
+  ctx.fillStyle = C.gold; ctx.fillRect(0, 0, W, 10);
+
+  let y = 56;
+  // 워드마크
+  if (wordmark) {
+    const wh = 44, ww = wordmark.width * (wh / wordmark.height);
+    ctx.drawImage(wordmark, PAD, y, ww, wh);
+  } else {
+    ctx.fillStyle = C.gold; ctx.font = "700 34px " + F; ctx.fillText("GAGAM", PAD, y + 34);
+  }
+  ctx.textAlign = "right";
+  ctx.fillStyle = C.muted; ctx.font = "500 16px " + F;
+  ctx.fillText(todayText(), W - PAD, y + 28);
+  ctx.textAlign = "left";
+  y += 54 + 26;
+
+  // 라벨
+  ctx.fillStyle = C.gold2; ctx.font = "700 17px " + F;
+  ctx.fillText("매물 체크 결과", PAD, y + 16);
+  y += 20 + 12;
+
+  // 매물명
+  ctx.fillStyle = C.cream; ctx.font = "900 34px " + F;
+  nameLines.forEach(line => { ctx.fillText(line, PAD, y + 34); y += 44; });
+  y += 4;
+
+  // 유형
+  ctx.fillStyle = C.gold2; ctx.font = "700 18px " + F;
+  ctx.fillText(t.name, PAD, y + 20);
+  y += 30;
+
+  // 주소
+  if (addrLines.length) {
+    y += 8;
+    ctx.fillStyle = C.muted; ctx.font = "500 21px " + F;
+    addrLines.forEach(line => { ctx.fillText(line, PAD, y + 24); y += 30; });
+  }
+  y += 14;
+
+  // 구분선
+  ctx.strokeStyle = "rgba(184,155,94,.45)"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(PAD, y); ctx.lineTo(W - PAD, y); ctx.stroke();
+  y += 26;
+
+  // 가격 정보
+  if (priceRows.length) {
+    priceRows.forEach(r => {
+      ctx.fillStyle = C.gold2; ctx.font = "700 20px " + F;
+      ctx.fillText(r.label, PAD, y + 22);
+      ctx.fillStyle = C.cream; ctx.font = "500 20px " + F;
+      r.lines.forEach((line, i) => { ctx.fillText(line, PAD + 150, y + 22 + i * 29); });
+      y += 34 * Math.max(1, r.lines.length);
+    });
+    y += 10;
+  }
+
+  // 카운트 박스
+  const counts = { O: 0, D: 0, X: 0 };
+  Object.values(p.checks).forEach(v => { if (counts[v] != null) counts[v]++; });
+  const totalDone = counts.O + counts.D + counts.X;
+  const boxes = [
+    { k: "O", label: "만족", n: counts.O, color: "#3f8d68" },
+    { k: "△", label: "추가확인", n: counts.D, color: C.gold },
+    { k: "X", label: "불만족", n: counts.X, color: "#b06054" },
+    { k: "–", label: "미체크", n: t.items.length - totalDone, color: "#4a6b5d" }
+  ];
+  const bw = (INNER - 3 * 12) / 4, bh = 76;
+  boxes.forEach((b, i) => {
+    const bx = PAD + i * (bw + 12);
+    ctx.fillStyle = "rgba(246,242,233,.07)";
+    ctx.strokeStyle = "rgba(184,155,94,.3)"; ctx.lineWidth = 1.5;
+    roundRect(ctx, bx, y, bw, bh, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = b.color; ctx.font = "900 24px " + F; ctx.textAlign = "center";
+    ctx.fillText(b.k + " " + b.n, bx + bw / 2, y + 34);
+    ctx.fillStyle = C.muted; ctx.font = "500 14px " + F;
+    ctx.fillText(b.label, bx + bw / 2, y + 57);
+    ctx.textAlign = "left";
+  });
+  y += bh + 26;
+
+  // 항목 리스트
+  itemRows.forEach(r => {
+    y += 14;
+    // 상태 뱃지
+    const sym = r.state === "O" ? "O" : r.state === "D" ? "△" : r.state === "X" ? "X" : "–";
+    const badgeColor = r.state === "O" ? "#3f8d68" : r.state === "D" ? C.gold : r.state === "X" ? "#b06054" : "rgba(246,242,233,.16)";
+    const badgeText = r.state ? C.cream : C.muted;
+    ctx.fillStyle = badgeColor;
+    ctx.beginPath(); ctx.arc(PAD + 17, y + 18, 17, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = badgeText; ctx.font = "900 19px " + F; ctx.textAlign = "center";
+    ctx.fillText(sym, PAD + 17, y + 25);
+    ctx.textAlign = "left";
+
+    ctx.fillStyle = C.cream; ctx.font = "700 21px " + F;
+    r.titleLines.forEach((line, i) => ctx.fillText(line, PAD + 46, y + 26 + i * 29));
+    y += r.titleLines.length * 29;
+    if (r.memoLines.length) {
+      y += 4;
+      ctx.fillStyle = C.gold2; ctx.font = "500 18px " + F;
+      r.memoLines.forEach(line => { ctx.fillText(line, PAD + 46, y + 20); y += 26; });
+    }
+    y += 8;
+  });
+  y += 12;
+
+  // 구분선
+  ctx.strokeStyle = "rgba(184,155,94,.45)"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(PAD, y); ctx.lineTo(W - PAD, y); ctx.stroke();
+  y += 22;
+
+  // 종합
+  ctx.font = "700 19px " + F;
+  ctx.fillStyle = C.gold2; ctx.fillText("종합 만족도", PAD, y + 22);
+  ctx.fillStyle = C.cream; ctx.font = "500 19px " + F; ctx.fillText(p.satisfied || "미선택", PAD + 150, y + 22);
+  y += 34;
+  ctx.fillStyle = C.gold2; ctx.font = "700 19px " + F; ctx.fillText("재방문·계약 의향", PAD, y + 22);
+  ctx.fillStyle = C.cream; ctx.font = "500 19px " + F; ctx.fillText(p.revisit || "미선택", PAD + 190, y + 22);
+  y += 36;
+
+  if (noteLines.length) {
+    ctx.fillStyle = C.gold2; ctx.font = "700 19px " + F; ctx.fillText("추가 메모", PAD, y + 18);
+    y += 30;
+    ctx.fillStyle = C.cream; ctx.font = "500 19px " + F;
+    noteLines.forEach(line => { ctx.fillText(line, PAD, y + 18); y += 28; });
+    y += 6;
+  }
+  y += 8;
+
+  // 구분선
+  ctx.strokeStyle = "rgba(184,155,94,.45)"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(PAD, y); ctx.lineTo(W - PAD, y); ctx.stroke();
+  y += 20;
+
+  // 사무소 정보
+  ctx.fillStyle = C.cream; ctx.font = "700 19px " + F;
+  ctx.fillText("가감공인중개사사무소", PAD, y + 20);
+  ctx.fillStyle = C.gold2; ctx.font = "500 16px " + F;
+  ctx.fillText("대표 공인중개사 이종훈", PAD + 228, y + 20);
+  ctx.fillStyle = C.muted; ctx.font = "500 16px " + F;
+  ctx.fillText("T 053-756-3333   M 010-7723-8873   gagam_88@naver.com", PAD, y + 52);
+  ctx.fillText("대구광역시 수성구 청수로25길 48-18 (황금동 853-1), 1층", PAD, y + 78);
+  ctx.fillText("Instagram · YouTube @gagam.88", PAD, y + 104);
+
+  // 하단 골드 바
+  ctx.fillStyle = C.gold; ctx.fillRect(0, H - 8, W, 8);
+  return canvas;
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+/* ── 액션 ── */
+let lastBlob = null, lastFile = null;
+
+async function makeSummaryImage() {
+  const p = currentProp();
+  const idx = state.active;
+  try {
+    const canvas = await buildSummaryCanvas(p, idx);
+    const blob = await new Promise(res => canvas.toBlob(res, "image/png"));
+    if (!blob) { showToast("이미지를 만들지 못했어요. 다시 시도해 주세요."); return; }
+    const name = (p.fields.name || ("매물" + (idx + 1))).replace(/[\\/:*?"<>|]/g, "").trim() || ("매물" + (idx + 1));
+    const filename = "가감-매물체크-" + name + "-" + todayText().replace(/\./g, "") + ".png";
+    lastBlob = blob;
+    lastFile = new File([blob], filename, { type: "image/png" });
+    const url = URL.createObjectURL(blob);
+    document.getElementById("summaryImg").src = url;
+    const a = document.getElementById("imgDownload");
+    a.href = url; a.download = filename;
+    const shareBtn = document.getElementById("imgShare");
+    shareBtn.hidden = !(navigator.canShare && navigator.canShare({ files: [lastFile] }));
+    document.getElementById("imgModal").classList.add("open");
+    submitToSheet(p, idx);
+  } catch (e) {
+    showToast("이미지를 만들지 못했어요. 다시 시도해 주세요.");
+  }
+}
+
+function closeModal() {
+  document.getElementById("imgModal").classList.remove("open");
+}
+
+async function copySummary() {
+  const p = currentProp();
+  const text = buildSummaryText(p, state.active);
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    showToast("결과를 복사했어요. 카톡·문자에 붙여넣어 보내세요.");
+    submitToSheet(p, state.active);
+  } catch (e) {
+    showToast("복사가 안 되면 공유하기를 눌러 주세요.");
+  }
+}
+
+async function shareSummary() {
+  const p = currentProp();
+  const text = buildSummaryText(p, state.active);
+  const name = p.fields.name || ("매물 " + (state.active + 1));
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: "가감 매물 체크 · " + name, text });
+      submitToSheet(p, state.active);
+      return;
+    } catch (e) {
+      if (e && e.name === "AbortError") return; // 사용자가 취소
+    }
+  }
+  copySummary();
+}
+
+function resetAll() {
+  if (!confirm("매물 1~3의 체크 내용과 메모를 모두 지울까요?\n되돌릴 수 없어요.")) return;
+  state = { active: 0, props: [newProp(), newProp(), newProp()] };
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  renderAll();
+  showToast("모두 지웠어요. 새로 체크를 시작하세요.");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* ── 초기화 ── */
+loadState();
+renderAll();
+
+document.getElementById("btnImage").addEventListener("click", makeSummaryImage);
+document.getElementById("btnCopy").addEventListener("click", copySummary);
+document.getElementById("btnShare").addEventListener("click", shareSummary);
+document.getElementById("btnReset").addEventListener("click", resetAll);
+document.getElementById("modalClose").addEventListener("click", closeModal);
+document.getElementById("imgModal").addEventListener("click", (e) => {
+  if (e.target.id === "imgModal") closeModal();
+});
+document.getElementById("imgShare").addEventListener("click", async () => {
+  if (!lastFile) return;
+  try {
+    await navigator.share({ files: [lastFile], title: "가감 매물 체크 결과", text: buildSummaryText(currentProp(), state.active) });
+    submitToSheet(currentProp(), state.active);
+  } catch (e) { /* 취소 포함 */ }
+});
+document.getElementById("imgDownload").addEventListener("click", () => {
+  submitToSheet(currentProp(), state.active);
+});
+</script>
+</body>
+</html>
