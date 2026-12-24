@@ -277,6 +277,74 @@
     letter-spacing:.02em; box-shadow:0 2px 6px rgba(184,155,94,.4); white-space:nowrap;
   }
   .badge-deal::before{content:"★"; font-size:10px;}
+  /* ── 일괄 선택 · 선택 삭제 (v6.2) ── */
+  .sel{position:relative; display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; cursor:pointer; user-select:none;}
+  .sel-chk{position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; z-index:1;}
+  .sel-box{
+    width:21px; height:21px; border-radius:6px; flex:0 0 auto; position:relative;
+    border:1.5px solid rgba(8,50,36,.4); background:#fff;
+    box-shadow:inset 0 1px 2px rgba(8,50,36,.06);
+    transition:background .12s ease, border-color .12s ease, box-shadow .12s ease;
+  }
+  .sel-chk:checked + .sel-box{border-color:var(--green); background:linear-gradient(180deg, #12543f 0%, var(--green) 100%); box-shadow:0 2px 6px rgba(8,50,36,.28);}
+  .sel-chk:checked + .sel-box::after{
+    content:""; position:absolute; left:6px; top:2px; width:5px; height:9px;
+    border:solid var(--gold-2); border-width:0 2.4px 2.4px 0; transform:rotate(42deg);
+  }
+  .sel-chk:indeterminate + .sel-box{border-color:var(--green); background:#fff;}
+  .sel-chk:indeterminate + .sel-box::after{
+    content:""; position:absolute; left:4px; right:4px; top:50%; height:2.4px; margin-top:-1.2px;
+    background:var(--green); border-radius:2px;
+  }
+  .sel-chk:focus-visible + .sel-box{box-shadow:0 0 0 3px rgba(184,155,94,.5);}
+  .sel:active .sel-box{transform:scale(.94);}
+  .sel-card{width:32px; height:32px; margin:-6px -3px -6px -6px; border-radius:10px;}
+  .prop-top .sel{align-self:center;}
+  .r-head-main{display:flex; align-items:center; gap:5px; min-width:0;}
+  .bulkbar{
+    display:flex; align-items:center; gap:6px; margin-top:10px;
+    padding:7px 8px 7px 9px; border-radius:14px;
+    background:#fff; border:1px solid var(--line); box-shadow:var(--shadow);
+  }
+  .bulk-all{
+    position:relative; display:inline-flex; align-items:center; gap:7px; margin-right:auto;
+    padding:6px 6px 6px 4px; border-radius:10px; cursor:pointer; user-select:none;
+    font-size:13px; font-weight:800; color:var(--green-2); white-space:nowrap; line-height:1.2;
+  }
+  .bulk-all:active{background:var(--cream);}
+  .btn-bulk-clear{
+    flex:0 0 auto; min-height:36px; padding:0 10px; border-radius:10px; white-space:nowrap;
+    border:1px solid rgba(8,50,36,.18); background:#fff; color:var(--green-2);
+    font-size:12px; font-weight:700; line-height:1.2;
+  }
+  .btn-bulk-clear:active{background:var(--cream-2);}
+  .btn-bulk-del{
+    flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; white-space:nowrap;
+    min-height:36px; padding:0 12px; border-radius:10px; line-height:1.2;
+    border:1px solid rgba(124,61,52,.24); background:var(--cream); color:rgba(124,61,52,.5);
+    font-size:12.5px; font-weight:800; cursor:default;
+    transition:background .12s ease, box-shadow .12s ease, color .12s ease;
+  }
+  .btn-bulk-del.is-armed{
+    cursor:pointer; border-color:var(--brick); color:#fff; font-weight:900;
+    background:linear-gradient(180deg, #95524a 0%, var(--brick) 100%);
+    box-shadow:0 4px 12px rgba(124,61,52,.32);
+  }
+  .btn-bulk-del.is-armed:active{transform:translateY(1px);}
+  .btn-bulk-del:disabled{cursor:default; box-shadow:none;}
+  .btn-bulk-del.is-armed:disabled{opacity:.72;}
+  .prop.is-selected{
+    margin-left:-8px; margin-right:-8px; padding-left:8px; padding-right:8px; padding-bottom:9px;
+    border-radius:12px;
+    background:linear-gradient(180deg, rgba(239,227,200,.62) 0%, rgba(247,230,226,.42) 100%);
+    box-shadow:0 0 0 1.5px rgba(184,155,94,.9), 0 0 0 4px rgba(184,155,94,.18);
+  }
+  .prop.is-selected:not(.is-deal){border-top-color:transparent;}
+  .card.receipt.is-selected{
+    background:linear-gradient(180deg, rgba(239,227,200,.55) 0%, #fff 78%);
+    box-shadow:0 0 0 1.5px rgba(184,155,94,.9), 0 0 0 4px rgba(184,155,94,.18), var(--shadow);
+  }
+
   /* ── 토스트 ── */
   .toast{
     position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translate(-50%, 12px);
@@ -399,6 +467,16 @@
       <button class="search-clear" id="btnClearSearch" type="button" aria-label="검색어 지우기" hidden>✕</button>
     </div>
 
+    <div class="bulkbar" id="bulkBar" role="group" aria-label="일괄 선택" hidden>
+      <label class="bulk-all" for="chkSelectAll">
+        <input type="checkbox" id="chkSelectAll" class="sel-chk">
+        <span class="sel-box" aria-hidden="true"></span>
+        <span>모두 선택</span>
+      </label>
+      <button class="btn-bulk-clear" id="btnBulkClear" type="button" hidden>선택 해제</button>
+      <button class="btn-bulk-del" id="btnBulkDelete" type="button" disabled>선택 삭제 (0건)</button>
+    </div>
+
     <div class="status-line" id="statusLine" role="status" aria-live="polite"></div>
 
     <div id="checklistPane" role="tabpanel" aria-labelledby="tabChecklist"></div>
@@ -422,6 +500,9 @@
      보관함의 작은 "진행 중 복귀" 버튼 → action:"admin_reopen".
    · v6.1: 계약 완료 탭 매물 카드의 "영수증 만들기" 버튼 → 매물 정보를
      sessionStorage("gagam_receipt_prefill")에 담아 ./receipt.html?prefill=1 로 이동.
+   · v6.2: 매물 카드·영수증 카드 좌측 상단 체크박스 + 검색바 아래 일괄 작업 바
+     (모두 선택 · 선택 해제 · 선택 삭제 (N건)). 선택 삭제는 row 내림차순으로
+     1건씩 순차 admin_delete POST → 완료 후 admin_list 1회 새로고침.
    · "이 기기에서 로그인 기억하기"를 켜면 이 기기의 localStorage에만
      PIN을 저장하고, 로그아웃하면 바로 지웁니다.
    ═══════════════════════════════════════════════════════════ */
@@ -437,7 +518,10 @@ const state = {
   tab: "checklist",
   query: "",
   busy: false,
-  loadedAt: null
+  loadedAt: null,
+  selected: new Set(),
+  filtered: { chk: [], done: [], rec: [] },
+  visible: []
 };
 
 const els = {
@@ -464,6 +548,10 @@ const els = {
   checklistPane: document.getElementById("checklistPane"),
   completedPane: document.getElementById("completedPane"),
   receiptPane: document.getElementById("receiptPane"),
+  bulkBar: document.getElementById("bulkBar"),
+  chkSelectAll: document.getElementById("chkSelectAll"),
+  btnBulkDelete: document.getElementById("btnBulkDelete"),
+  btnBulkClear: document.getElementById("btnBulkClear"),
   toast: document.getElementById("toast")
 };
 
@@ -576,7 +664,7 @@ function deleteConfirmMessage(kind, item) {
 }
 
 async function deleteRecord(kind, row, btn) {
-  if (deleting.busy) return;
+  if (deleting.busy || bulkDeleting.busy) return;
   const all = currentLists();
   const item = kind === "receipt"
     ? all.receipts.find((r) => Number(r.row) === Number(row))
@@ -638,6 +726,155 @@ async function deleteRecord(kind, row, btn) {
   }
 }
 
+/* ── 일괄 선택 · 선택 삭제 (v6.2) ─────────────────────── */
+const bulkDeleting = { busy: false, k: 0, n: 0 };
+
+function selKey(kind, row) { return String(kind) + ":" + String(Number(row)); }
+
+function updateVisible() {
+  const f = state.filtered || { chk: [], done: [], rec: [] };
+  let list;
+  if (state.tab === "receipt") {
+    list = f.rec.map((r) => ({ key: selKey("receipt", r.row), kind: "receipt", row: Number(r.row), item: r }));
+  } else if (state.tab === "completed") {
+    list = f.done.map((it) => ({ key: selKey("checklist", it.row), kind: "checklist", row: Number(it.row), item: it }));
+  } else {
+    list = f.chk.map((it) => ({ key: selKey("checklist", it.row), kind: "checklist", row: Number(it.row), item: it }));
+  }
+  state.visible = list;
+  const keys = new Set(list.map((v) => v.key));
+  Array.from(state.selected).forEach((k) => { if (!keys.has(k)) state.selected.delete(k); });
+}
+
+function selectedVisible() {
+  return (state.visible || []).filter((v) => state.selected.has(v.key));
+}
+
+function applySelectionClasses() {
+  [els.checklistPane, els.completedPane, els.receiptPane].forEach((pane) => {
+    pane.querySelectorAll("[data-key]").forEach((el) => {
+      el.classList.toggle("is-selected", state.selected.has(el.getAttribute("data-key")));
+    });
+    pane.querySelectorAll("input.sel-chk[data-sel]").forEach((inp) => {
+      inp.checked = state.selected.has(selKey(inp.getAttribute("data-sel"), inp.getAttribute("data-row")));
+    });
+  });
+}
+
+function syncBulkBar() {
+  const vis = state.visible || [];
+  const n = selectedVisible().length;
+  els.bulkBar.hidden = !state.data || vis.length === 0;
+  els.chkSelectAll.disabled = bulkDeleting.busy || vis.length === 0;
+  els.chkSelectAll.checked = vis.length > 0 && n === vis.length;
+  els.chkSelectAll.indeterminate = n > 0 && n < vis.length;
+  els.btnBulkDelete.classList.toggle("is-armed", n > 0);
+  els.btnBulkDelete.disabled = bulkDeleting.busy || n === 0;
+  els.btnBulkDelete.textContent = bulkDeleting.busy
+    ? ("삭제 중… (" + bulkDeleting.k + "/" + bulkDeleting.n + ")")
+    : ("선택 삭제 (" + n + "건)");
+  els.btnBulkClear.hidden = n === 0 || bulkDeleting.busy;
+  els.btnBulkClear.disabled = bulkDeleting.busy;
+}
+
+function clearSelection() {
+  state.selected.clear();
+  applySelectionClasses();
+  syncBulkBar();
+}
+
+function bulkPayload(kind, item) {
+  return kind === "receipt"
+    ? { action: "admin_delete", pin: state.pin, sheet: "receipt", row: item.row, issuedAt: item.issuedAt, name: item.payee || "" }
+    : { action: "admin_delete", pin: state.pin, sheet: "checklist", row: item.row, savedAt: item.savedAt, name: item.name || "" };
+}
+
+function removeLocalRecord(kind, row, item) {
+  if (!state.data) return;
+  if (kind === "receipt") {
+    state.data.receipts = state.data.receipts.filter((r) =>
+      !(Number(r.row) === Number(row) && String(r.issuedAt) === String(item.issuedAt)));
+  } else {
+    state.data.checklists = state.data.checklists.filter((c) =>
+      !(Number(c.row) === Number(row) && String(c.savedAt) === String(item.savedAt)));
+  }
+}
+
+async function deleteSelected() {
+  if (bulkDeleting.busy || deleting.busy || statusBusy.busy || state.busy) return;
+  const targets = selectedVisible().slice();
+  if (!targets.length) return;
+  // 행 번호가 큰 것부터 내림차순 → 앞쪽 행이 밀리지 않아 ROW_MISMATCH 없이 1건씩 순차 삭제
+  targets.sort((a, b) => Number(b.row) - Number(a.row));
+  const n = targets.length;
+  if (!window.confirm("선택한 " + n + "건의 기록을 삭제할까요?\n(시트 행과 저장된 이미지가 함께 삭제됩니다.)")) return;
+
+  bulkDeleting.busy = true;
+  bulkDeleting.n = n;
+  bulkDeleting.k = 1;
+  deleting.busy = true;
+  syncBulkBar();
+
+  let done = 0;
+  let failMsg = "";
+  let lockOut = false;
+  try {
+    for (let i = 0; i < targets.length; i += 1) {
+      const t = targets[i];
+      bulkDeleting.k = i + 1;
+      syncBulkBar();
+      let res;
+      try {
+        res = await apiAdminDelete(bulkPayload(t.kind, t.item));
+      } catch (err) {
+        failMsg = (err && err.name === "AbortError")
+          ? "서버가 잠시 응답하지 않아요. 잠시 후 다시 시도해 주세요."
+          : "삭제하지 못했어요. 연결을 확인하고 다시 시도해 주세요.";
+        break;
+      }
+      if (res && res.ok === true && res.action === "admin_delete") {
+        done += 1;
+        removeLocalRecord(t.kind, t.row, t.item);
+        continue;
+      }
+      if (res && res.ok === true) { failMsg = OLD_SERVER_V6_MSG; break; }
+      const code = (res && res.error) || "UNKNOWN";
+      if (code === "INVALID_PIN" || code === "ADMIN_PIN_NOT_SET") {
+        lockOut = true;
+        failMsg = errorMessage(code);
+        break;
+      }
+      failMsg = (code === "ROW_MISMATCH")
+        ? "시트 내용이 바뀌었어요. 새로고침한 뒤 다시 시도해 주세요."
+        : errorMessage(code).split("\n")[0];
+      break;
+    }
+  } finally {
+    bulkDeleting.busy = false;
+    deleting.busy = false;
+  }
+
+  state.selected.clear();
+  if (lockOut) {
+    clearSavedPin();
+    state.pin = "";
+    state.data = null;
+    showLock(failMsg);
+    return;
+  }
+  if (state.data) renderAll();
+  // 완료 후 서버 최신 목록 1회 새로고침 (행 번호 100% 정합 보장)
+  if (state.pin) await refresh(true);
+  if (!failMsg && done > 0) {
+    setStatus("");
+    showToast(done + "건을 삭제했어요.");
+  } else if (failMsg) {
+    const msg = done > 0 ? (done + "건을 삭제한 뒤 멈췄어요. " + failMsg) : failMsg;
+    setStatus(msg, true);
+    showToast(msg.split("\n")[0], true);
+  }
+}
+
 /* ── 계약 완료 · 진행 중 복귀 (v6) ───────────────────── */
 const statusBusy = { busy: false };
 
@@ -683,7 +920,7 @@ function restoreStatusBtn(btn, kind) {
 }
 
 async function changeStatus(kind, row, btn) {
-  if (statusBusy.busy) return;
+  if (statusBusy.busy || bulkDeleting.busy) return;
   const item = currentLists().checklists.find((c) => Number(c.row) === Number(row));
   if (!item) {
     showToast("해당 매물을 찾지 못했어요. 새로고침해 주세요.", true);
@@ -869,7 +1106,7 @@ async function unlock(pinRaw, opts) {
 }
 
 async function refresh(silent) {
-  if (!state.pin || state.busy) return;
+  if (!state.pin || state.busy || bulkDeleting.busy) return;
   state.busy = true;
   if (!silent) {
     els.btnRefresh.classList.add("is-busy");
@@ -911,6 +1148,10 @@ function logout() {
   state.data = null;
   state.query = "";
   state.tab = "checklist";
+  state.selected.clear();
+  state.filtered = { chk: [], done: [], rec: [] };
+  state.visible = [];
+  syncBulkBar();
   els.pinInput.value = "";
   els.searchInput.value = "";
   els.btnClearSearch.hidden = true;
@@ -995,9 +1236,20 @@ function delBtnHtml(kind, it) {
          'aria-label="' + esc(label) + ' 삭제">삭제</button>';
 }
 
+function selBoxHtml(kind, row, label) {
+  const key = selKey(kind, row);
+  const checked = state.selected.has(key) ? " checked" : "";
+  return '<label class="sel sel-card" title="선택">' +
+    '<input type="checkbox" class="sel-chk" data-sel="' + kind + '" data-row="' + esc(row) + '" ' +
+    'aria-label="' + esc(label) + ' 선택"' + checked + '>' +
+    '<span class="sel-box" aria-hidden="true"></span></label>';
+}
+
 function propCardHtml(it, mode) {
   const done = mode === "done";
   const isDeal = done && isDealStatus(it.status);
+  const key = selKey("checklist", it.row);
+  const selected = state.selected.has(key);
   const prices = [];
   if (Number(it.deposit) > 0) prices.push('<span class="price">보증금 <b>' + esc(won(it.deposit)) + "</b></span>");
   if (Number(it.monthly) > 0) prices.push('<span class="price">월세 <b>' + esc(won(it.monthly)) + "</b></span>");
@@ -1021,8 +1273,9 @@ function propCardHtml(it, mode) {
     : '<button class="btn-done" type="button" data-complete="1" data-row="' + esc(it.row) +
       '" aria-label="' + esc((it.propName || "매물") + " 계약 완료 처리") + '">계약 완료</button>';
 
-  let h = '<div class="prop' + (isDeal ? " is-deal" : "") + '">';
+  let h = '<div class="prop' + (isDeal ? " is-deal" : "") + (selected ? " is-selected" : "") + '" data-key="' + esc(key) + '">';
   h += '<div class="prop-top">' +
+       selBoxHtml("checklist", it.row, it.propName || "매물") +
        (isDeal ? '<span class="badge-deal">계약 성사</span>' : "") +
        '<span class="pno">' + esc(String(Number(it.propNo) || 0).padStart(2, "0")) + "</span>" +
        '<span class="pname">' + esc(it.propName || "매물") + "</span>" +
@@ -1081,8 +1334,11 @@ function receiptCardHtml(r) {
       (r.landlordPhone ? ' <a href="' + esc(telHref(r.landlordPhone)) + '">' + esc(r.landlordPhone) + "</a>" : "") + "</span>");
   }
 
-  let h = '<article class="card receipt">';
-  h += '<div class="r-head"><div class="r-payee">' + esc(r.payee || "귀하") + " 귀하</div>" +
+  const key = selKey("receipt", r.row);
+  const selected = state.selected.has(key);
+  let h = '<article class="card receipt' + (selected ? " is-selected" : "") + '" data-key="' + esc(key) + '">';
+  h += '<div class="r-head"><div class="r-head-main">' + selBoxHtml("receipt", r.row, r.payee || "영수증") +
+       '<div class="r-payee">' + esc(r.payee || "귀하") + " 귀하</div></div>" +
        '<div class="r-head-right"><time class="stamp">' + esc(timeLabel(r.issuedAt)) + "</time>" +
        delBtnHtml("receipt", r) + "</div></div>";
   if (chips.length) h += '<div class="r-types">' + chips.join("") + "</div>";
@@ -1132,6 +1388,9 @@ function renderAll() {
   els.cntCompleted.textContent = String(groupChecklists(doneAll).length);
   els.cntReceipt.textContent = String(all.receipts.length);
 
+  state.filtered = { chk: chkFiltered, done: doneFiltered, rec: recFiltered };
+  updateVisible();
+
   /* 진행 중 */
   const groups = groupChecklists(chkFiltered);
   if (!groups.length) {
@@ -1164,10 +1423,15 @@ function renderAll() {
   els.loadedAt.textContent = state.loadedAt
     ? ("최근 확인 " + String(state.loadedAt.getHours()).padStart(2, "0") + ":" + String(state.loadedAt.getMinutes()).padStart(2, "0"))
     : "";
+  syncBulkBar();
 }
 
 function setTab(tab) {
   state.tab = (tab === "receipt" || tab === "completed") ? tab : "checklist";
+  state.selected.clear();
+  updateVisible();
+  applySelectionClasses();
+  syncBulkBar();
   const tabs = [
     ["checklist", els.tabChecklist, els.checklistPane],
     ["completed", els.tabCompleted, els.completedPane],
@@ -1200,12 +1464,14 @@ els.btnRefresh.addEventListener("click", () => { refresh(false); });
 els.searchInput.addEventListener("input", () => {
   state.query = els.searchInput.value || "";
   els.btnClearSearch.hidden = !state.query;
+  state.selected.clear();
   if (state.data) renderAll();
 });
 els.btnClearSearch.addEventListener("click", () => {
   els.searchInput.value = "";
   state.query = "";
   els.btnClearSearch.hidden = true;
+  state.selected.clear();
   if (state.data) renderAll();
   els.searchInput.focus();
 });
@@ -1213,6 +1479,35 @@ els.btnClearSearch.addEventListener("click", () => {
 els.tabChecklist.addEventListener("click", () => setTab("checklist"));
 els.tabCompleted.addEventListener("click", () => setTab("completed"));
 els.tabReceipt.addEventListener("click", () => setTab("receipt"));
+
+els.chkSelectAll.addEventListener("change", () => {
+  if (bulkDeleting.busy) return;
+  if (els.chkSelectAll.checked) {
+    (state.visible || []).forEach((v) => state.selected.add(v.key));
+  } else {
+    state.selected.clear();
+  }
+  applySelectionClasses();
+  syncBulkBar();
+});
+els.btnBulkClear.addEventListener("click", () => {
+  if (bulkDeleting.busy) return;
+  clearSelection();
+});
+els.btnBulkDelete.addEventListener("click", () => { deleteSelected(); });
+
+function onPaneChange(e) {
+  const chk = e.target.closest("input.sel-chk[data-sel]");
+  if (!chk) return;
+  if (bulkDeleting.busy) { applySelectionClasses(); return; }
+  const key = selKey(chk.getAttribute("data-sel"), chk.getAttribute("data-row"));
+  if (chk.checked) state.selected.add(key); else state.selected.delete(key);
+  applySelectionClasses();
+  syncBulkBar();
+}
+els.checklistPane.addEventListener("change", onPaneChange);
+els.completedPane.addEventListener("change", onPaneChange);
+els.receiptPane.addEventListener("change", onPaneChange);
 
 function onPaneClick(e) {
   const compBtn = e.target.closest("button[data-complete]");
@@ -1260,7 +1555,7 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 setInterval(() => {
-  if (!document.hidden && state.pin && !els.app.hidden && !state.busy) refresh(true);
+  if (!document.hidden && state.pin && !els.app.hidden && !state.busy && !deleting.busy && !bulkDeleting.busy && !statusBusy.busy) refresh(true);
 }, AUTO_REFRESH_MS);
 
 /* ── 시작 ─────────────────────────────────────────────── */
