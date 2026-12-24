@@ -1,77 +1,78 @@
 /**
  * ═══════════════════════════════════════════════════════════════
- *  가감 고객 체크리스트 v2 — Google Apps Script (웹앱 doPost)
+ *  가감 웹 v3 — Google Apps Script (웹앱 doPost)
  *  시트: 가감 고객 체크리스트
  *  https://docs.google.com/spreadsheets/d/1ofXl6eBrBiT2teM_pkPmDXPmwybocdpFEUmbp6uN_IM/edit
  *
- *  설치 방법: 이 시트에서 [확장 프로그램 → Apps Script] → 이 코드 전체 붙여넣기
- *             → 저장 → [배포 → 새 배포 → 웹 앱] → 액세스 권한: 모든 사용자
- *             → 배포 → 나오는 웹 앱 URL(.../exec)을 짜루에게 전달
+ *  ■ 처리 내용
+ *   1) 체크리스트 (기본) — 탭 '시트1'
+ *      · 기존 20열 유지 + 21열 '이미지링크' 자동 추가 (기존 데이터 무손상)
+ *      · 매물 1건 = POST 1건 (같은 clientId 공유), 매물마다 요약 PNG가 함께 옴
+ *      · imageBase64 → Drive 폴더 '가감 체크리스트 이미지'에 비공개 PNG 저장 → 21열에 파일 URL 기록
+ *   2) 영수증 (data.type === "receipt") — 탭 '영수증' (없으면 자동 생성)
+ *      · imageBase64 → Drive 폴더 '가감 영수증 이미지'에 비공개 PNG 저장 → '이미지링크' 열에 파일 URL 기록
+ *
+ *  ■ 다시 배포하는 법
+ *      시트 → [확장 프로그램 → Apps Script] → 이 코드 전체 붙여넣기 → 저장
+ *      → [배포 → 배포 관리 → (기존 배포) 편집(연필) → 버전: '새 버전' → 배포]
+ *      ※ 기존 배포를 편집하면 웹 앱 URL(.../exec)이 그대로 유지됩니다.
+ *      ※ Drive 저장 권한 때문에 '권한 승인/다시 승인'을 한 번 요청할 수 있습니다.
  *
  *  · 쓰기 전용(POST append)만 합니다. 고객 데이터를 조회/반환하는 기능 없음.
- *  · 페이지가 보내는 본문: Content-Type text/plain JSON (CORS 안전)
- *      { version:2, clientId:"G-261224-AB12", savedAt:"2026-12-24T10:30:15+09:00",
- *        customer:{ name:"김지민", phone:"010-1234-5678" },
- *        properties:[ { no:1, typeName:"…", name:"…", address:"…",
- *                       deposit:10000000, monthly:500000, maintenance:70000, salePrice:0,
- *                       premium:0, hopeBiz:"", recBiz:"", infra:"", toilet:"", vat:"", otherCond:"",
- *                       counts:{o:3,d:1,x:0,unchecked:6},
- *                       items:[{no:1,title:"채광·햇빛",mark:"O",memo:""}, …],
- *                       satisfied:"…", revisit:"…", note:"…" }, … ] }
- *  · 매물 하나가 시트 한 줄(row). 같은 방문의 매물들은 방문묶음ID(clientId)로 묶입니다.
+ *  · 저장한 이미지는 공유 권한을 추가하지 않아 대표님 계정(비공개)만 볼 수 있습니다.
  * ═══════════════════════════════════════════════════════════════
  */
 
-// 대상 탭 이름. 비우면("") 첫 번째 탭에 기록합니다.
-var SHEET_NAME = "시트1";
+// ── 설정 ──────────────────────────────────────────────────────
+var SHEET_NAME = "시트1";                 // 체크리스트 탭 (비우면 첫 번째 탭)
+var RECEIPT_SHEET_NAME = "영수증";         // 영수증 탭 (없으면 자동 생성)
+var CHECK_IMAGE_FOLDER = "가감 체크리스트 이미지"; // Drive 폴더 (없으면 자동 생성)
+var RECEIPT_IMAGE_FOLDER = "가감 영수증 이미지";   // Drive 폴더 (없으면 자동 생성)
 
-// 헤더 20열 (index.html / Apps Script / 실제 시트 헤더가 모두 같은 순서여야 함)
+// 체크리스트 헤더 21열 (기존 20열 그대로 + 21열 이미지링크)
 var HEADERS = [
   "저장시각", "방문묶음ID", "고객이름", "연락처",
   "매물번호", "매물유형", "매물명", "주소",
   "보증금", "월세", "관리비", "매매가",
   "만족(O)", "확인(△)", "불만족(X)", "미체크",
-  "항목별상세", "종합만족도", "재방문·계약의향", "추가메모"
+  "항목별상세", "종합만족도", "재방문·계약의향", "추가메모",
+  "이미지링크"
 ];
+
+// 영수증 탭 헤더 20열
+var RECEIPT_HEADERS = [
+  "발급시각", "귀하", "거래구분", "영수구분", "영수금액", "일금",
+  "주소", "층수/호실", "보증금", "월세", "관리비",
+  "계약일", "이사일", "임차인", "임차인연락처", "임대인", "임대인연락처", "계좌번호",
+  "옵션·특약", "이미지링크"
+];
+var RECEIPT_WIDTHS = [150, 110, 70, 110, 100, 190, 230, 90, 100, 90, 90, 100, 100, 90, 120, 90, 120, 190, 320, 260];
+
+var HEADER_BG = "#083224";
+var HEADER_FG = "#F6F2E9";
 
 var MARK_LABEL = { O: "O 만족", D: "△ 추가확인", X: "X 불만족" };
 
-/** 시트 가져오기 (+ 헤더가 없으면 자동 생성) */
-function getSheet_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sh = SHEET_NAME ? ss.getSheetByName(SHEET_NAME) : null;
-  if (!sh) sh = ss.getSheets()[0];
-
-  var firstCell = sh.getRange(1, 1).getValue();
-  if (!firstCell) {
-    sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
-    sh.getRange(1, 1, 1, HEADERS.length)
-      .setBackground("#083224")
-      .setFontColor("#F6F2E9")
-      .setFontWeight("bold")
-      .setVerticalAlignment("middle");
-    sh.setFrozenRows(1);
-  }
-  return sh;
-}
-
+// ── 공통 유틸 ─────────────────────────────────────────────────
 function pad2_(n) {
   var s = String(n == null ? "" : n);
   return s.length < 2 ? ("0" + s) : s;
 }
-
 function comma_(n) {
   var v = Math.round(Number(n) || 0);
   return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
-
 function numOrBlank_(v) {
   var n = Number(v);
   return (isFinite(n) && n > 0) ? n : "";
 }
-
 function text_(v) {
   return (v == null) ? "" : String(v).trim();
+}
+function sanitizeFileName_(name) {
+  var s = text_(name).replace(/[\\\/:*?"<>|\r\n\t]+/g, "_").replace(/\s+/g, " ");
+  if (s.length > 120) s = s.slice(0, 120);
+  return s;
 }
 
 /** ISO 시각(예: 2026-12-24T10:30:15+09:00)을 한국시간 "YYYY-MM-DD HH:MM:SS"로 */
@@ -83,7 +84,111 @@ function formatKst_(value) {
   return k.getUTCFullYear() + "-" + pad2_(k.getUTCMonth() + 1) + "-" + pad2_(k.getUTCDate()) + " " +
     pad2_(k.getUTCHours()) + ":" + pad2_(k.getUTCMinutes()) + ":" + pad2_(k.getUTCSeconds());
 }
+function stampKst_(d) {
+  var k = new Date(d.getTime() + 9 * 60 * 60 * 1000);
+  return k.getUTCFullYear() + pad2_(k.getUTCMonth() + 1) + pad2_(k.getUTCDate());
+}
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
 
+// ── 시트 준비 ─────────────────────────────────────────────────
+/** 체크리스트 시트 (+ 헤더가 없거나 21열이 비어 있으면 자동 보완) */
+function getChecklistSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = SHEET_NAME ? ss.getSheetByName(SHEET_NAME) : null;
+  if (!sh) sh = ss.getSheets()[0];
+
+  var firstCell = sh.getRange(1, 1).getValue();
+  if (!firstCell) {
+    sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
+    sh.getRange(1, 1, 1, HEADERS.length)
+      .setBackground(HEADER_BG).setFontColor(HEADER_FG).setFontWeight("bold").setVerticalAlignment("middle");
+    sh.setFrozenRows(1);
+    return sh;
+  }
+  // 기존 20열 데이터는 그대로 두고, 21열 '이미지링크' 헤더만 없으면 추가
+  var lastCol = Math.max(sh.getLastColumn(), HEADERS.length);
+  var headerRow = sh.getRange(1, 1, 1, lastCol).getValues()[0];
+  if (!text_(headerRow[HEADERS.length - 1])) {
+    sh.getRange(1, HEADERS.length).setValue(HEADERS[HEADERS.length - 1])
+      .setBackground(HEADER_BG).setFontColor(HEADER_FG).setFontWeight("bold").setVerticalAlignment("middle");
+  }
+  try { if (sh.getFrozenRows() < 1) sh.setFrozenRows(1); } catch (ignore) {}
+  return sh;
+}
+
+/** 영수증 시트 (없으면 자동 생성 + 헤더 서식) */
+function getReceiptSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(RECEIPT_SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(RECEIPT_SHEET_NAME);
+  }
+  var firstCell = sh.getRange(1, 1).getValue();
+  if (!firstCell) {
+    sh.getRange(1, 1, 1, RECEIPT_HEADERS.length).setValues([RECEIPT_HEADERS]);
+    sh.getRange(1, 1, 1, RECEIPT_HEADERS.length)
+      .setBackground(HEADER_BG).setFontColor(HEADER_FG).setFontWeight("bold")
+      .setVerticalAlignment("middle").setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
+    try { sh.setRowHeight(1, 32); } catch (ignore) {}
+    sh.setFrozenRows(1);
+    try {
+      for (var c = 0; c < RECEIPT_WIDTHS.length; c++) sh.setColumnWidth(c + 1, RECEIPT_WIDTHS[c]);
+    } catch (ignore2) {}
+  } else {
+    // 헤더가 일부 비어 있으면 채워 넣기 (데이터는 건드리지 않음)
+    var headerRow = sh.getRange(1, 1, 1, RECEIPT_HEADERS.length).getValues()[0];
+    var missing = false;
+    for (var i = 0; i < RECEIPT_HEADERS.length; i++) if (!text_(headerRow[i])) { missing = true; break; }
+    if (missing) {
+      sh.getRange(1, 1, 1, RECEIPT_HEADERS.length).setValues([RECEIPT_HEADERS])
+        .setBackground(HEADER_BG).setFontColor(HEADER_FG).setFontWeight("bold").setVerticalAlignment("middle");
+    }
+  }
+  return sh;
+}
+
+// ── Drive 이미지 저장 (비공개) ────────────────────────────────
+function getOrCreateFolder_(name) {
+  var it = DriveApp.getFoldersByName(name);
+  if (it.hasNext()) return it.next();
+  return DriveApp.createFolder(name);
+}
+
+/**
+ * dataURL("data:image/png;base64,...") 또는 순수 base64 → Drive 비공개 PNG 저장 → 파일 URL 반환
+ * · 공유 권한(ANYONE_WITH_LINK 등)을 절대 추가하지 않음 → 대표님 계정만 접근 가능
+ */
+function saveImageToDrive_(dataUrl, fileName, folderName) {
+  var raw = text_(dataUrl);
+  if (!raw) return "";
+
+  var mime = "image/png";
+  var b64 = raw;
+  var mm = /^data:([^;]+);base64,([\s\S]+)$/.exec(raw);
+  if (mm) {
+    mime = text_(mm[1]) || mime;
+    b64 = mm[2];
+  } else {
+    var idx = raw.indexOf("base64,");
+    if (idx >= 0) b64 = raw.slice(idx + 7);
+  }
+  b64 = b64.replace(/\s/g, "");
+  if (!b64) return "";
+
+  var bytes = Utilities.base64Decode(b64);
+  var safe = sanitizeFileName_(fileName);
+  if (!safe) safe = "gagam_" + stampKst_(new Date()) + "_" + new Date().getTime() + ".png";
+  if (!/\.(png|jpe?g|webp)$/i.test(safe)) safe += (mime === "image/jpeg" ? ".jpg" : ".png");
+
+  var folder = getOrCreateFolder_(folderName);
+  var blob = Utilities.newBlob(bytes, mime, safe);
+  var file = folder.createFile(blob);
+  return file.getUrl();
+}
+
+// ── 체크리스트 ────────────────────────────────────────────────
 /** 항목별상세 셀 내용: 상가·기타 조건 + 체크/메모가 있는 항목들 */
 function buildDetail_(p) {
   var lines = [];
@@ -130,8 +235,8 @@ function countMarks_(p) {
   return { o: o, d: d, x: x, unchecked: unchecked };
 }
 
-/** 매물 1개 → 시트 한 줄 (HEADERS 20열과 같은 순서) */
-function buildRow_(p, idx, savedAt, clientId, customer) {
+/** 매물 1개 → 시트 한 줄 (HEADERS 21열과 같은 순서 · 이미지링크는 마지막에 붙임) */
+function buildRow_(p, idx, savedAt, clientId, customer, imageLink) {
   var items = Array.isArray(p.items) ? p.items : [];
   var counts = countMarks_(p);
   var typeName = text_(p.typeName);
@@ -160,20 +265,177 @@ function buildRow_(p, idx, savedAt, clientId, customer) {
     buildDetail_(p),
     text_(p.satisfied),
     text_(p.revisit),
-    text_(p.note)
+    text_(p.note),
+    imageLink || ""
   ];
 }
 
-function json_(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+function defaultChecklistFileName_(p, idx, customer, savedAt) {
+  var ymd = String(savedAt || "").slice(0, 10).replace(/-/g, "");
+  if (!ymd) ymd = stampKst_(new Date());
+  var who = text_(customer && customer.name).replace(/\s+/g, "") || "고객";
+  var no = pad2_((p.no ? Number(p.no) : (idx + 1)));
+  var nm = (text_(p.name) || ("매물" + (idx + 1))).replace(/[\s\\\/:*?"<>|]+/g, "");
+  return ymd + "_" + who + "_" + no + "_" + nm + ".png";
 }
 
+/** 체크리스트 저장 처리 (POST 1건에 매물 1개 + 그 매물 요약 PNG) */
+function handleChecklist_(data) {
+  var props = Array.isArray(data.properties) ? data.properties : [];
+  if (!props.length) return { ok: true, rows: 0, images: 0, note: "no properties" };
+
+  var sheet = getChecklistSheet_();
+  var savedAt = formatKst_(data.savedAt || new Date());
+  var clientId = text_(data.clientId);
+  var customer = (data.customer && typeof data.customer === "object") ? data.customer : {};
+
+  var rows = [];
+  var imageCount = 0;
+  var imageErrors = [];
+  for (var i = 0; i < props.length; i++) {
+    var p = props[i] || {};
+    var link = "";
+    if (text_(p.imageBase64)) {
+      try {
+        link = saveImageToDrive_(
+          p.imageBase64,
+          text_(p.imageFileName) || defaultChecklistFileName_(p, i, customer, savedAt),
+          CHECK_IMAGE_FOLDER
+        );
+        if (link) imageCount++;
+      } catch (imgErr) {
+        imageErrors.push(String(imgErr));
+        link = "이미지 저장 실패: " + String(imgErr);
+      }
+    }
+    rows.push(buildRow_(p, i, savedAt, clientId, customer, link));
+  }
+
+  var startRow = sheet.getLastRow() + 1;
+  sheet.getRange(startRow, 1, rows.length, HEADERS.length).setValues(rows);
+
+  // 보증금·월세·관리비·매매가(I~L열) 천 단위 콤마 / 항목별상세~이미지링크(Q~U열) 줄바꿈
+  try {
+    sheet.getRange(startRow, 9, rows.length, 4).setNumberFormat("#,##0");
+    sheet.getRange(startRow, 17, rows.length, 5).setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
+  } catch (fmtErr) { /* 서식은 실패해도 데이터는 이미 기록됨 */ }
+
+  return {
+    ok: true,
+    rows: rows.length,
+    images: imageCount,
+    clientId: clientId,
+    seq: data.seq || 1,
+    totalProperties: data.totalProperties || props.length,
+    imageErrors: imageErrors
+  };
+}
+
+// ── 영수증 ────────────────────────────────────────────────────
+/** 옵션·특약 셀: 옵션, 관리비 포함, 임차인 주소·사업자번호, 임대인 주소, 계약 상세, 추가 특약, 안내문 */
+function buildReceiptDetail_(r) {
+  var lines = [];
+  var opts = Array.isArray(r.options) ? r.options : [];
+  if (opts.length) lines.push("[옵션·시설] " + opts.join(", "));
+  if (text_(r.maintenanceIncludes)) lines.push("[관리비 포함] " + text_(r.maintenanceIncludes));
+
+  var t = (r.tenant && typeof r.tenant === "object") ? r.tenant : {};
+  var l = (r.landlord && typeof r.landlord === "object") ? r.landlord : {};
+  if (text_(t.address)) lines.push("[임차인 주소] " + text_(t.address));
+  if (text_(t.bizNo)) lines.push("[사업자/법인번호] " + text_(t.bizNo));
+  if (text_(l.address)) lines.push("[임대인 주소] " + text_(l.address));
+
+  var detail = [];
+  if (text_(r.period)) detail.push("계약기간 " + text_(r.period));
+  if (text_(r.structure)) detail.push("구조/방향 " + text_(r.structure));
+  if (text_(r.area)) detail.push("전용면적 약 " + text_(r.area) + "㎡");
+  if (text_(r.heating)) detail.push("난방/사용연한 " + text_(r.heating));
+  if (text_(r.elevator)) detail.push("승강기 " + text_(r.elevator));
+  if (detail.length) lines.push("[계약 상세] " + detail.join(" / "));
+
+  if (text_(r.issuer)) lines.push("[영수자] " + text_(r.issuer));
+  if (text_(r.specialTerms)) lines.push("[추가 특약] " + text_(r.specialTerms));
+  if (text_(r.notice)) lines.push("[안내] " + text_(r.notice));
+  return lines.join("\n");
+}
+
+/** 영수증 1건 → '영수증' 탭 한 줄 (RECEIPT_HEADERS 20열 순서) */
+function buildReceiptRow_(r, issuedAt, imageLink) {
+  var t = (r.tenant && typeof r.tenant === "object") ? r.tenant : {};
+  var l = (r.landlord && typeof r.landlord === "object") ? r.landlord : {};
+  var payee = text_(r.payee) || text_(t.name);
+  var amountFull = text_(r.amountFull) || text_(r.amountText);
+  if (!amountFull && numOrBlank_(r.amount) !== "") amountFull = "일금 " + comma_(r.amount) + "원";
+  return [
+    issuedAt,
+    payee,
+    text_(r.dealType),
+    text_(r.receiptType),
+    numOrBlank_(r.amount),
+    amountFull,
+    text_(r.address),
+    text_(r.unit),
+    numOrBlank_(r.deposit),
+    numOrBlank_(r.monthly),
+    numOrBlank_(r.maintenance),
+    text_(r.contractDate),
+    text_(r.moveDate),
+    text_(t.name),
+    text_(t.phone),
+    text_(l.name),
+    text_(l.phone),
+    text_(l.account),
+    buildReceiptDetail_(r),
+    imageLink || ""
+  ];
+}
+
+/** 영수증 발급 처리 */
+function handleReceipt_(data) {
+  var r = (data.receipt && typeof data.receipt === "object") ? data.receipt : {};
+  var sheet = getReceiptSheet_();
+  var issuedAt = formatKst_(data.savedAt || new Date());
+
+  var link = "";
+  var imageNote = "";
+  if (text_(data.imageBase64)) {
+    try {
+      var who = text_(r.payee) || text_((r.tenant && r.tenant.name)) || "귀하";
+      var kind = text_(r.receiptType).split("·")[0] || "영수증";
+      var defName = stampKst_(new Date()) + "_" + who.replace(/\s+/g, "") + "_영수증_" + kind.replace(/\s+/g, "") + ".png";
+      link = saveImageToDrive_(data.imageBase64, text_(data.imageFileName) || defName, RECEIPT_IMAGE_FOLDER);
+    } catch (imgErr) {
+      imageNote = "이미지 저장 실패: " + String(imgErr);
+    }
+  }
+
+  var row = buildReceiptRow_(r, issuedAt, link || imageNote);
+  var startRow = sheet.getLastRow() + 1;
+  sheet.getRange(startRow, 1, 1, RECEIPT_HEADERS.length).setValues([row]);
+
+  try {
+    sheet.getRange(startRow, 5, 1, 1).setNumberFormat("#,##0");   // 영수금액
+    sheet.getRange(startRow, 9, 1, 3).setNumberFormat("#,##0");   // 보증금·월세·관리비
+    sheet.getRange(startRow, 19, 1, 2).setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
+  } catch (fmtErr) { /* 서식 실패해도 데이터는 기록됨 */ }
+
+  return {
+    ok: true,
+    type: "receipt",
+    row: startRow,
+    image: !!link,
+    imageNote: imageNote,
+    clientId: text_(data.clientId)
+  };
+}
+
+// ── 웹앱 진입점 ───────────────────────────────────────────────
 /** 상태 확인용 (GET) — 데이터는 절대 반환하지 않음 */
 function doGet() {
-  return json_({ ok: true, service: "gagam-checklist-v2", mode: "write-only" });
+  return json_({ ok: true, service: "gagam-web-v3", mode: "write-only" });
 }
 
-/** 저장하기 버튼 → 매물 배열 한 번에 append */
+/** POST: data.type === "receipt" → 영수증 / 그 외 → 체크리스트 */
 function doPost(e) {
   var lock = LockService.getScriptLock();
   try {
@@ -190,31 +452,10 @@ function doPost(e) {
       return json_({ ok: false, error: "invalid json" });
     }
 
-    var props = Array.isArray(data.properties) ? data.properties : [];
-    if (!props.length) {
-      return json_({ ok: true, rows: 0, note: "no properties" });
+    if (data && data.type === "receipt") {
+      return json_(handleReceipt_(data));
     }
-
-    var sheet = getSheet_();
-    var savedAt = formatKst_(data.savedAt || new Date());
-    var clientId = text_(data.clientId);
-    var customer = (data.customer && typeof data.customer === "object") ? data.customer : {};
-
-    var rows = [];
-    for (var i = 0; i < props.length; i++) {
-      rows.push(buildRow_(props[i] || {}, i, savedAt, clientId, customer));
-    }
-
-    var startRow = sheet.getLastRow() + 1;
-    sheet.getRange(startRow, 1, rows.length, HEADERS.length).setValues(rows);
-
-    // 보증금·월세·관리비·매매가(I~L열) 천 단위 콤마 표시
-    try {
-      sheet.getRange(startRow, 9, rows.length, 4).setNumberFormat("#,##0");
-      sheet.getRange(startRow, 17, rows.length, 4).setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
-    } catch (fmtErr) { /* 서식은 실패해도 데이터는 이미 기록됨 */ }
-
-    return json_({ ok: true, rows: rows.length, clientId: clientId });
+    return json_(handleChecklist_(data));
   } catch (err) {
     return json_({ ok: false, error: String(err) });
   } finally {

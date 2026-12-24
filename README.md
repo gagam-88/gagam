@@ -1,34 +1,51 @@
-# 가감 매물 체크리스트 v2 (가감공인중개사사무소)
+# 가감 웹 v3 (가감공인중개사사무소)
 
-고객이 집을 볼 때 휴대폰에서 바로 체크하고 저장·공유하는 모바일 우선 체크리스트입니다.
+고객이 집을 볼 때 휴대폰에서 체크·저장하는 **매물 체크리스트**와, 대표님이 계약금 영수증을 바로 발급하는 **영수증 발급기**를 함께 담은 모바일 우선 정적 사이트입니다.
 회원가입·앱 설치·서버 없이 동작합니다.
 
-- 주소: https://gagam-88.github.io/gagam/
-- 구성: `index.html` (단일 파일), `assets/gagam-wordmark.png`, `google-apps-script.gs` (시트 연동용 Apps Script 코드 · 배포에는 사용하지 않음)
-- 저장: 브라우저 `localStorage` (`gagam-checklist-v2` 키 · v1 저장값은 첫 실행 시 자동 이어받기)
-- 요약 이미지: Canvas로 PNG 생성 (딥그린 #083224 + 골드 #B89B5E)
-- 공유: Web Share API 우선, 클립보드 복사 폴백
+- 체크리스트: https://gagam-88.github.io/gagam/
+- 영수증 발급기: https://gagam-88.github.io/gagam/receipt.html
+- 구성: `index.html`, `receipt.html`, `assets/` (워드마크·파비콘·OG 이미지), `google-apps-script.gs` (시트·드라이브 연동용 · 배포에는 사용하지 않음)
+- 저장: 브라우저 `localStorage` (`gagam-checklist-v2`, `gagam-receipt-draft-v1`)
 - 구글 시트: https://docs.google.com/spreadsheets/d/1ofXl6eBrBiT2teM_pkPmDXPmwybocdpFEUmbp6uN_IM/edit
+- Apps Script 웹앱 URL: `index.html`의 `GOOGLE_SHEETS_ENDPOINT`, `receipt.html`의 `RECEIPT_ENDPOINT` (동일 URL)
 
-## v2 변경점 (2026-12-24)
+## v3 변경점 (2026-12-24)
 
-1. **고객 정보 카드** — 고객 이름 / 연락처(선택 입력). 매물 1~10 탭 전체에 공통 적용되고 자동 저장.
-2. **매물 동적 추가** — 기본 `매물 1·2·3` + `+ 매물 추가` 버튼으로 최대 10개까지. 매물마다 유형·입력값·O/△/X·메모·종합 의견이 독립.
-3. **저장하기 (내 폰 저장 · 담당자 전달)** — 메인 버튼. localStorage 즉시 저장 후, `GOOGLE_SHEETS_ENDPOINT`가 설정돼 있으면 작성한 모든 매물을 한 번에 JSON POST 전송. 같은 방문의 매물은 `clientId`(방문묶음ID)로 묶임.
-   - 요약 이미지·공유·복사 버튼은 그대로 유지(내용이 바뀐 경우에만 조용히 함께 전송, 같은 내용은 중복 전송 안 함).
-   - 고객 이름·연락처는 요약 이미지/공유 텍스트에도 반영.
-4. **쓰기 전용** — 공개 HTML에는 조회 기능 없음. 시트로 POST만 함.
+### 1. 체크리스트 (`index.html`)
+1. **저장하기 → 요약 PNG 자동 첨부** — 작성된 매물마다 고객이 보는 것과 같은 딥그린+골드 요약 PNG(900px 폭)를 만들어 `imageBase64`·`imageFileName`(`YYYYMMDD_고객명_매물번호_매물명.png`)으로 첨부.
+2. **매물 1건 = POST 1건 순차 전송** — 같은 `clientId`(방문묶음ID)를 공유하며 한 건씩 순차 POST(300ms 간격, 버튼에 `전달 중… (n/N)` 표시). 10개 매물도 안정적으로 전송.
+3. **용량 최적화** — 요약 PNG 배경을 단색 딥그린으로 정리해 매물 1건당 PNG 약 170KB(base64 약 230KB) → Apps Script 페이로드 여유.
+4. **유형 탭 활성 표시 버그 수정** — 유형 탭(원·투룸/다가구 | 오피스텔/아파트 | 상가 임대·매매) 클릭 시 `aria-selected`·배경색이 실제 선택된 탭으로 즉시 이동.
+5. **파비콘·OG 이미지** — 딥그린 둥근 사각 + `+G-` 심볼 파비콘(32/64/180/512), 카톡·문자 공유 미리보기 `og-gagam.png`(1200×630) 메타태그.
+6. 하단 아주 작은 `관리자 · 영수증 발급기` 링크 추가 (고객 화면 상단에는 노출하지 않음).
 
-## 구글 시트 연동 켜는 법 (1회)
+### 2. 영수증 발급기 (`receipt.html`)
+- `.hwpx` 원본 영수증 항목 그대로 구현 (**주민등록번호 칸 없음** — 사업자/법인번호 선택만).
+- `영수금액` 숫자 입력 → **한글 일금 자동 변환** (`500000` → `일금 오십만 원정 (₩500,000)`).
+- 부동산 계약 내용 · 계약 금액 · 옵션 및 시설(안전시설 확인) · 임차인/임대인 인적사항 · 특약(법적 고지 + 추가 특약) · 영수일/영수자.
+- **`영수증 저장 · 드라이브 기록`**: ① 영수증 카드 PNG(900×동적 높이, 크림 용지 + 딥그린 헤더 + 골드 포인트) 자동 다운로드·미리보기 ② Drive `가감 영수증 이미지` 폴더에 비공개 저장 ③ 시트 `영수증` 탭에 20열 행 + 이미지링크 기록.
+- **`카톡 · 문자 공유`**: Web Share API 파일 공유 우선 → 없으면 텍스트 공유 → 클립보드 복사.
+- 사무소 등록번호 상수 `OFFICE_REG_NO = ""` — 비워 두면 등록번호 줄 생략, 채우면 영수증 PNG·페이지에 자동 표시.
+- 입력값은 `localStorage`에 자동 임시 저장(초기화 가능).
 
-1. 시트를 열고 `확장 프로그램 → Apps Script`
-2. `google-apps-script.gs` 전체를 붙여넣고 저장
-3. `배포 → 새 배포 → 웹 앱` · 실행 계정: 나 · 액세스 권한: 모든 사용자 → 배포 → 승인
-4. 나오는 웹 앱 URL(`.../exec`)을 `index.html`의 `const GOOGLE_SHEETS_ENDPOINT = "";`에 넣고 `main`·`gh-pages` 브랜치에 push
+### 3. 통합 Apps Script v3 (`google-apps-script.gs`)
+- `doPost`: `data.type === "receipt"` → 영수증 / 그 외 → 체크리스트.
+- 체크리스트 `시트1`: 기존 20열 유지 + 21열 `이미지링크` 자동 추가(기존 데이터 무손상). PNG → Drive `가감 체크리스트 이미지` 비공개 저장 → 21열에 URL.
+- 영수증 `영수증` 탭: 없으면 자동 생성 + 딥그린 헤더 + 열 너비. PNG → Drive `가감 영수증 이미지` 비공개 저장 → 20열 `이미지링크`.
+- 저장 파일은 공유 권한을 추가하지 않아 대표님 계정만 볼 수 있음(비공개).
+- `doGet`: `{ ok: true, service: "gagam-web-v3", mode: "write-only" }`.
 
-자세한 안내: `deliverables/gagam-web-v2/apps-script-setup.md`
+## Apps Script 교체 (대표님 4단계)
+
+1. 시트 열기 → `확장 프로그램 → Apps Script`
+2. 기존 코드 전체 지우고 `work/gagam-web/google-apps-script.gs`(또는 `deliverables/gagam-web-v3/google-apps-script-v3.gs`) 전체 붙여넣기 → 저장(Ctrl+S)
+3. `배포 → 배포 관리 → (기존 배포) 연필(편집) → 버전: 새 버전 → 배포` (예전 배포 URL 그대로 유지)
+4. Drive 접근 권한 승인 창이 뜨면 `승인` → 완료
+
+자세한 안내·테스트 순서: `deliverables/gagam-web-v3/README.md`
 
 ## 배포 메모
 
 - GitHub Pages 소스는 `gh-pages` 브랜치 → **`main`과 `gh-pages` 둘 다 push**
-- GitHub 아이디 변경: `gooraboy-hue` → `gagam-88` (remote: `https://github.com/gagam-88/gagam.git`)
+- remote: `https://github.com/gagam-88/gagam.git`

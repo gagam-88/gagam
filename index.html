@@ -6,8 +6,24 @@
 <meta name="theme-color" content="#083224">
 <title>가감 매물 체크리스트 | 가감공인중개사사무소</title>
 <meta name="description" content="회원가입·앱 설치 없이 집 볼 때 체크하고 내 폰에 바로 저장하세요. 가감공인중개사사무소 매물 체크리스트.">
-<link rel="icon" type="image/png" href="assets/gagam-symbol.png">
-<link rel="apple-touch-icon" href="assets/gagam-symbol.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="가감공인중개사사무소">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="가감 매물 체크리스트 | 가감공인중개사사무소">
+<meta property="og:description" content="회원가입·앱 설치 없이 집 볼 때 체크하고 내 폰에 바로 저장하세요. 가감공인중개사사무소 매물 체크리스트.">
+<meta property="og:url" content="https://gagam-88.github.io/gagam/">
+<meta property="og:image" content="https://gagam-88.github.io/gagam/assets/og-gagam.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="가감공인중개사사무소 — 더하고, 덜어내다. 가치를 완성하다.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="가감 매물 체크리스트 | 가감공인중개사사무소">
+<meta name="twitter:description" content="회원가입·앱 설치 없이 집 볼 때 체크하고 내 폰에 바로 저장하세요.">
+<meta name="twitter:image" content="https://gagam-88.github.io/gagam/assets/og-gagam.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -264,6 +280,8 @@
   .office .slogan{margin:14px 0 0; text-align:center; font-size:12px; color:rgba(184,155,94,.85); letter-spacing:.06em;}
 
   .footnote{text-align:center; font-size:11.5px; color:var(--muted); margin-top:16px; line-height:1.7;}
+  .admin-link{display:inline-block; margin-top:10px; font-size:10.5px; color:var(--muted); opacity:.55; text-decoration:none; letter-spacing:.02em;}
+  .admin-link:active{opacity:.9;}
 
   /* ── 토스트/모달 ── */
   .toast{
@@ -428,6 +446,7 @@
   </section>
 
   <p class="footnote">이 체크리스트는 고객님이 직접 확인한 내용을 정리하기 위한 참고용입니다.<br>입력하신 내용은 이 기기에 저장되며, <b>저장하기</b>를 누르면 담당 중개사 확인을 위해<br>가감공인중개사사무소 구글 시트로만 전송됩니다.</p>
+  <div style="text-align:center;"><a class="admin-link" href="receipt.html">관리자 · 영수증 발급기</a></div>
 </div>
 
 <!-- 요약 이미지 모달 -->
@@ -722,7 +741,7 @@ function renderTypeTabs() {
       if (p.type === b.dataset.type) return;
       p.type = b.dataset.type;
       saveState(true);
-      renderFields(); renderItems(); renderOverall(); renderPropTabs();
+      renderTypeTabs(); renderFields(); renderItems(); renderOverall(); renderPropTabs();
     });
   });
 }
@@ -1020,28 +1039,104 @@ async function sendToSheetIfChanged() {
   return res;
 }
 
-/* 메인 버튼: 내 폰 저장 + 작성한 모든 매물을 한 번에 담당자 구글 시트로 전송 */
+/* ── 저장하기용: 요약 PNG(base64) 생성 + 매물 1건씩 순차 전송 ── */
+function sanitizeFilePart(s, fallback) {
+  const cleaned = String(s == null ? "" : s)
+    .replace(/[\\/:*?"<>|\r\n\t]+/g, "")
+    .replace(/\s+/g, "")
+    .replace(/[^\w가-힣.\-]/g, "")
+    .slice(0, 28);
+  return cleaned || fallback;
+}
+
+/* 파일명: YYYYMMDD_고객명_매물번호_매물명.png */
+function buildImageFileName(p, idx) {
+  const d = new Date();
+  const p2 = (x) => String(x).padStart(2, "0");
+  const ymd = d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate());
+  const cust = sanitizeFilePart(state.customer.name, "고객");
+  const no = String(idx + 1).padStart(2, "0");
+  const name = sanitizeFilePart(p.fields.name, "매물" + (idx + 1));
+  return ymd + "_" + cust + "_" + no + "_" + name + ".png";
+}
+
+function canvasToPngDataUrl(canvas) {
+  return new Promise((resolve, reject) => {
+    if (!canvas || !canvas.toBlob) { reject(new Error("no canvas")); return; }
+    canvas.toBlob((blob) => {
+      if (!blob) { reject(new Error("empty blob")); return; }
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.onerror = () => reject(new Error("read failed"));
+      reader.readAsDataURL(blob);
+    }, "image/png");
+  });
+}
+
+/* 매물 1건 = POST 1건 (같은 clientId 공유 · 이미지 포함 시 함께 전송) */
+function buildSinglePayload(p, idx, savedAt, seq, total, imageBase64, imageFileName) {
+  const item = buildPropertyPayload(p, idx);
+  if (imageBase64) {
+    item.imageBase64 = imageBase64;
+    item.imageFileName = imageFileName || buildImageFileName(p, idx);
+  }
+  return {
+    version: 3,
+    clientId: state.clientId,
+    savedAt: savedAt,
+    customer: {
+      name: String(state.customer.name || "").trim(),
+      phone: String(state.customer.phone || "").trim()
+    },
+    seq: seq,
+    totalProperties: total,
+    properties: [item]
+  };
+}
+
+/* 메인 버튼: 내 폰 저장 + 작성한 매물마다 요약 PNG를 첨부해 1건씩 순차 전송 */
 async function saveAndSend() {
   saveState(true);
   const btn = document.getElementById("btnSave");
   const label = document.getElementById("btnSaveLabel");
+  const defaultLabel = "저장하기 (내 폰 저장 · 담당자 전달)";
   if (!GOOGLE_SHEETS_ENDPOINT) {
     showToast("내 폰에 저장했어요.");
     return;
   }
-  const data = collectPayload();
-  if (!data.properties.length) {
+  const targets = [];
+  state.props.forEach((p, i) => { if (propHasData(p)) targets.push({ p: p, i: i }); });
+  if (!targets.length) {
     showToast("내 폰에 저장했어요. 체크한 매물이 있으면 함께 전달돼요.");
     return;
   }
   btn.disabled = true; btn.classList.add("is-busy");
-  label.textContent = "담당자에게 전달 중…";
-  const res = await postToSheet(data);
-  if (res.ok) lastSentKey = payloadKey(data);
+  const savedAt = kstIso(new Date());
+  let sent = 0, images = 0;
+  for (let k = 0; k < targets.length; k++) {
+    const p = targets[k].p, i = targets[k].i;
+    label.textContent = "담당자에게 전달 중… (" + (k + 1) + "/" + targets.length + ")";
+    let imageBase64 = "", imageFileName = "";
+    try {
+      const canvas = await buildSummaryCanvas(p, i);
+      imageBase64 = await canvasToPngDataUrl(canvas);
+      imageFileName = buildImageFileName(p, i);
+    } catch (e) { imageBase64 = ""; } // 이미지 실패해도 텍스트 기록은 전송
+    const data = buildSinglePayload(p, i, savedAt, k + 1, targets.length, imageBase64, imageFileName);
+    const res = await postToSheet(data);
+    if (res.ok) { sent++; if (imageBase64) images++; }
+    if (k < targets.length - 1) await new Promise((r) => setTimeout(r, 300));
+  }
+  lastSentKey = payloadKey(collectPayload());
   btn.disabled = false; btn.classList.remove("is-busy");
-  label.textContent = "저장하기 (내 폰 저장 · 담당자 전달)";
-  if (res.ok) showToast("내 폰에 저장하고 담당자에게 전달했어요.");
-  else showToast("내 폰에는 저장했어요. 전달은 다시 시도해 주세요.");
+  label.textContent = defaultLabel;
+  if (sent === targets.length) {
+    showToast(images ? ("내 폰에 저장하고 담당자에게 전달했어요. (요약 이미지 " + images + "장)") : "내 폰에 저장하고 담당자에게 전달했어요.");
+  } else if (sent > 0) {
+    showToast(sent + "/" + targets.length + "개만 전달됐어요. 다시 시도해 주세요.");
+  } else {
+    showToast("내 폰에는 저장했어요. 전달은 다시 시도해 주세요.");
+  }
 }
 
 /* ── 요약 이미지 (Canvas) ── */
@@ -1147,10 +1242,8 @@ async function buildSummaryCanvas(p, idx) {
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d");
 
-  // 배경
-  const g = ctx.createLinearGradient(0, 0, W, H);
-  g.addColorStop(0, "#0b3d2c"); g.addColorStop(.5, C.green); g.addColorStop(1, "#052419");
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // 배경 (단색 딥그린 — PNG 용량 절약)
+  ctx.fillStyle = C.green; ctx.fillRect(0, 0, W, H);
   // 상단 골드 바
   ctx.fillStyle = C.gold; ctx.fillRect(0, 0, W, 10);
 
