@@ -264,6 +264,9 @@
   }
   .btn-receipt::before{content:"🧾"; font-size:10px; line-height:1;}
   .btn-receipt:active{transform:translateY(1px); background:var(--green-2);}
+  .btn-share-r{
+    background:var(--green) !important; color:var(--gold-2) !important; border-color:var(--green) !important;
+  }
   /* ── 계약 성사 배지 · 계약 매물 강조 ── */
   .prop.is-deal{
     margin:12px -7px 0; padding:12px 7px 0;
@@ -1074,6 +1077,42 @@ async function changeStatus(kind, row, btn) {
   }
 }
 
+function buildReceiptShareText(r) {
+  const lines = ["[가감공인중개사사무소 영수증]"];
+  if (r.payee) lines.push("• " + r.payee + " 귀하");
+  if (r.receiptType) lines.push("• 구분: " + r.receiptType);
+  const amt = won(r.amount) || r.amountFull;
+  if (amt) lines.push("• 금액: " + amt + (r.amountFull && won(r.amount) ? " (" + r.amountFull + ")" : ""));
+  if (r.address) lines.push("• 소재지: " + r.address);
+  if (r.issuedAt) lines.push("• 발급일시: " + timeLabel(r.issuedAt));
+  if (r.imageUrl && /^https?:\/\//i.test(String(r.imageUrl).trim())) {
+    lines.push("• 영수증 이미지: " + String(r.imageUrl).trim());
+  }
+  lines.push("— 가감공인중개사사무소 (053-756-3333)");
+  return lines.join("\n");
+}
+
+async function shareReceiptRecord(rowNum) {
+  const r = (currentLists().receipts || []).find((x) => String(x.row) === String(rowNum));
+  if (!r) return;
+  const title = "가감 영수증 · " + (r.payee || "귀하");
+  const text = buildReceiptShareText(r);
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: title, text: text });
+      return;
+    }
+  } catch (err) {
+    if (err && err.name === "AbortError") return;
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast("영수증 내용을 복사했어요. 카톡·문자에 붙여넣어 보내세요.");
+  } catch (err2) {
+    showToast("공유를 열지 못했어요. 영수증 이미지를 열어 저장해 주세요.", true);
+  }
+}
+
 /* ── 계약 완료 매물 → 영수증 자동 기입 (v6.1) ─────────── */
 const RECEIPT_PREFILL_KEY = "gagam_receipt_prefill";
 
@@ -1521,6 +1560,7 @@ function receiptCardHtml(r) {
   const detailId = "rdetail-" + esc(r.row);
   h += '<div class="link-row">' +
        '<button class="btn-soft" type="button" data-toggle="' + detailId + '" aria-expanded="false">상세 보기 ▾</button>' +
+       '<button class="btn-soft btn-share-r" type="button" data-share-receipt="' + esc(r.row) + '">카톡 · 문자 공유</button>' +
        "</div>";
   h += '<div class="detail" id="' + detailId + '" hidden>' + detailHtml(r.detail) + "</div>";
   h += mediaHtml(r.imageUrl, "영수증 이미지 보기");
@@ -1710,6 +1750,12 @@ function onPaneClick(e) {
     const box = mediaOpen.closest(".media");
     const urls = box ? String(box.getAttribute("data-gallery-urls") || "").split("\n") : [];
     openGallery(urls, Number(mediaOpen.getAttribute("data-media-open")));
+    return;
+  }
+  const shareBtn = e.target.closest("button[data-share-receipt]");
+  if (shareBtn) {
+    e.preventDefault();
+    shareReceiptRecord(shareBtn.getAttribute("data-share-receipt"));
     return;
   }
   const btn = e.target.closest("button[data-toggle]");
