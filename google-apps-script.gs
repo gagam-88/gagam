@@ -152,7 +152,11 @@ function getReceiptSheet_() {
 // ── Drive 이미지 저장 (비공개) ────────────────────────────────
 function getOrCreateFolder_(name) {
   var it = DriveApp.getFoldersByName(name);
-  if (it.hasNext()) return it.next();
+  while (it.hasNext()) {
+    var f = it.next();
+    try { if (f.isTrashed && f.isTrashed()) continue; } catch (ignore) {}
+    return f;
+  }
   return DriveApp.createFolder(name);
 }
 
