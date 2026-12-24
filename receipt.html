@@ -67,8 +67,21 @@
   }
   .hero::after{content:""; position:absolute; left:24px; right:24px; bottom:0; height:2px; background:linear-gradient(90deg, rgba(184,155,94,0), var(--gold), rgba(184,155,94,0));}
   .hero-top{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px;}
+  .hero-est{font-size:10px; letter-spacing:.28em; color:var(--gold-2); font-weight:500; white-space:nowrap;}
+  /* ── 공통 상단 탭 바 ── */
+  .gnav{display:flex; gap:7px; margin:0 0 16px;}
+  .gnav a{
+    flex:1; display:flex; align-items:center; justify-content:center; min-height:40px;
+    text-decoration:none; white-space:nowrap; text-align:center;
+    border-radius:99px; border:1px solid rgba(246,242,233,.28); background:rgba(246,242,233,.06);
+    color:rgba(246,242,233,.9); font-size:13.5px; font-weight:700; letter-spacing:.01em; line-height:1.2;
+  }
+  .gnav a.is-active{
+    background:linear-gradient(180deg, #d9c48f 0%, var(--gold) 100%);
+    border-color:var(--gold); color:var(--green); font-weight:900;
+    box-shadow:0 4px 12px rgba(0,0,0,.18);
+  }
   .wordmark{height:40px; width:auto;}
-  .hero-back{font-size:12px; font-weight:700; color:var(--gold-2); text-decoration:none; border:1px solid rgba(184,155,94,.45); border-radius:99px; padding:5px 11px; white-space:nowrap;}
   .hero h1{margin:0; font-size:25px; font-weight:900; letter-spacing:-.02em; line-height:1.25;}
   .hero .tagline{margin:6px 0 0; color:var(--gold-2); font-size:13px; letter-spacing:.04em;}
   .hero .intro{margin:16px 0 0; padding:12px 15px; background:rgba(246,242,233,.08); border:1px solid rgba(184,155,94,.35); border-radius:12px; font-size:13.5px; line-height:1.55; color:#f3eddd; font-weight:500;}
@@ -129,8 +142,8 @@
   .amount-box strong{font-size:21px; font-weight:900; letter-spacing:-.01em; color:rgba(246,242,233,.55); line-height:1.3;}
   .amount-box.has-amount strong{color:var(--cream);}
   .amount-box .amount-won{font-size:14px; font-weight:700; color:var(--gold-2); min-height:0;}
+  .amount-top-field{margin-top:12px;}
 
-  .privacy-note{margin:12px 0 0; font-size:11.5px; color:var(--muted); background:var(--cream-2); border-radius:9px; padding:8px 11px; line-height:1.5;}
   .notice-box{margin:0; background:var(--cream-2); border-left:4px solid var(--gold); border-radius:10px; padding:12px 14px; font-size:13px; line-height:1.62; color:#4d5c53;}
   .note-area{width:100%; min-height:92px; border:1.5px solid var(--line); background:#fdfcf8; border-radius:11px; padding:11px 12px; resize:vertical; outline:none; font-size:14.5px; line-height:1.55;}
   .note-area:focus{border-color:var(--gold); background:#fff; box-shadow:0 0 0 3px rgba(184,155,94,.18);}
@@ -187,11 +200,16 @@
   <header class="hero">
     <div class="hero-top">
       <img class="wordmark" src="assets/gagam-wordmark.png" alt="GAGAM">
-      <a class="hero-back" href="./">체크리스트</a>
+      <span class="hero-est">GAGAM REAL ESTATE</span>
     </div>
+    <nav class="gnav" aria-label="주요 메뉴">
+      <a href="./index.html">체크리스트</a>
+      <a href="./receipt.html" class="is-active" aria-current="page">영수증</a>
+      <a href="./admin.html">관리자</a>
+    </nav>
     <h1>영수증 발급기</h1>
     <p class="tagline">계약금 수령 확인서 · 가감공인중개사사무소</p>
-    <p class="intro">계약 내용을 입력하고 <b>영수증 저장</b>을 누르면<br>영수증 이미지가 내려받아지고 드라이브·시트에 기록돼요.</p>
+    <p class="intro">계약 내용을 입력하고 <b>영수증 저장·발급</b>을 누르면<br>가감공인중개사사무소 계약금 수령 확인서가 바로 만들어져요.</p>
   </header>
 
   <!-- 01 기본 -->
@@ -207,6 +225,10 @@
       <span class="amount-label">일금</span>
       <strong id="amountKorean">금액을 입력해 주세요</strong>
       <span class="amount-won" id="amountWon"></span>
+    </div>
+    <div class="field full amount-top-field">
+      <label for="amountTop">영수금액(원) <small>숫자만 입력하면 일금이 바로 바뀌어요 · 아래 계약 금액과 자동 동기화</small></label>
+      <div class="won"><input id="amountTop" type="text" inputmode="numeric" data-key="amount" data-money="1" placeholder="예: 500,000"></div>
     </div>
   </section>
 
@@ -350,11 +372,10 @@
         <input id="tenantAddress" type="text" data-key="tenantAddress" maxlength="120" placeholder="임차인 주소">
       </div>
       <div class="field full">
-        <label for="tenantBizNo">사업자/법인번호 <small>선택</small></label>
-        <input id="tenantBizNo" type="text" data-key="tenantBizNo" maxlength="20" placeholder="사업자등록번호 또는 법인등록번호 (선택)">
+        <label for="tenantRrn">주민번호(또는 사업자/법인번호) <small>선택 · 시트엔 뒷자리 가림 저장</small></label>
+        <input id="tenantRrn" type="text" inputmode="numeric" data-key="tenantRrn" maxlength="14" placeholder="예: 880930-1234567">
       </div>
     </div>
-    <p class="privacy-note">주민등록번호는 받지 않습니다. 사업자·법인인 경우에만 사업자/법인번호를 적어 주세요.</p>
   </section>
 
   <!-- 06 임대인 -->
@@ -377,8 +398,11 @@
         <label for="landlordAccount">계좌번호</label>
         <input id="landlordAccount" type="text" data-key="landlordAccount" maxlength="60" placeholder="예: OO은행 000-000-000000 (예금주)">
       </div>
+      <div class="field full">
+        <label for="landlordRrn">주민번호 <small>선택 · 시트엔 뒷자리 가림 저장</small></label>
+        <input id="landlordRrn" type="text" inputmode="numeric" data-key="landlordRrn" maxlength="14" placeholder="예: 700101-1234567">
+      </div>
     </div>
-    <p class="privacy-note">주민등록번호는 받지 않습니다.</p>
   </section>
 
   <!-- 07 특약 -->
@@ -408,7 +432,7 @@
 
   <!-- 액션 -->
   <div class="actions">
-    <button class="btn btn-gold" id="btnSave" type="button">영수증 저장 · 드라이브 기록</button>
+    <button class="btn btn-gold" id="btnSave" type="button">영수증 저장 · 발급</button>
     <div class="btn-row">
       <button class="btn btn-green" id="btnShare" type="button">카톡 · 문자 공유</button>
       <button class="btn btn-outline" id="btnReset" type="button">초기화</button>
@@ -445,11 +469,13 @@
 
 <script>
 /* ═══════════════════════════════════════════════════════════
-   가감 영수증 발급기 v3
+   가감 영수증 발급기 v4
    · 한글 일금 자동 변환 (500000 → 일금 오십만 원정)
    · 영수증 PNG 저장(다운로드 / Web Share) + Google Apps Script로
      Drive '가감 영수증 이미지' 폴더 및 시트 '영수증' 탭에 자동 기록
-   · 주민등록번호 칸 없음 (사업자/법인번호 선택만)
+   · 상단 '일금' 박스 아래 영수금액 입력란 ↔ 계약 금액 영수금액 실시간 동기화
+   · 주민번호(임차인/임대인, 선택): 자동 하이픈 · PNG에는 입력값 그대로,
+     구글시트 전송 시 뒷자리 6자리 마스킹(880930-1******), localStorage에는 저장 안 함
    ═══════════════════════════════════════════════════════════ */
 const RECEIPT_ENDPOINT = "https://script.google.com/macros/s/AKfycbz1C7unMs4Kb3U6Xt5SMFOLiGmOpAWknhqwuxA4B9yjpQHm3vvmkOIU4uCOwDf3RZGx/exec";
 
@@ -491,6 +517,26 @@ function sanitizeFilePart(s, fallback) {
   return cleaned || fallback;
 }
 
+/* 주민번호/사업자번호 자동 하이픈: 000000-0000000 (최대 13자리) */
+function formatIdNo(v) {
+  const d = digitsOnly(v).slice(0, 13);
+  if (d.length <= 6) return d;
+  return d.slice(0, 6) + "-" + d.slice(6);
+}
+/* 서버·시트 전송용 마스킹: 880930-1234567 → 880930-1****** (사업자번호 10자리 → 123-45-*****) */
+function maskIdNo(v) {
+  const raw = String(v == null ? "" : v).trim();
+  if (!raw) return "";
+  const d = digitsOnly(raw);
+  if (!d) return "";
+  if (d.length === 10 && raw.indexOf("-") < 0) return d.slice(0, 3) + "-" + d.slice(3, 5) + "-*****";
+  if (d.length <= 6) return d.slice(0, 1) + "*".repeat(Math.max(0, d.length - 1));
+  if (d.length === 7) return d.slice(0, 1) + "******";
+  const front = d.slice(0, 6);
+  const back = d.slice(6);
+  return front + "-" + back.charAt(0) + "*".repeat(Math.max(0, back.length - 1));
+}
+
 /* 숫자 → 한글 읽기 (일금 … 원정) */
 function koreanAmount(n) {
   n = Math.floor(Number(n) || 0);
@@ -525,8 +571,8 @@ function emptyDraft() {
     contractDate: "", dealType: "", moveDate: "", period: "", address: "", unit: "", structure: "", area: "", heating: "", elevator: "",
     deposit: "", receiptType: [], receiptTypeEtc: "", monthly: "", maintenance: "", include: [], includeEtc: "",
     options: [], fireCount: "", optionEtc: "",
-    tenantName: "", tenantAddress: "", tenantPhone: "", tenantBizNo: "",
-    landlordName: "", landlordAddress: "", landlordPhone: "", landlordAccount: "",
+    tenantName: "", tenantAddress: "", tenantPhone: "", tenantRrn: "",
+    landlordName: "", landlordAddress: "", landlordPhone: "", landlordAccount: "", landlordRrn: "",
     specialTerms: "", receiptDate: todayISO(), issuer: ""
   };
 }
@@ -544,6 +590,8 @@ function normalizeDraft(raw) {
     }
   });
   if (!out.receiptDate) out.receiptDate = todayISO();
+  out.tenantRrn = "";
+  out.landlordRrn = "";
   return out;
 }
 let state = emptyDraft();
@@ -555,11 +603,17 @@ function loadDraft() {
     if (raw) state = normalizeDraft(JSON.parse(raw));
   } catch (e) { state = emptyDraft(); }
   if (!state.receiptDate) state.receiptDate = todayISO();
+  state.tenantRrn = "";
+  state.landlordRrn = "";
   lastAutoPayee = (state.payee && state.payee === state.tenantName) ? state.payee : "";
 }
 let draftTimer = null;
 function saveDraft() {
-  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(state)); } catch (e) {}
+  /* 주민번호는 이 기기의 localStorage에도 남기지 않음 (초안에서 제외) */
+  try {
+    const copy = Object.assign({}, state, { tenantRrn: "", landlordRrn: "" });
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(copy));
+  } catch (e) {}
 }
 
 function showToast(msg) {
@@ -600,8 +654,16 @@ function refreshChips() {
   });
 }
 
-function afterChange(key) {
-  if (key === "amount") syncAmountPreview();
+function syncAmountMirrors(sourceEl) {
+  document.querySelectorAll('input[data-key="amount"]').forEach(inp => {
+    if (inp === sourceEl) return;
+    const f = comma(state.amount);
+    if (inp.value !== f) inp.value = f;
+  });
+}
+
+function afterChange(key, sourceEl) {
+  if (key === "amount") { syncAmountPreview(); syncAmountMirrors(sourceEl); }
   if (key === "tenantName") {
     if (!state.payee || state.payee === lastAutoPayee) {
       state.payee = state.tenantName;
@@ -639,10 +701,14 @@ function initInputs() {
       } else if (key === "area") {
         state[key] = el.value.replace(/[^\d.]/g, "").slice(0, 8);
         if (el.value !== state[key]) el.value = state[key];
+      } else if (key === "tenantRrn" || key === "landlordRrn") {
+        const f = formatIdNo(el.value);
+        state[key] = f;
+        if (el.value !== f) el.value = f;
       } else {
         state[key] = el.value;
       }
-      afterChange(key);
+      afterChange(key, el);
       saveDraft();
     });
   });
@@ -737,13 +803,14 @@ function collectReceipt() {
       name: String(s.tenantName || "").trim(),
       address: String(s.tenantAddress || "").trim(),
       phone: String(s.tenantPhone || "").trim(),
-      bizNo: String(s.tenantBizNo || "").trim()
+      rrn: String(s.tenantRrn || "").trim()
     },
     landlord: {
       name: String(s.landlordName || "").trim(),
       address: String(s.landlordAddress || "").trim(),
       phone: String(s.landlordPhone || "").trim(),
-      account: String(s.landlordAccount || "").trim()
+      account: String(s.landlordAccount || "").trim(),
+      rrn: String(s.landlordRrn || "").trim()
     },
     specialTerms: String(s.specialTerms || "").trim(),
     notice: LEGAL_NOTICE,
@@ -766,12 +833,19 @@ function newReceiptId() {
   return "R-" + day + "-" + rnd;
 }
 function buildReceiptPayload(d, imageBase64, imageFileName) {
+  /* 서버·구글시트로는 주민번호 뒷자리 6자리를 가려서 보냄 (PNG 이미지에는 입력값 그대로 표시) */
+  let safe = d;
+  try {
+    safe = JSON.parse(JSON.stringify(d));
+    if (safe.tenant) safe.tenant.rrn = maskIdNo(safe.tenant.rrn);
+    if (safe.landlord) safe.landlord.rrn = maskIdNo(safe.landlord.rrn);
+  } catch (e) { safe = d; }
   return {
-    version: 3,
+    version: 4,
     type: "receipt",
     clientId: newReceiptId(),
     savedAt: kstIso(new Date()),
-    receipt: d,
+    receipt: safe,
     imageBase64: imageBase64 || "",
     imageFileName: imageFileName || ""
   };
@@ -1034,7 +1108,7 @@ async function buildReceiptCanvas(d) {
   addRows([
     [{ label: "성명", value: d.tenant.name }, { label: "연락처", value: d.tenant.phone }],
     [{ label: "주소", value: d.tenant.address }],
-    [{ label: "사업자/법인번호 (선택)", value: d.tenant.bizNo }]
+    [{ label: "주민번호(사업자·법인번호)", value: d.tenant.rrn }]
   ]);
 
   /* ▶ 임대인 */
@@ -1042,7 +1116,8 @@ async function buildReceiptCanvas(d) {
   addRows([
     [{ label: "성명", value: d.landlord.name }, { label: "연락처", value: d.landlord.phone }],
     [{ label: "주소", value: d.landlord.address }],
-    [{ label: "계좌번호", value: d.landlord.account }]
+    [{ label: "계좌번호", value: d.landlord.account }],
+    [{ label: "주민번호", value: d.landlord.rrn, half: true }]
   ]);
 
   /* ▶ 특약 */
@@ -1191,12 +1266,12 @@ async function saveReceipt() {
     triggerDownload(blob, fileName);
 
     /* ②·③ Drive '가감 영수증 이미지' + 시트 '영수증' 탭 기록 */
-    btn.textContent = "드라이브·시트에 기록 중…";
+    btn.textContent = "영수증 발급 중…";
     const payload = buildReceiptPayload(d, dataUrl, fileName);
     const res = await postReceiptToSheet(payload);
     if (res.skipped) showToast("영수증을 저장했어요.");
-    else if (res.ok) showToast("영수증을 저장하고 드라이브에 기록했어요.");
-    else showToast("영수증은 저장했어요. 드라이브 기록은 다시 시도해 주세요.");
+    else if (res.ok) showToast("영수증을 저장하고 발급했어요.");
+    else showToast("영수증은 저장했어요. 다시 한 번 발급을 시도해 주세요.");
     try { document.getElementById("previewCard").scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
   } catch (e) {
     showToast("영수증을 만들지 못했어요. 다시 시도해 주세요.");
@@ -1273,6 +1348,7 @@ function resetAll() {
     el.value = el.dataset.money === "1" ? comma(state[key]) : (state[key] || "");
   });
   refreshSegs(); refreshChips(); syncAmountPreview();
+  saveDraft();
   document.getElementById("previewCard").hidden = true;
   showToast("모두 지웠어요. 새 영수증을 작성하세요.");
   window.scrollTo({ top: 0, behavior: "smooth" });

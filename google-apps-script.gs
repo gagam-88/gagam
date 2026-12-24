@@ -350,7 +350,23 @@ function handleChecklist_(data) {
 }
 
 // ── 영수증 ────────────────────────────────────────────────────
-/** 옵션·특약 셀: 옵션, 관리비 포함, 임차인 주소·사업자번호, 임대인 주소, 계약 상세, 추가 특약, 안내문 */
+/** 주민번호/사업자번호 마스킹 — 이미 마스킹된 값은 그대로, 평문이 들어와도 뒷자리는 가려서 시트에 남김 */
+function maskRrn_(v) {
+  var raw = text_(v);
+  if (!raw) return "";
+  if (raw.indexOf("*") >= 0) return raw;
+  var d = raw.replace(/[^0-9]/g, "");
+  if (!d) return raw;
+  if (d.length === 10 && raw.indexOf("-") < 0) return d.slice(0, 3) + "-" + d.slice(3, 5) + "-*****";
+  if (d.length <= 6) return d.slice(0, 1) + new Array(Math.max(0, d.length)).join("*");
+  if (d.length === 7) return d.slice(0, 1) + "******";
+  var back = d.slice(6);
+  var stars = "";
+  for (var i = 1; i < back.length; i++) stars += "*";
+  return d.slice(0, 6) + "-" + back.charAt(0) + stars;
+}
+
+/** 옵션·특약 셀: 옵션, 관리비 포함, 임차인 주소·주민번호(마스킹), 임대인 주소·주민번호(마스킹), 계약 상세, 추가 특약, 안내문 */
 function buildReceiptDetail_(r) {
   var lines = [];
   var opts = Array.isArray(r.options) ? r.options : [];
@@ -360,8 +376,10 @@ function buildReceiptDetail_(r) {
   var t = (r.tenant && typeof r.tenant === "object") ? r.tenant : {};
   var l = (r.landlord && typeof r.landlord === "object") ? r.landlord : {};
   if (text_(t.address)) lines.push("[임차인 주소] " + text_(t.address));
+  if (text_(t.rrn)) lines.push("[임차인 주민번호] " + maskRrn_(t.rrn));
   if (text_(t.bizNo)) lines.push("[사업자/법인번호] " + text_(t.bizNo));
   if (text_(l.address)) lines.push("[임대인 주소] " + text_(l.address));
+  if (text_(l.rrn)) lines.push("[임대인 주민번호] " + maskRrn_(l.rrn));
 
   var detail = [];
   if (text_(r.period)) detail.push("계약기간 " + text_(r.period));

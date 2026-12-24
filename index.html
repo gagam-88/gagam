@@ -75,6 +75,19 @@
   .hero-top{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px;}
   .wordmark{height:44px; width:auto;}
   .hero-est{font-size:10px; letter-spacing:.28em; color:var(--gold-2); font-weight:500; white-space:nowrap;}
+  /* ── 공통 상단 탭 바 ── */
+  .gnav{display:flex; gap:7px; margin:0 0 16px;}
+  .gnav a{
+    flex:1; display:flex; align-items:center; justify-content:center; min-height:40px;
+    text-decoration:none; white-space:nowrap; text-align:center;
+    border-radius:99px; border:1px solid rgba(246,242,233,.28); background:rgba(246,242,233,.06);
+    color:rgba(246,242,233,.9); font-size:13.5px; font-weight:700; letter-spacing:.01em; line-height:1.2;
+  }
+  .gnav a.is-active{
+    background:linear-gradient(180deg, #d9c48f 0%, var(--gold) 100%);
+    border-color:var(--gold); color:var(--green); font-weight:900;
+    box-shadow:0 4px 12px rgba(0,0,0,.18);
+  }
   .hero h1{margin:0; font-size:25px; font-weight:900; letter-spacing:-.02em; line-height:1.25;}
   .hero .tagline{margin:6px 0 0; color:var(--gold-2); font-size:13px; letter-spacing:.04em;}
   .hero .intro{
@@ -333,6 +346,11 @@
       <img class="wordmark" src="assets/gagam-wordmark.png" alt="GAGAM">
       <span class="hero-est">GAGAM REAL ESTATE</span>
     </div>
+    <nav class="gnav" aria-label="주요 메뉴">
+      <a href="./index.html" class="is-active" aria-current="page">체크리스트</a>
+      <a href="./receipt.html">영수증</a>
+      <a href="./admin.html">관리자</a>
+    </nav>
     <h1>가감공인중개사사무소</h1>
     <p class="tagline">더하고, 덜어내다. 가치를 완성하다.</p>
     <p class="intro">회원가입·앱 설치 없이,<br>집 볼 때 체크하고 내 폰에 바로 저장하세요.</p>

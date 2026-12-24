@@ -107,6 +107,8 @@
     color:#ffd9a8; font-weight:500; text-align:center; word-break:keep-all;
   }
   .lock-foot{margin:26px 0 0; font-size:11.5px; letter-spacing:.14em; color:rgba(184,155,94,.75); font-weight:700;}
+  .lock .gnav{width:100%; margin:0 0 22px;}
+  .lock .gnav a{min-height:40px;}
 
   /* ── 상단 바 ── */
   .topbar{
@@ -134,6 +136,19 @@
   .pill-ghost{padding:6px 11px; font-size:12px;}
   .loaded{margin-left:auto; font-size:11.5px; color:rgba(246,242,233,.72); white-space:nowrap;}
   .pill.is-busy{opacity:.6;}
+  /* ── 공통 상단 탭 바 ── */
+  .gnav{max-width:680px; margin:10px auto 0; display:flex; gap:7px;}
+  .gnav a{
+    flex:1; display:flex; align-items:center; justify-content:center; min-height:38px;
+    text-decoration:none; white-space:nowrap; text-align:center;
+    border-radius:99px; border:1px solid rgba(246,242,233,.28); background:rgba(246,242,233,.06);
+    color:rgba(246,242,233,.9); font-size:13.5px; font-weight:700; letter-spacing:.01em; line-height:1.2;
+  }
+  .gnav a.is-active{
+    background:linear-gradient(180deg, #d9c48f 0%, var(--gold) 100%);
+    border-color:var(--gold); color:var(--green); font-weight:900;
+    box-shadow:0 4px 12px rgba(0,0,0,.18);
+  }
 
   /* ── 본문 ── */
   .wrap{max-width:680px; margin:0 auto; padding:14px 16px calc(60px + env(safe-area-inset-bottom));}
@@ -266,6 +281,11 @@
 <section id="lockScreen" class="lock" aria-labelledby="lockTitle">
   <div class="lock-card">
     <img class="wordmark" src="assets/gagam-wordmark.png" alt="GAGAM">
+    <nav class="gnav" aria-label="주요 메뉴">
+      <a href="./index.html">체크리스트</a>
+      <a href="./receipt.html">영수증</a>
+      <a href="./admin.html" class="is-active" aria-current="page">관리자</a>
+    </nav>
     <div class="lock-emblem"><img src="assets/gagam-symbol.png" alt=""></div>
     <h1 id="lockTitle">가감 관리</h1>
     <p class="sub">대표님 전용 · 고객 체크리스트와 영수증 내역</p>
@@ -298,6 +318,11 @@
       </div>
       <button class="pill pill-ghost" id="btnLogout" type="button">로그아웃</button>
     </div>
+    <nav class="gnav" aria-label="주요 메뉴">
+      <a href="./index.html">체크리스트</a>
+      <a href="./receipt.html">영수증</a>
+      <a href="./admin.html" class="is-active" aria-current="page">관리자</a>
+    </nav>
     <div class="topbar-actions">
       <button class="pill" id="btnRefresh" type="button">⟳ 새로고침</button>
       <a class="pill pill-gold" href="receipt.html">+ 새 영수증</a>
