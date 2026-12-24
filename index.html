@@ -231,6 +231,17 @@
   }
   .lb-count{position:absolute; bottom:16px; left:50%; transform:translateX(-50%); font-size:12.5px; font-weight:700; color:var(--gold-2); letter-spacing:.04em;}
   .lb-tip{position:absolute; top:20px; left:16px; font-size:12px; color:rgba(246,242,233,.75); font-weight:600;}
+  .lb-nav{
+    position:absolute; top:50%; transform:translateY(-50%); width:44px; height:44px; padding:0; border-radius:50%;
+    border:1.5px solid rgba(246,242,233,.55); background:rgba(8,50,36,.74); color:var(--cream);
+    font-size:26px; font-weight:700; line-height:1; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 4px 12px rgba(0,0,0,.3); touch-action:manipulation;
+  }
+  .lb-nav:active{background:rgba(184,155,94,.9); color:var(--green);}
+  .lb-nav[hidden]{display:none;}
+  .lb-prev{left:10px;}
+  .lb-next{right:10px;}
+  .lb-stage img{-webkit-user-drag:none; user-select:none;}
 
   /* ── 체크 항목 ── */
   .progress-row{display:flex; align-items:center; gap:8px; margin:2px 2px 12px;}
@@ -545,7 +556,9 @@
 <div class="lightbox" id="photoLightbox" role="dialog" aria-modal="true" aria-label="현장 사진 크게 보기" hidden>
   <span class="lb-tip">현장 사진</span>
   <button class="lb-close" id="lbClose" type="button" aria-label="닫기">✕</button>
-  <div class="lb-stage" id="lbStage"><img id="lbImg" alt="현장 사진 확대"></div>
+  <div class="lb-stage" id="lbStage"><img id="lbImg" alt="현장 사진 확대" draggable="false"></div>
+  <button class="lb-nav lb-prev" id="lbPrev" type="button" aria-label="이전 사진" hidden>‹</button>
+  <button class="lb-nav lb-next" id="lbNext" type="button" aria-label="다음 사진" hidden>›</button>
   <div class="lb-count" id="lbCount"></div>
 </div>
 
@@ -933,13 +946,29 @@ function renderPhotoSection() {
   });
 }
 
+function showLightbox() {
+  if (!lbPhotos.length) return;
+  const img = document.getElementById("lbImg");
+  img.src = lbPhotos[lbIndex].dataUrl;
+  document.getElementById("lbCount").textContent = (lbIndex + 1) + " / " + lbPhotos.length;
+  const multi = lbPhotos.length > 1;
+  const prev = document.getElementById("lbPrev");
+  const next = document.getElementById("lbNext");
+  if (prev) prev.hidden = !multi;
+  if (next) next.hidden = !multi;
+}
+
+function lbStep(delta) {
+  if (lbPhotos.length < 2) return;
+  lbIndex = (lbIndex + delta + lbPhotos.length) % lbPhotos.length;
+  showLightbox();
+}
+
 function openLightbox(recs, idx) {
   if (!recs.length) return;
   lbPhotos = recs;
   lbIndex = Math.max(0, Math.min(recs.length - 1, idx || 0));
-  const img = document.getElementById("lbImg");
-  img.src = recs[lbIndex].dataUrl;
-  document.getElementById("lbCount").textContent = (lbIndex + 1) + " / " + recs.length;
+  showLightbox();
   const lb = document.getElementById("photoLightbox");
   lb.hidden = false;
   document.body.style.overflow = "hidden";
@@ -950,6 +979,8 @@ function closeLightbox() {
   if (!lb || lb.hidden) return;
   lb.hidden = true;
   document.getElementById("lbImg").src = "";
+  lbPhotos = [];
+  lbIndex = 0;
   document.body.style.overflow = "";
 }
 
@@ -1012,7 +1043,34 @@ function bindPhotoSection() {
   });
   const lbClose = document.getElementById("lbClose");
   if (lbClose) lbClose.addEventListener("click", closeLightbox);
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLightbox(); });
+  const lbPrev = document.getElementById("lbPrev");
+  const lbNext = document.getElementById("lbNext");
+  if (lbPrev) lbPrev.addEventListener("click", (e) => { e.stopPropagation(); lbStep(-1); });
+  if (lbNext) lbNext.addEventListener("click", (e) => { e.stopPropagation(); lbStep(1); });
+  /* 좌우 스와이프 — threshold 40px, 세로 스크롤 제스처는 무시 */
+  if (lb) {
+    let tx = 0, ty = 0, tracking = false;
+    lb.addEventListener("touchstart", (e) => {
+      if (!e.touches || e.touches.length !== 1) { tracking = false; return; }
+      tracking = true; tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+    }, { passive: true });
+    lb.addEventListener("touchend", (e) => {
+      if (!tracking) return;
+      tracking = false;
+      const t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      const dx = t.clientX - tx, dy = t.clientY - ty;
+      if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) lbStep(dx < 0 ? 1 : -1);
+    }, { passive: true });
+    lb.addEventListener("touchcancel", () => { tracking = false; }, { passive: true });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { closeLightbox(); return; }
+    const lbEl = document.getElementById("photoLightbox");
+    if (!lbEl || lbEl.hidden) return;
+    if (e.key === "ArrowLeft") { e.preventDefault(); lbStep(-1); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); lbStep(1); }
+  });
 }
 
 /* ── 렌더 ── */

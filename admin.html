@@ -377,6 +377,65 @@
     border:1px solid var(--gold); border-radius:99px; padding:6px 11px; line-height:1.2;
   }
   .photo-link:active{background:var(--gold-pale);}
+  /* ── 현장 사진 스와이프 라이트박스 (v7.1) ── */
+  .a-lb{
+    position:fixed; inset:0; z-index:200; background:rgba(4,26,18,.97);
+    display:flex; flex-direction:column; padding:0; touch-action:none;
+  }
+  .a-lb[hidden]{display:none !important;}
+  .a-lb-top{
+    display:flex; align-items:center; gap:10px; padding:12px 14px;
+    padding-top:calc(12px + env(safe-area-inset-top)); color:var(--cream); flex:0 0 auto;
+  }
+  .a-lb-count{font-size:14px; font-weight:900; color:var(--gold-2); letter-spacing:.06em; min-width:42px; font-variant-numeric:tabular-nums;}
+  .a-lb-orig{
+    margin-left:auto; display:inline-flex; align-items:center; gap:4px; text-decoration:none; white-space:nowrap;
+    font-size:12.5px; font-weight:800; color:var(--green); background:var(--gold-2);
+    border-radius:99px; padding:8px 13px; line-height:1.2;
+  }
+  .a-lb-orig:active{background:var(--gold);}
+  .a-lb-close{
+    flex:0 0 auto; width:38px; height:38px; border-radius:50%; padding:0;
+    border:1.5px solid rgba(246,242,233,.6); background:rgba(8,50,36,.85); color:var(--cream);
+    font-size:22px; font-weight:700; line-height:1; display:flex; align-items:center; justify-content:center;
+  }
+  .a-lb-stage{
+    flex:1; min-height:0; position:relative; padding:6px 14px 64px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .a-lb-stage img{
+    max-width:100%; max-height:100%; border-radius:12px; object-fit:contain;
+    background:#071c14; box-shadow:0 12px 40px rgba(0,0,0,.5);
+    user-select:none; -webkit-user-drag:none;
+  }
+  .a-lb-stage img[hidden]{display:none !important;}
+  .a-lb-fallback{
+    display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center;
+    padding:26px 20px; border:1.5px dashed rgba(184,155,94,.6); border-radius:16px;
+    background:rgba(8,50,36,.78); color:var(--cream); font-size:13.5px; line-height:1.6; word-break:keep-all;
+  }
+  .a-lb-fallback[hidden]{display:none !important;}
+  .a-lb-fallback b{font-size:14.5px; color:var(--gold-2);}
+  .a-lb-fallback a{
+    display:inline-flex; align-items:center; text-decoration:none; font-size:13px; font-weight:800;
+    color:var(--green); background:var(--gold-2); border-radius:99px; padding:10px 17px;
+  }
+  .a-lb-nav{
+    position:absolute; top:50%; transform:translateY(-50%); z-index:2;
+    width:44px; height:44px; padding:0; border-radius:50%;
+    border:1.5px solid rgba(246,242,233,.55); background:rgba(8,50,36,.76); color:var(--cream);
+    font-size:26px; font-weight:700; line-height:1; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 4px 12px rgba(0,0,0,.3);
+  }
+  .a-lb-nav:active{background:var(--gold); color:var(--green);}
+  .a-lb-nav[hidden]{display:none !important;}
+  .a-lb-prev{left:10px;}
+  .a-lb-next{right:10px;}
+  .a-lb-hint{
+    position:absolute; left:0; right:0; bottom:calc(20px + env(safe-area-inset-bottom));
+    text-align:center; font-size:11.5px; color:rgba(246,242,233,.66); letter-spacing:.02em; pointer-events:none;
+  }
+  .a-lb-hint[hidden]{display:none !important;}
 
   /* ── 영수증 카드 ── */
   .r-head{display:flex; align-items:flex-start; justify-content:space-between; gap:8px;}
@@ -496,6 +555,26 @@
 </section>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ══════════ 현장 사진 스와이프 라이트박스 (v7.1) ══════════ -->
+<div class="a-lb" id="photoGallery" role="dialog" aria-modal="true" aria-label="현장 사진 크게 보기" hidden>
+  <div class="a-lb-top">
+    <span class="a-lb-count" id="aLbCount">1 / 1</span>
+    <a class="a-lb-orig" id="aLbOrig" href="#" target="_blank" rel="noopener">원본 열기 ↗</a>
+    <button class="a-lb-close" id="aLbClose" type="button" aria-label="닫기">×</button>
+  </div>
+  <div class="a-lb-stage" id="aLbStage">
+    <img id="aLbImg" alt="현장 사진 확대" draggable="false">
+    <div class="a-lb-fallback" id="aLbFallback" hidden>
+      <b>사진을 미리 불러오지 못했어요</b>
+      <span>아래 버튼으로 원본 사진을 새 탭에서 열어 보세요.</span>
+      <a id="aLbFallbackLink" href="#" target="_blank" rel="noopener">원본 새 탭에서 열기 ↗</a>
+    </div>
+  </div>
+  <button class="a-lb-nav a-lb-prev" id="aLbPrev" type="button" aria-label="이전 사진" hidden>‹</button>
+  <button class="a-lb-nav a-lb-next" id="aLbNext" type="button" aria-label="다음 사진" hidden>›</button>
+  <div class="a-lb-hint" id="aLbHint" hidden>← 좌우로 넘겨 보세요 →</div>
+</div>
 
 <script>
 /* ═══════════════════════════════════════════════════════════
@@ -1039,6 +1118,62 @@ function showToast(message, isError) {
   toastTimer = setTimeout(() => { els.toast.classList.remove("is-show"); }, 2600);
 }
 
+/* ── 현장 사진 스와이프 라이트박스 (v7.1) ─────────────── */
+const gallery = { urls: [], idx: 0, seq: 0 };
+function gallerySrc(url) {
+  const id = driveIdFrom(url);
+  return id ? ("https://drive.google.com/thumbnail?id=" + encodeURIComponent(id) + "&sz=w1600") : url;
+}
+function galleryShow() {
+  const total = gallery.urls.length;
+  if (!total) return;
+  const url = gallery.urls[gallery.idx];
+  const img = document.getElementById("aLbImg");
+  const fb = document.getElementById("aLbFallback");
+  const orig = document.getElementById("aLbOrig");
+  const fbLink = document.getElementById("aLbFallbackLink");
+  document.getElementById("aLbCount").textContent = (gallery.idx + 1) + " / " + total;
+  if (orig) orig.href = url;
+  if (fbLink) fbLink.href = url;
+  const multi = total > 1;
+  ["aLbPrev", "aLbNext", "aLbHint"].forEach((id) => { const el = document.getElementById(id); if (el) el.hidden = !multi; });
+  if (img) {
+    const my = ++gallery.seq;
+    if (fb) fb.hidden = true;
+    img.hidden = false;
+    img.onload = () => { if (my !== gallery.seq) return; if (fb) fb.hidden = true; };
+    img.onerror = () => { if (my !== gallery.seq) return; img.hidden = true; if (fb) fb.hidden = false; };
+    img.src = gallerySrc(url);
+  }
+}
+function openGallery(urls, idx) {
+  const list = (Array.isArray(urls) ? urls : [])
+    .filter((u) => typeof u === "string" && /^https?:\/\//i.test(u.trim()))
+    .map((u) => u.trim()).slice(0, 30);
+  if (!list.length) return;
+  gallery.urls = list;
+  gallery.idx = Math.max(0, Math.min(list.length - 1, Number(idx) || 0));
+  galleryShow();
+  const box = document.getElementById("photoGallery");
+  if (box) box.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+function closeGallery() {
+  const box = document.getElementById("photoGallery");
+  if (!box || box.hidden) return;
+  box.hidden = true;
+  gallery.urls = []; gallery.idx = 0; gallery.seq++;
+  const img = document.getElementById("aLbImg");
+  if (img) { img.onload = null; img.onerror = null; img.src = ""; }
+  document.body.style.overflow = "";
+}
+function galleryStep(delta) {
+  const total = gallery.urls.length;
+  if (total < 2) return;
+  gallery.idx = (gallery.idx + delta + total) % total;
+  galleryShow();
+}
+
 function errorMessage(code) {
   if (code === "OLD_SERVER") {
     return "아직 Apps Script가 최신(v6)으로 배포되지 않았어요.\ngoogle-apps-script-v6.gs 로 교체하고 새 버전을 배포한 뒤 다시 시도해 주세요.";
@@ -1230,10 +1365,10 @@ function photoLinksHtml(it) {
   const raw = Array.isArray(it && it.photoUrls) ? it.photoUrls : [];
   const urls = raw.filter((u) => typeof u === "string" && /^https?:\/\//i.test(u.trim())).map((u) => u.trim()).slice(0, 3);
   if (!urls.length) return "";
-  let h = '<div class="photo-block">';
+  let h = '<div class="photo-block" data-photo-urls="' + esc(urls.join("\n")) + '">';
   h += '<div class="photo-block-head">📷 현장 사진 ' + urls.length + "장</div><div class=\"photo-links\">";
   urls.forEach((url, n) => {
-    h += '<a class="photo-link" href="' + esc(url) + '" target="_blank" rel="noopener">📷 현장 사진 ' + (n + 1) + "</a>";
+    h += '<button type="button" class="photo-link" data-photo-open="' + n + '" aria-label="현장 사진 ' + (n + 1) + ' 크게 보기">📷 현장 사진 ' + (n + 1) + "</button>";
   });
   h += "</div></div>";
   return h;
@@ -1559,6 +1694,14 @@ function onPaneClick(e) {
     deleteRecord(delBtn.getAttribute("data-del"), Number(delBtn.getAttribute("data-row")), delBtn);
     return;
   }
+  const photoBtn = e.target.closest("button[data-photo-open]");
+  if (photoBtn) {
+    e.preventDefault();
+    const block = photoBtn.closest(".photo-block");
+    const urls = block ? String(block.getAttribute("data-photo-urls") || "").split("\n") : [];
+    openGallery(urls, Number(photoBtn.getAttribute("data-photo-open")));
+    return;
+  }
   const btn = e.target.closest("button[data-toggle]");
   if (!btn) return;
   const id = btn.getAttribute("data-toggle");
@@ -1582,6 +1725,40 @@ document.addEventListener("visibilitychange", () => {
 setInterval(() => {
   if (!document.hidden && state.pin && !els.app.hidden && !state.busy && !deleting.busy && !bulkDeleting.busy && !statusBusy.busy) refresh(true);
 }, AUTO_REFRESH_MS);
+
+/* ── 현장 사진 라이트박스 이벤트 ──────────────────────── */
+(function bindGallery() {
+  const box = document.getElementById("photoGallery");
+  if (!box) return;
+  const closeBtn = document.getElementById("aLbClose");
+  if (closeBtn) closeBtn.addEventListener("click", closeGallery);
+  const prev = document.getElementById("aLbPrev");
+  if (prev) prev.addEventListener("click", (e) => { e.stopPropagation(); galleryStep(-1); });
+  const next = document.getElementById("aLbNext");
+  if (next) next.addEventListener("click", (e) => { e.stopPropagation(); galleryStep(1); });
+  box.addEventListener("click", (e) => { if (e.target === box || e.target.id === "aLbStage") closeGallery(); });
+  /* 좌우 스와이프 — threshold 40px, 세로 스와이프는 무시 */
+  let tx = 0, ty = 0, tracking = false;
+  box.addEventListener("touchstart", (e) => {
+    if (!e.touches || e.touches.length !== 1) { tracking = false; return; }
+    tracking = true; tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  }, { passive: true });
+  box.addEventListener("touchend", (e) => {
+    if (!tracking) return;
+    tracking = false;
+    const t = e.changedTouches && e.changedTouches[0];
+    if (!t) return;
+    const dx = t.clientX - tx, dy = t.clientY - ty;
+    if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) galleryStep(dx < 0 ? 1 : -1);
+  }, { passive: true });
+  box.addEventListener("touchcancel", () => { tracking = false; }, { passive: true });
+  document.addEventListener("keydown", (e) => {
+    if (box.hidden) return;
+    if (e.key === "Escape") { e.preventDefault(); closeGallery(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); galleryStep(-1); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); galleryStep(1); }
+  });
+})();
 
 /* ── 시작 ─────────────────────────────────────────────── */
 (function boot() {
