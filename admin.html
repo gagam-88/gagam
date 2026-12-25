@@ -1158,7 +1158,7 @@ function showToast(message, isError) {
 }
 
 /* ── 현장 사진 스와이프 라이트박스 (v7.1) ─────────────── */
-const gallery = { urls: [], idx: 0, seq: 0 };
+const gallery = { urls: [], idx: 0, seq: 0, histPushed: false };
 function gallerySrc(url) {
   const id = driveIdFrom(url);
   return id ? ("https://drive.google.com/thumbnail?id=" + encodeURIComponent(id) + "&sz=w1600") : url;
@@ -1196,8 +1196,11 @@ function openGallery(urls, idx) {
   const box = document.getElementById("photoGallery");
   if (box) box.hidden = false;
   document.body.style.overflow = "hidden";
+  if (!gallery.histPushed) {
+    try { history.pushState({ gagamModal: "adminGallery" }, ""); gallery.histPushed = true; } catch (e) {}
+  }
 }
-function closeGallery() {
+function closeGallery(fromPop) {
   const box = document.getElementById("photoGallery");
   if (!box || box.hidden) return;
   box.hidden = true;
@@ -1205,7 +1208,16 @@ function closeGallery() {
   const img = document.getElementById("aLbImg");
   if (img) { img.onload = null; img.onerror = null; img.src = ""; }
   document.body.style.overflow = "";
+  const hadHist = gallery.histPushed;
+  gallery.histPushed = false;
+  if (fromPop !== true && hadHist && history.state && history.state.gagamModal === "adminGallery") {
+    try { history.back(); } catch (e) {}
+  }
 }
+window.addEventListener("popstate", () => {
+  const box = document.getElementById("photoGallery");
+  if (box && !box.hidden) { closeGallery(true); }
+});
 function galleryStep(delta) {
   const total = gallery.urls.length;
   if (total < 2) return;

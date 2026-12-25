@@ -515,6 +515,8 @@
     if (!on) scrollEl.scrollLeft = 0;
   }
 
+  var modalHistPushed = false;
+
   function openModal(i, el){
     opener = el || null;
     render(i);
@@ -522,21 +524,34 @@
     modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
     closeBtn.focus();
+    if (!modalHistPushed) {
+      try { history.pushState({ gagamModal: 'comicModal' }, ''); modalHistPushed = true; } catch (e) {}
+    }
   }
 
-  function closeModal(){
+  function closeModal(fromPop){
+    if (!modal.classList.contains('is-open')) return;
     modal.classList.remove('is-open');
     modal.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
     setZoom(false);
     if (opener && opener.focus) opener.focus();
     opener = null;
+    var hadHist = modalHistPushed;
+    modalHistPushed = false;
+    if (fromPop !== true && hadHist && history.state && history.state.gagamModal === 'comicModal') {
+      try { history.back(); } catch (e) {}
+    }
   }
+
+  window.addEventListener('popstate', function(){
+    if (modal.classList.contains('is-open')) { closeModal(true); }
+  });
 
   Array.prototype.forEach.call(document.querySelectorAll('[data-comic]'), function(el){
     el.addEventListener('click', function(){ openModal(parseInt(el.getAttribute('data-comic'), 10), el); });
   });
-  closeBtn.addEventListener('click', closeModal);
+  closeBtn.addEventListener('click', function(){ closeModal(false); });
   prevBtn.addEventListener('click', function(){ if (current > 0) render(current - 1); });
   nextBtn.addEventListener('click', function(){ if (current < COMICS.length - 1) render(current + 1); });
   zoomBtn.addEventListener('click', function(){ setZoom(zoomBtn.getAttribute('aria-pressed') !== 'true'); });

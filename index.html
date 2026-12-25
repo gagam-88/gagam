@@ -966,6 +966,7 @@ function lbStep(delta) {
   showLightbox();
 }
 
+let lbHistPushed = false;
 function openLightbox(recs, idx) {
   if (!recs.length) return;
   lbPhotos = recs;
@@ -974,9 +975,12 @@ function openLightbox(recs, idx) {
   const lb = document.getElementById("photoLightbox");
   lb.hidden = false;
   document.body.style.overflow = "hidden";
+  if (!lbHistPushed) {
+    try { history.pushState({ gagamModal: "photoLightbox" }, ""); lbHistPushed = true; } catch (e) {}
+  }
 }
 
-function closeLightbox() {
+function closeLightbox(fromPop) {
   const lb = document.getElementById("photoLightbox");
   if (!lb || lb.hidden) return;
   lb.hidden = true;
@@ -984,6 +988,11 @@ function closeLightbox() {
   lbPhotos = [];
   lbIndex = 0;
   document.body.style.overflow = "";
+  const hadHist = lbHistPushed;
+  lbHistPushed = false;
+  if (fromPop !== true && hadHist && history.state && history.state.gagamModal === "photoLightbox") {
+    try { history.back(); } catch (e) {}
+  }
 }
 
 function removePhoto(id) {
@@ -1976,15 +1985,33 @@ async function makeSummaryImage() {
     const shareBtn = document.getElementById("imgShare");
     shareBtn.hidden = !(navigator.canShare && navigator.canShare({ files: [lastFile] }));
     document.getElementById("imgModal").classList.add("open");
+    if (!imgModalHistPushed) {
+      try { history.pushState({ gagamModal: "imgModal" }, ""); imgModalHistPushed = true; } catch (e) {}
+    }
     sendToSheetIfChanged();
   } catch (e) {
     showToast("이미지를 만들지 못했어요. 다시 시도해 주세요.");
   }
 }
 
-function closeModal() {
-  document.getElementById("imgModal").classList.remove("open");
+let imgModalHistPushed = false;
+function closeModal(fromPop) {
+  const m = document.getElementById("imgModal");
+  if (!m || !m.classList.contains("open")) return;
+  m.classList.remove("open");
+  const hadHist = imgModalHistPushed;
+  imgModalHistPushed = false;
+  if (fromPop !== true && hadHist && history.state && history.state.gagamModal === "imgModal") {
+    try { history.back(); } catch (e) {}
+  }
 }
+
+window.addEventListener("popstate", () => {
+  const lb = document.getElementById("photoLightbox");
+  if (lb && !lb.hidden) { closeLightbox(true); return; }
+  const m = document.getElementById("imgModal");
+  if (m && m.classList.contains("open")) { closeModal(true); }
+});
 
 async function copySummary() {
   const p = currentProp();
