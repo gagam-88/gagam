@@ -1197,7 +1197,7 @@ function openGallery(urls, idx) {
   if (box) box.hidden = false;
   document.body.style.overflow = "hidden";
   if (!gallery.histPushed) {
-    try { history.pushState({ gagamModal: "adminGallery" }, ""); gallery.histPushed = true; } catch (e) {}
+    try { history.pushState({ gagamModal: "adminGallery", gagamTab: state.tab }, ""); gallery.histPushed = true; } catch (e) {}
   }
 }
 function closeGallery(fromPop) {
@@ -1214,9 +1214,11 @@ function closeGallery(fromPop) {
     try { history.back(); } catch (e) {}
   }
 }
-window.addEventListener("popstate", () => {
+window.addEventListener("popstate", (e) => {
   const box = document.getElementById("photoGallery");
-  if (box && !box.hidden) { closeGallery(true); }
+  if (box && !box.hidden) { closeGallery(true); return; }
+  const nextTab = (e && e.state && e.state.gagamTab) ? e.state.gagamTab : "checklist";
+  if (nextTab !== state.tab) { setTab(nextTab, true); }
 });
 function galleryStep(delta) {
   const total = gallery.urls.length;
@@ -1640,8 +1642,10 @@ function renderAll() {
   syncBulkBar();
 }
 
-function setTab(tab) {
-  state.tab = (tab === "receipt" || tab === "completed") ? tab : "checklist";
+function setTab(tab, fromPop) {
+  const next = (tab === "receipt" || tab === "completed") ? tab : "checklist";
+  const changed = next !== state.tab;
+  state.tab = next;
   state.selected.clear();
   updateVisible();
   applySelectionClasses();
@@ -1657,6 +1661,14 @@ function setTab(tab) {
     btn.setAttribute("aria-selected", on ? "true" : "false");
     pane.hidden = !on;
   });
+  if (fromPop !== true && changed) {
+    try {
+      if (!history.state || !history.state.gagamTab) {
+        history.replaceState({ gagamTab: "checklist" }, "");
+      }
+      history.pushState({ gagamTab: next }, "");
+    } catch (e) {}
+  }
 }
 
 /* ── 이벤트 ───────────────────────────────────────────── */
