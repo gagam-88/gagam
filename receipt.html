@@ -504,9 +504,10 @@
    ═══════════════════════════════════════════════════════════ */
 const RECEIPT_ENDPOINT = "https://script.google.com/macros/s/AKfycbz1C7unMs4Kb3U6Xt5SMFOLiGmOpAWknhqwuxA4B9yjpQHm3vvmkOIU4uCOwDf3RZGx/exec";
 
-/* 사무소 등록번호 — 비워 두면 영수증·시트에서 등록번호 줄이 생략됩니다.
-   발급되면 예: "7777-7777-8888-88-3" 처럼 이 상수에 넣기만 하면 자동 표시됩니다. */
-const OFFICE_REG_NO = "";
+/* 사무소 개설등록번호·사업자등록번호 — 비워 두면 영수증·시트에서 해당 줄이 생략됩니다.
+   비워 두면 표시되지 않고, 값을 넣으면 영수증 푸터와 사무소 안내에 자동 표시됩니다. */
+const OFFICE_REG_NO = "제27260-2026-00098호";
+const OFFICE_BIZ_NO = "602-45-61916";
 
 const OFFICE_NAME = "가감 공인중개사 사무소";
 const OFFICE_TEL = "053 ) 756 - 3333";
@@ -1274,7 +1275,7 @@ async function buildReceiptCanvas(d) {
   }});
 
   /* 높이 계산 */
-  const HEADER_H = 132, FOOTER_H = OFFICE_REG_NO ? 128 : 108, TOP = 12, BOTTOM = 10;
+  const HEADER_H = 132, FOOTER_H = (OFFICE_REG_NO || OFFICE_BIZ_NO) ? 128 : 108, TOP = 12, BOTTOM = 10;
   const contentH = blocks.reduce((s, b) => s + b.h, 0);
   const H = Math.ceil(HEADER_H + TOP + contentH + BOTTOM + FOOTER_H);
 
@@ -1327,9 +1328,12 @@ async function buildReceiptCanvas(d) {
   ctx.fillText("TEL: " + OFFICE_TEL, W / 2, fy + 65);
   ctx.fillStyle = "rgba(246,242,233,.86)"; ctx.font = f(500, 18);
   ctx.fillText(OFFICE_ADDR, W / 2, fy + 90);
-  if (OFFICE_REG_NO) {
+  const officeNos = [];
+  if (OFFICE_REG_NO) officeNos.push("등록번호: " + OFFICE_REG_NO);
+  if (OFFICE_BIZ_NO) officeNos.push("사업자등록번호: " + OFFICE_BIZ_NO);
+  if (officeNos.length) {
     ctx.fillStyle = "rgba(246,242,233,.8)"; ctx.font = f(500, 17);
-    ctx.fillText("등록번호: " + OFFICE_REG_NO, W / 2, fy + 113);
+    ctx.fillText(officeNos.join("  ·  "), W / 2, fy + 113);
   }
   ctx.textAlign = "left";
   ctx.fillStyle = C.gold; ctx.fillRect(0, H - 8, W, 8);
@@ -1436,6 +1440,8 @@ function buildShareText(d) {
   L.push("");
   L.push(OFFICE_NAME + " · TEL " + OFFICE_TEL);
   L.push(OFFICE_ADDR);
+  if (OFFICE_REG_NO) L.push("등록번호: " + OFFICE_REG_NO);
+  if (OFFICE_BIZ_NO) L.push("사업자등록번호: " + OFFICE_BIZ_NO);
   return L.join("\n");
 }
 
@@ -1510,9 +1516,15 @@ if (prefillSrc) {
   const badge = document.getElementById("prefillBadge");
   if (badge) { badge.textContent = prefillLabel; badge.hidden = false; }
 }
-if (OFFICE_REG_NO) {
+if (OFFICE_REG_NO || OFFICE_BIZ_NO) {
   const regEl = document.getElementById("officeReg");
-  if (regEl) { regEl.textContent = "등록번호: " + OFFICE_REG_NO; regEl.hidden = false; }
+  if (regEl) {
+    const nos = [];
+    if (OFFICE_REG_NO) nos.push("등록번호: " + OFFICE_REG_NO);
+    if (OFFICE_BIZ_NO) nos.push("사업자등록번호: " + OFFICE_BIZ_NO);
+    regEl.textContent = nos.join(" · ");
+    regEl.hidden = false;
+  }
 }
 
 document.getElementById("btnSave").addEventListener("click", saveReceipt);
