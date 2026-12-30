@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#083224">
+<title>맞춤 매물 리포트 | 가감공인중개사사무소</title>
+<meta name="description" content="가감공인중개사사무소 대표가 고객님의 조건에 맞춰 고른 매물을 한눈에 비교해 드리는 맞춤 매물 리포트입니다.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="가감 매물 리포트">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green:#083224;
+    --green-2:#0d4433;
+    --green-3:#12543f;
+    --gold:#CBAF71;
+    --gold-2:#E3D0A2;
+    --gold-pale:#F1E7CD;
+    --gold-dark:#8a6d2c;
+    --cream:#F6F2E9;
+    --cream-2:#EFE9DC;
+    --line:#dcd4c2;
+    --muted:#6c7871;
+    --brick:#7c3d34;
+    --brick-bg:#f8e8e4;
+    --good:#1c8d63;
+    --good-bg:#e9f3ee;
+    --radius:16px;
+    --shadow:0 6px 20px rgba(8,50,36,.08);
+    --font:'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', '맑은 고딕', sans-serif;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; background:var(--cream); color:var(--green);
+    font-family:var(--font); font-size:15px; line-height:1.5;
+    -webkit-font-smoothing:antialiased; word-break:keep-all;
+  }
+  button, input, textarea, select{font-family:inherit; font-size:inherit; color:inherit;}
+  button{cursor:pointer;}
+  a{color:inherit;}
+  img{max-width:100%; display:block;}
+  [hidden]{display:none !important;}
+
+  .wrap{max-width:560px; margin:0 auto; padding:0 16px calc(118px + env(safe-area-inset-bottom));}
+
+  /* ── 헤더 ── */
+  .hero{
+    background:
+      radial-gradient(120% 90% at 88% 0%, rgba(203,175,113,.26) 0%, rgba(203,175,113,0) 55%),
+      linear-gradient(160deg, #0a3a2a 0%, var(--green) 48%, #05251a 100%);
+    color:var(--cream);
+    margin:0 -16px 16px;
+    padding:calc(18px + env(safe-area-inset-top)) 22px 24px;
+    border-radius:0 0 26px 26px;
+    position:relative; overflow:hidden;
+  }
+  .hero::after{
+    content:""; position:absolute; left:22px; right:22px; bottom:0; height:2px;
+    background:linear-gradient(90deg, rgba(203,175,113,0), var(--gold), rgba(203,175,113,0));
+  }
+  .hero-top{display:flex; align-items:center; justify-content:space-between; gap:12px;}
+  .wordmark{height:40px; width:auto;}
+  .hero-est{font-size:10px; letter-spacing:.26em; color:var(--gold-2); font-weight:500; white-space:nowrap;}
+  .rbadges{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:16px;}
+  .rbadge{display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:800; border-radius:99px; padding:4px 10px; letter-spacing:.02em; line-height:1.3;}
+  .rbadge-demo{background:linear-gradient(180deg, #e0cd9f, var(--gold)); color:var(--green); box-shadow:0 2px 8px rgba(0,0,0,.22); font-weight:900;}
+  .rbadge-demo::before{content:""; width:6px; height:6px; border-radius:50%; background:var(--green);}
+  .rbadge-date{border:1px solid rgba(203,175,113,.5); color:var(--gold-2); font-weight:600;}
+  .hero h1{margin:10px 0 0; font-size:24px; font-weight:900; letter-spacing:-.02em; line-height:1.3; color:var(--cream);}
+  .hero .tagline{margin:6px 0 0; font-size:12.5px; color:var(--gold-2); letter-spacing:.02em; font-weight:500;}
+  .conds{list-style:none; margin:16px 0 0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:7px;}
+  .cond{background:rgba(246,242,233,.08); border:1px solid rgba(203,175,113,.34); border-radius:11px; padding:8px 10px; min-width:0;}
+  .cond .cl{display:block; font-size:10.5px; font-weight:700; color:var(--gold-2); letter-spacing:.04em; margin-bottom:2px;}
+  .cond .cv{display:block; font-size:12.5px; font-weight:700; line-height:1.45; color:#f3eddd;}
+  .greeting{margin-top:14px; padding:12px 14px; background:rgba(246,242,233,.07); border-left:3px solid var(--gold); border-radius:4px 12px 12px 4px; font-size:13.5px; line-height:1.68; color:#f1ebdc;}
+  .greeting b{display:block; font-size:11px; color:var(--gold-2); letter-spacing:.06em; margin-bottom:4px; font-weight:700;}
+
+  .demo-note{
+    margin:0 0 16px; padding:10px 12px; border-radius:11px;
+    background:var(--gold-pale); border:1px dashed var(--gold-dark); color:#5d4a1f;
+    font-size:12px; line-height:1.55; font-weight:600;
+  }
+  .demo-note b{font-weight:900;}
+
+  /* ── 섹션 제목 ── */
+  .sec-title{display:flex; align-items:center; gap:8px; margin:0 0 10px; font-size:16px; font-weight:900; letter-spacing:-.01em; color:var(--green);}
+  .sec-title .bar{flex:0 0 auto; width:4px; height:16px; border-radius:2px; background:var(--gold);}
+  .sec-title small{margin-left:auto; font-size:11.5px; font-weight:700; color:var(--muted);}
+
+  /* ── 한눈에 비교표 ── */
+  .compare{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:14px 12px 10px; box-shadow:var(--shadow); margin-bottom:18px;}
+  .cmp-scroll{overflow-x:auto; -webkit-overflow-scrolling:touch; border-radius:10px; border:1px solid var(--line);}
+  table.cmp{border-collapse:separate; border-spacing:0; width:100%; min-width:540px; font-size:12px;}
+  .cmp th{background:var(--cream-2); color:var(--green); font-weight:800; text-align:left; padding:8px 9px; white-space:nowrap; border-bottom:1px solid var(--line); font-size:11.5px;}
+  .cmp td{padding:9px; border-bottom:1px solid #ece6d8; vertical-align:top; white-space:nowrap; color:var(--green-2); font-weight:600; line-height:1.5;}
+  .cmp tr:last-child td{border-bottom:0;}
+  .cmp th:first-child, .cmp td:first-child{position:sticky; left:0; z-index:2; background:#fff; box-shadow:1px 0 0 var(--line); white-space:normal; min-width:92px; max-width:112px; font-weight:800; color:var(--green);}
+  .cmp th:first-child{background:var(--cream-2); z-index:3;}
+  .cmp .td-num{display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; border-radius:50%; background:var(--green); color:var(--gold-2); font-size:10px; font-weight:900; margin-right:4px; vertical-align:-2px;}
+  .cmp td.price b{color:var(--green); font-weight:900;}
+  .cmp td.pet-yes{color:#0f6b4a; font-weight:800;}
+  .cmp td.pet-no{color:var(--brick); font-weight:800;}
+  .cmp-hint{margin:6px 2px 0; font-size:10.5px; color:var(--muted); text-align:right;}
+
+  /* ── 매물 카드 ── */
+  .prop{background:#fff; border:1px solid var(--line); border-radius:18px; overflow:hidden; box-shadow:var(--shadow); margin-bottom:16px; transition:box-shadow .18s ease, border-color .18s ease;}
+  .prop.is-liked{border-color:var(--gold); box-shadow:0 0 0 2px rgba(203,175,113,.6), var(--shadow);}
+  .p-media{position:relative; background:linear-gradient(135deg, #0b3d2c 0%, var(--green) 55%, #05251a 100%); color:var(--cream);}
+  .p-type-head{position:relative; padding:17px 18px 16px; overflow:hidden;}
+  .p-type-head::before{content:""; position:absolute; right:12px; top:12px; width:62px; height:62px; border-radius:50%; border:1px solid rgba(203,175,113,.28);}
+  .p-type-head::after{content:""; position:absolute; right:-26px; top:-26px; width:112px; height:112px; border-radius:50%; border:1.5px solid rgba(203,175,113,.32);}
+  .p-type-kicker{position:relative; z-index:1; display:block; font-size:10px; letter-spacing:.22em; color:var(--gold-2); font-weight:700; margin-bottom:4px;}
+  .p-type-name{position:relative; z-index:1; display:block; font-size:23px; font-weight:900; letter-spacing:-.01em; color:var(--cream); line-height:1.2;}
+  .p-type-sub{position:relative; z-index:1; display:block; margin-top:4px; font-size:12px; color:rgba(246,242,233,.76); font-weight:500;}
+  .p-media img{display:none; width:100%; aspect-ratio:16/10; object-fit:cover; background:#0b3d2c;}
+  .p-media.has-photo img{display:block;}
+  .p-media.has-photo .p-type-head{display:none;}
+  .p-photo-badge{display:none; position:absolute; left:12px; top:12px; z-index:2; font-size:11px; font-weight:800; padding:4px 10px; border-radius:99px; background:rgba(8,50,36,.88); color:var(--gold-2); border:1px solid rgba(203,175,113,.55);}
+  .p-media.has-photo .p-photo-badge{display:inline-flex;}
+
+  .p-body{padding:15px 16px 16px;}
+  .p-head{display:flex; align-items:flex-start; gap:10px; margin-bottom:12px;}
+  .p-num{flex:0 0 auto; width:26px; height:26px; border-radius:50%; background:var(--green); color:var(--gold-2); font-size:12.5px; font-weight:900; display:flex; align-items:center; justify-content:center; margin-top:1px;}
+  .p-title{min-width:0;}
+  .p-title h3{margin:0; font-size:18px; font-weight:900; letter-spacing:-.015em; line-height:1.35; color:var(--green);}
+  .p-loc{margin:3px 0 0; font-size:12.5px; color:var(--muted); font-weight:600; line-height:1.45;}
+
+  .p-price{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  .pp{background:var(--cream); border:1px solid var(--line); border-radius:12px; padding:9px 11px; display:flex; flex-direction:column; gap:1px; min-width:0;}
+  .pp span{font-size:10.5px; font-weight:700; color:var(--muted); letter-spacing:.04em;}
+  .pp b{font-size:19px; font-weight:900; color:var(--green); letter-spacing:-.02em; line-height:1.25; font-variant-numeric:tabular-nums;}
+  .pp b small{font-size:12px; font-weight:700; margin-left:2px; color:var(--green-2);}
+  .pp.is-main{background:linear-gradient(180deg, #0c4030 0%, var(--green) 100%); border-color:var(--green);}
+  .pp.is-main span{color:var(--gold-2);}
+  .pp.is-main b{color:var(--cream);}
+  .pp.is-main b small{color:var(--gold-2);}
+  .pp.is-rent{background:var(--gold-pale); border-color:var(--gold);}
+  .pp.is-rent span{color:#6d5726;}
+  .pp.is-fee{grid-column:1 / -1; flex-direction:row; align-items:center; justify-content:space-between; padding:8px 11px;}
+  .pp.is-fee b{font-size:15px;}
+
+  .specs{display:flex; flex-wrap:wrap; gap:6px; margin-top:11px;}
+  .spec{display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:var(--green-2); background:var(--cream-2); border:1px solid var(--line); border-radius:99px; padding:5px 10px; line-height:1.3;}
+  .spec i{font-style:normal; font-size:10.5px; font-weight:700; color:var(--gold-dark);}
+  .spec.is-good{background:var(--good-bg); border-color:#b9dccb; color:#0f6b4a;}
+  .spec.is-bad{background:var(--brick-bg); border-color:#e3c2ba; color:var(--brick);}
+
+  .box{margin-top:12px; border-radius:12px; padding:11px 12px 10px; border-left:4px solid;}
+  .box h4{margin:0 0 6px; font-size:13px; font-weight:900; letter-spacing:.01em;}
+  .box ul{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:5px;}
+  .box li{position:relative; padding-left:15px; font-size:13px; line-height:1.6; color:var(--green-2);}
+  .box-good{background:var(--good-bg); border-left-color:var(--good);}
+  .box-good h4{color:#0f6b4a;}
+  .box-good li::before{content:"+"; position:absolute; left:0; top:0; color:var(--good); font-weight:900;}
+  .box-bad{background:var(--brick-bg); border-left-color:var(--brick);}
+  .box-bad h4{color:var(--brick);}
+  .box-bad li::before{content:"-"; position:absolute; left:1px; top:0; color:var(--brick); font-weight:900;}
+
+  .p-comment{margin:12px 0 0; padding:11px 13px; border-radius:12px; background:var(--gold-pale); border:1px solid rgba(203,175,113,.75); font-size:13px; line-height:1.65; color:#4a3a17;}
+  .p-comment b{display:block; font-size:11px; color:var(--gold-dark); letter-spacing:.06em; margin-bottom:3px;}
+
+  .p-actions{display:grid; grid-template-columns:.85fr 1.15fr; gap:8px; margin-top:13px;}
+  .p-actions a, .p-actions button{min-height:46px; border-radius:12px; font-size:13.5px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:5px; text-decoration:none; padding:0 8px; white-space:nowrap; line-height:1.2;}
+  .btn-map{border:1.5px solid var(--green); background:#fff; color:var(--green);}
+  .btn-map:active{background:var(--cream-2);}
+  .btn-like{border:1.5px solid var(--gold); background:#fff; color:var(--green); transition:background .15s ease, border-color .15s ease;}
+  .btn-like .heart{font-size:15px; line-height:1; color:var(--gold-dark);}
+  .btn-like[aria-pressed="true"]{background:linear-gradient(180deg, #dcc691 0%, var(--gold) 100%); border-color:var(--gold-dark); color:var(--green); font-weight:900; box-shadow:0 4px 12px rgba(203,175,113,.45);}
+  .btn-like[aria-pressed="true"] .heart{color:var(--brick);}
+
+  /* ── 확인 안내 ── */
+  .guide{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:14px 14px 12px; box-shadow:var(--shadow); margin-top:4px;}
+  .guide ul{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:7px;}
+  .guide li{position:relative; padding-left:13px; font-size:12.5px; line-height:1.6; color:var(--green-2);}
+  .guide li::before{content:""; position:absolute; left:1px; top:8px; width:5px; height:5px; border-radius:50%; background:var(--gold);}
+
+  /* ── 사무소(푸터) ── */
+  .office{
+    background:
+      radial-gradient(120% 100% at 100% 0%, rgba(203,175,113,.2) 0%, rgba(203,175,113,0) 55%),
+      linear-gradient(160deg, #0a3a2a 0%, var(--green) 55%, #05251a 100%);
+    color:var(--cream); border-radius:20px; padding:22px 20px 20px; margin-top:20px;
+    position:relative; overflow:hidden;
+  }
+  .office::before{content:""; position:absolute; left:20px; right:20px; top:0; height:2px; background:linear-gradient(90deg, rgba(203,175,113,0), var(--gold), rgba(203,175,113,0));}
+  .office-top{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;}
+  .office-top img{height:28px; width:auto;}
+  .office-badge{font-size:10px; letter-spacing:.2em; color:var(--gold-2); border:1px solid rgba(203,175,113,.45); border-radius:99px; padding:4px 9px;}
+  .office h2{margin:0; font-size:19px; font-weight:900; letter-spacing:-.01em;}
+  .office .ceo{font-size:13px; color:var(--gold-2); margin:4px 0 14px; font-weight:500;}
+  .office-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:9px;}
+  .office-list li{display:flex; align-items:flex-start; gap:10px; font-size:13.5px; line-height:1.5;}
+  .office-list .ico{flex:0 0 auto; width:24px; height:24px; border-radius:50%; background:rgba(203,175,113,.18); display:flex; align-items:center; justify-content:center; margin-top:1px; color:var(--gold-2); font-size:11px; font-weight:900;}
+  .office-list a{color:var(--cream); text-decoration:none; font-weight:700; border-bottom:1px solid rgba(203,175,113,.45);}
+  .office-links{display:flex; gap:8px; margin-top:16px; padding-top:14px; border-top:1px solid rgba(203,175,113,.3);}
+  .office-links a{flex:1; display:flex; align-items:center; justify-content:center; gap:6px; text-decoration:none; color:var(--gold-2); border:1px solid rgba(203,175,113,.4); border-radius:11px; padding:10px 6px; font-size:13px; font-weight:700;}
+  .footnote{text-align:center; font-size:11.5px; color:var(--muted); margin:14px 0 0; line-height:1.7;}
+
+  /* ── 하단 고정 바 ── */
+  .bottombar{
+    position:fixed; left:0; right:0; bottom:0; z-index:40;
+    background:rgba(8,50,36,.97); border-top:2px solid var(--gold);
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    box-shadow:0 -8px 24px rgba(8,50,36,.28);
+  }
+  .bottombar-inner{max-width:560px; margin:0 auto; display:flex; align-items:center; gap:10px;}
+  .bb-count{flex:1 1 auto; min-width:0; font-size:12.5px; font-weight:700; color:rgba(246,242,233,.88); line-height:1.35;}
+  .bb-count .bb-heart{color:var(--gold); margin-right:2px;}
+  .bb-count b{font-size:17px; font-weight:900; color:var(--gold-2); margin:0 1px; font-variant-numeric:tabular-nums;}
+  .bb-send{
+    flex:0 0 auto; min-height:48px; padding:0 16px; border-radius:13px; border:none;
+    background:linear-gradient(180deg, #e0cd9f 0%, var(--gold) 100%); color:var(--green);
+    font-size:14.5px; font-weight:900; letter-spacing:-.01em; white-space:nowrap;
+    box-shadow:0 6px 16px rgba(0,0,0,.28);
+  }
+  .bb-send:active{transform:translateY(1px);}
+  .bb-send:disabled{opacity:.42; box-shadow:none; cursor:default;}
+  @media (max-width:359px){
+    .bb-count{font-size:11.5px;}
+    .bb-send{font-size:13px; padding:0 12px;}
+  }
+
+  /* ── 토스트 ── */
+  .toast{
+    position:fixed; left:50%; bottom:calc(96px + env(safe-area-inset-bottom)); transform:translate(-50%, 14px);
+    z-index:60; max-width:calc(100vw - 32px); width:max-content;
+    background:rgba(246,242,233,.98); color:var(--green); border:1.5px solid var(--gold-dark);
+    border-radius:14px; padding:11px 16px; font-size:13px; font-weight:700; line-height:1.5;
+    box-shadow:0 10px 26px rgba(0,0,0,.3); text-align:center; word-break:keep-all;
+    opacity:0; pointer-events:none; transition:opacity .18s ease, transform .18s ease;
+  }
+  .toast.is-show{opacity:1; transform:translate(-50%, 0);}
+  .toast.is-error{background:var(--brick); color:#fff; border-color:#e3c2ba;}
+
+  /* ── 오류 화면 ── */
+  .error-view{min-height:100vh; min-height:100dvh; display:flex; align-items:center; justify-content:center; padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));}
+  .error-card{width:100%; max-width:360px; text-align:center; background:#fff; border:1px solid var(--line); border-radius:20px; padding:28px 20px 22px; box-shadow:var(--shadow);}
+  .error-card .emblem{width:66px; height:66px; margin:0 auto 14px; border-radius:20px; background:var(--green); border:1.5px solid var(--gold); display:flex; align-items:center; justify-content:center;}
+  .error-card .emblem img{width:44px; height:44px; object-fit:contain;}
+  .error-card h1{margin:0; font-size:20px; font-weight:900; letter-spacing:-.015em; color:var(--green);}
+  .error-card p{margin:10px 0 18px; font-size:13.5px; line-height:1.65; color:var(--muted);}
+  .error-card .ebtn{display:flex; align-items:center; justify-content:center; min-height:48px; border-radius:13px; text-decoration:none; font-size:14.5px; font-weight:900; margin-top:8px;}
+  .error-card .ebtn-gold{background:linear-gradient(180deg, #e0cd9f 0%, var(--gold) 100%); color:var(--green);}
+  .error-card .ebtn-outline{border:1.5px solid var(--green); color:var(--green); background:#fff;}
+  .error-card .efoot{margin:16px 0 0; font-size:11px; letter-spacing:.14em; color:var(--gold-dark); font-weight:700;}
+
+  @media (min-width:560px){
+    .hero{padding:26px 28px 28px;}
+    .hero h1{font-size:27px;}
+  }
+</style>
+</head>
+<body>
+
+<section id="errorView" class="error-view" hidden aria-labelledby="errTitle">
+  <div class="error-card">
+    <div class="emblem"><img src="assets/gagam-symbol.png" alt="가감 심볼"></div>
+    <h1 id="errTitle">리포트 링크를 열 수 없어요</h1>
+    <p id="errMsg">링크가 일부 잘렸거나 오래된 형식일 수 있어요.<br>가감공인중개사사무소 대표님께 링크를 다시 받아 주세요.</p>
+    <a class="ebtn ebtn-gold" href="https://pf.kakao.com/_xfxnskX/chat" target="_blank" rel="noopener noreferrer">카카오톡으로 문의하기</a>
+    <a class="ebtn ebtn-outline" href="./">가감 홈페이지</a>
+    <p class="efoot">GAGAM REAL ESTATE</p>
+  </div>
+</section>
+
+<div class="wrap" id="reportView" hidden>
+  <header class="hero">
+    <div class="hero-top">
+      <img class="wordmark" src="assets/gagam-wordmark.png" alt="GAGAM">
+      <span class="hero-est">GAGAM REAL ESTATE</span>
+    </div>
+    <div class="rbadges">
+      <span class="rbadge rbadge-demo" id="demoBadge" hidden>예시 리포트</span>
+      <span class="rbadge rbadge-date" id="dateBadge"></span>
+    </div>
+    <h1 id="reportTitle">맞춤 매물 리포트</h1>
+    <p class="tagline">가감공인중개사사무소 · 대표 공인중개사 이종훈</p>
+    <ul class="conds" id="condList" aria-label="고객 조건"></ul>
+    <div class="greeting" id="greetingBox" hidden><b>대표 한마디</b><span id="greetingText"></span></div>
+  </header>
+
+  <p class="demo-note" id="demoNote" hidden><b>예시 리포트</b> · 아래 매물은 화면을 보여 드리기 위한 <b>예시</b>이며 실제 매물이 아닙니다. 링크를 받으시면 고객님 조건에 맞춘 실제 매물이 표시됩니다.</p>
+
+  <main>
+    <section class="compare" aria-labelledby="cmpTitle">
+      <h2 class="sec-title" id="cmpTitle"><span class="bar"></span>한눈에 비교하기<small id="cmpCount"></small></h2>
+      <div class="cmp-scroll">
+        <table class="cmp" id="cmpTable">
+          <thead>
+            <tr>
+              <th scope="col">매물</th>
+              <th scope="col">보증금 / 월세<br>(만원)</th>
+              <th scope="col">관리비<br>(만원)</th>
+              <th scope="col">면적 · 층</th>
+              <th scope="col">반려동물</th>
+              <th scope="col">주차</th>
+            </tr>
+          </thead>
+          <tbody id="cmpBody"></tbody>
+        </table>
+      </div>
+      <p class="cmp-hint">← 표를 좌우로 넘겨 보세요 →</p>
+    </section>
+
+    <section aria-labelledby="propsTitle">
+      <h2 class="sec-title" id="propsTitle"><span class="bar"></span>추천 매물<small id="propCount"></small></h2>
+      <div id="propList"></div>
+    </section>
+
+    <section class="guide" aria-labelledby="guideTitle">
+      <h2 class="sec-title" id="guideTitle"><span class="bar"></span>계약 전 확인 안내</h2>
+      <ul>
+        <li>매물의 상태와 조건은 시장 상황에 따라 달라질 수 있어요. 방문 전 꼭 다시 한번 확인해 주세요.</li>
+        <li>계약 전에는 등기부등본·건축물대장을 열람하고, 확정일자와 전입신고를 꼭 챙겨 주세요.</li>
+        <li>이 리포트는 대표가 고객님 조건을 바탕으로 정리한 참고 자료입니다. 자세한 설명은 카톡이나 전화로 편하게 문의해 주세요.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="office" aria-label="가감공인중개사사무소 정보">
+    <div class="office-top">
+      <img src="assets/gagam-wordmark.png" alt="GAGAM">
+      <span class="office-badge">REAL ESTATE</span>
+    </div>
+    <h2>가감공인중개사사무소</h2>
+    <p class="ceo">대표 공인중개사 이종훈</p>
+    <ul class="office-list">
+      <li><span class="ico">T</span><a href="tel:053-756-3333">053-756-3333</a></li>
+      <li><span class="ico">⌂</span><span>대구광역시 수성구 청수로25길 48-18, 1층 (황금동)</span></li>
+      <li><span class="ico">№</span><span>개설등록번호 제27260-2026-00098호</span></li>
+      <li><span class="ico">§</span><span>사업자등록번호 602-45-61916</span></li>
+    </ul>
+    <div class="office-links">
+      <a href="./">홈페이지</a>
+      <a href="./info.html">부동산 정보</a>
+    </div>
+  </footer>
+
+  <p class="footnote">본 리포트는 가감공인중개사사무소 대표가 고객님 조건에 맞춰 직접 정리한 참고 자료입니다.<br>표시된 매물은 실제 현장과 조건이 다를 수 있으니 계약 전 현장 확인을 부탁드립니다.</p>
+</div>
+
+<div class="bottombar" id="bottomBar" hidden>
+  <div class="bottombar-inner">
+    <div class="bb-count" id="likeSummary" aria-live="polite"><span class="bb-heart">♥</span> 관심 매물 <b id="likeCount">0</b>개 선택됨</div>
+    <button class="bb-send" id="btnSendKakao" type="button" disabled>관심 매물 카톡으로 보내기</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var KAKAO_URL = "https://pf.kakao.com/_xfxnskX/chat";
+  var OFFICE_TEL = "053-756-3333";
+
+  /* ── 예시 리포트 (해시 없이 열었을 때 · 대표 체험용) ───── */
+  var DEMO_REPORT = {
+    v: 1,
+    demo: true,
+    createdAt: "",
+    customer: {
+      name: "○○○",
+      moveIn: "2027년 2월 중",
+      budget: "보증금 1,000~2,000만원 · 월세 60~80만원",
+      pet: "소형견 1마리 · 가능/협의 매물",
+      region: "수성구 황금동·범어동·만촌동",
+      greeting: "안녕하세요, 가감공인중개사사무소 대표 공인중개사 이종훈입니다. 말씀해 주신 조건에 맞춰 다가구 매물 3곳을 골라 봤습니다. 장점만이 아닌 단점도 솔직하게 적었으니 편하게 비교해 보시고, 궁금한 점은 카톡으로 언제든 물어보세요."
+    },
+    props: [
+      {
+        name: "황금동 A동 2층",
+        type: "다가구 투룸",
+        area: "대구 수성구 황금동",
+        deposit: 1500, rent: 70, fee: 7,
+        size: "전용 17평 · 2층/3층",
+        parking: "가능 (1대)",
+        moveIn: "즉시 입주",
+        pet: "가능",
+        pros: ["황금동 먹자골목·수성구청역 도보권", "남향 거실로 채광이 좋음", "보일러·싱크대 최근 교체"],
+        cons: ["24년 된 건물이라 배관 상태 현장 확인 필요", "주차 공간이 좁아 SUV는 협의"],
+        comment: "출퇴근과 생활 편의를 먼저 보신다면 가장 먼저 볼 만한 집입니다. 대신 건물 연식은 꼭 감안하셔야 해요.",
+        photo: ""
+      },
+      {
+        name: "범어동 B빌라 3층",
+        type: "다가구 쓰리룸",
+        area: "대구 수성구 범어동",
+        deposit: 2000, rent: 80, fee: 8,
+        size: "전용 24평 · 3층/4층",
+        parking: "가능 (1대)",
+        moveIn: "2027년 1월 말",
+        pet: "협의",
+        pros: ["방 3개로 가족·룸메이트 구성에 유리", "범어동 학원가·동성로 접근이 편함", "수압·난방 상태 양호"],
+        cons: ["엘리베이터가 없어 3층은 계단 이용", "반려동물은 임대인과 협의가 필요"],
+        comment: "예산 상단에 맞춘 넓은 평수입니다. 계단 부담이 괜찮으시다면 공간 대비 만족도가 높은 편이에요.",
+        photo: ""
+      },
+      {
+        name: "만촌동 C주택 1층",
+        type: "다가구 원룸",
+        area: "대구 수성구 만촌동",
+        deposit: 1000, rent: 62, fee: 5,
+        size: "전용 12평 · 1층/2층",
+        parking: "가능 (1대)",
+        moveIn: "즉시 입주",
+        pet: "가능",
+        pros: ["예산 안에서 가장 가벼운 보증금", "1층이라 반려견 산책·이사가 편함", "관리비가 낮은 편"],
+        cons: ["원룸이라 수납 공간이 적음", "여름철 환기에 신경 써야 함"],
+        comment: "보증금을 낮추고 반려견과 살기 좋은 조건을 먼저 보신다면 좋은 선택이에요. 대신 넓이는 가장 좁습니다.",
+        photo: ""
+      }
+    ]
+  };
+
+  /* ── 인코딩/디코딩 (report-maker.html 과 동일 규칙) ─────
+     · 'z' + base64url(deflate-raw UTF-8 JSON)  → 최신 브라우저 (압축)
+     · 'p' + base64url(UTF-8 JSON)              → 압축 미지원 시 폴백
+     · 플래그 없는 base64url(UTF-8 JSON)         → 예전 형식 호환
+  ─────────────────────────────────────────────────────── */
+  function b64uEncode(bytes){
+    var bin = "", chunk = 0x8000, i;
+    for (i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function b64uDecode(s){
+    var t = String(s).replace(/-/g, "+").replace(/_/g, "/");
+    while (t.length % 4) t += "=";
+    var bin = atob(t), out = new Uint8Array(bin.length), i;
+    for (i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  async function inflateBytes(bytes){
+    if (typeof DecompressionStream !== "function") {
+      var e = new Error("unsupported"); e.code = "UNSUPPORTED"; throw e;
+    }
+    var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+  async function decodeReport(token){
+    token = String(token || "").trim();
+    if (!token) throw new Error("empty");
+    var flag = token.charAt(0), body = token, bytes;
+    if (flag === "z") {
+      bytes = await inflateBytes(b64uDecode(token.slice(1)));
+    } else if (flag === "p") {
+      bytes = b64uDecode(token.slice(1));
+    } else {
+      bytes = b64uDecode(token);
+    }
+    var json = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    var obj = JSON.parse(json);
+    if (!obj || typeof obj !== "object" || !Array.isArray(obj.props)) throw new Error("invalid");
+    return obj;
+  }
+
+  /* ── 유틸 ─────────────────────────────────────────────── */
+  function h(tag, props){
+    var node = document.createElement(tag), i, k, v;
+    if (props) {
+      for (k in props) {
+        if (!Object.prototype.hasOwnProperty.call(props, k)) continue;
+        v = props[k];
+        if (v == null || v === false) continue;
+        if (k === "class") node.className = v;
+        else if (k === "text") node.textContent = v;
+        else if (k.indexOf("on") === 0 && typeof v === "function") node.addEventListener(k.slice(2), v);
+        else if (k === "dataset") { for (i in v) node.dataset[i] = v[i]; }
+        else node.setAttribute(k, v === true ? "" : String(v));
+      }
+    }
+    for (i = 2; i < arguments.length; i++) appendKids(node, arguments[i]);
+    return node;
+  }
+  function appendKids(parent, kid){
+    if (kid == null || kid === false) return;
+    if (Array.isArray(kid)) { kid.forEach(function(c){ appendKids(parent, c); }); return; }
+    parent.appendChild(typeof kid === "string" || typeof kid === "number" ? document.createTextNode(String(kid)) : kid);
+  }
+  function toNum(v){
+    if (typeof v === "number") return isFinite(v) ? Math.round(v) : 0;
+    var s = String(v == null ? "" : v).replace(/[^\d.-]/g, "");
+    var n = Number(s);
+    return isFinite(n) ? Math.round(n) : 0;
+  }
+  function s(v){ return String(v == null ? "" : v).trim(); }
+  function comma(n){ return toNum(n).toLocaleString("ko-KR"); }
+  function pad2(n){ return n < 10 ? "0" + n : "" + n; }
+  function todayText(){
+    var d = new Date();
+    return d.getFullYear() + "." + pad2(d.getMonth() + 1) + "." + pad2(d.getDate());
+  }
+  function dateText(iso){
+    var m = String(iso || "").match(/^(\d{4})[-.](\d{1,2})[-.](\d{1,2})/);
+    if (!m) return "";
+    return m[1] + "." + pad2(Number(m[2])) + "." + pad2(Number(m[3]));
+  }
+  function hashStr(str){
+    var hv = 5381, i;
+    for (i = 0; i < str.length; i++) hv = ((hv << 5) + hv + str.charCodeAt(i)) | 0;
+    return (hv >>> 0).toString(36);
+  }
+  function normalizePhotoUrl(u){
+    u = s(u);
+    if (!u || !/^https?:\/\//i.test(u)) return "";
+    if (/drive\.google\.com/i.test(u)) {
+      var m = u.match(/\/file\/d\/([\w-]{10,})/) || u.match(/[?&]id=([\w-]{10,})/);
+      if (m) return "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=1200";
+    }
+    return u;
+  }
+  function lines(v){
+    if (Array.isArray(v)) return v.map(s).filter(Boolean);
+    return String(v == null ? "" : v).split(/\r?\n/).map(s).filter(Boolean);
+  }
+  function petClass(pet){
+    var t = s(pet);
+    if (!t) return "";
+    if (t.indexOf("불가") >= 0) return "is-bad";
+    if (t.indexOf("가능") >= 0 || t.indexOf("협의") >= 0) return "is-good";
+    return "";
+  }
+  function petTone(pet){
+    var t = s(pet);
+    if (!t) return "";
+    if (t.indexOf("불가") >= 0) return "pet-no";
+    return "pet-yes";
+  }
+
+  /* ── 상태 ─────────────────────────────────────────────── */
+  var report = null;
+  var tokenKey = "demo";
+  var isDemo = false;
+  var selected = new Set();
+  var toastTimer = null;
+  var els = {};
+
+  function $(id){ return document.getElementById(id); }
+
+  function likeStorageKey(){ return "gagam-report-liked-v1:" + tokenKey; }
+  function loadLiked(){
+    selected.clear();
+    try {
+      var arr = JSON.parse(localStorage.getItem(likeStorageKey()) || "[]");
+      if (Array.isArray(arr)) arr.forEach(function(i){
+        var n = Number(i);
+        if (Number.isInteger(n) && n >= 0 && report && n < report.props.length) selected.add(n);
+      });
+    } catch (e) {}
+  }
+  function saveLiked(){
+    try { localStorage.setItem(likeStorageKey(), JSON.stringify(Array.from(selected))); } catch (e) {}
+  }
+
+  function toast(msg, isError){
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.toggle("is-error", !!isError);
+    t.classList.add("is-show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("is-show"); }, 2600);
+  }
+
+  /* ── 렌더 ─────────────────────────────────────────────── */
+  function renderReport(rep, opt){
+    report = rep;
+    isDemo = !!(opt && opt.demo);
+
+    var cust = rep.customer || {};
+    var props = rep.props || [];
+
+    // 헤더
+    var cname = s(cust.name) || "고객";
+    var titleName = cname.replace(/님$/, "") + "님";
+    els.reportTitle.textContent = titleName + " 맞춤 매물 리포트";
+    document.title = titleName + " 맞춤 매물 리포트 | 가감공인중개사사무소";
+
+    els.demoBadge.hidden = !isDemo;
+    els.demoNote.hidden = !isDemo;
+    var dt = dateText(rep.createdAt) || (isDemo ? todayText() : "");
+    els.dateBadge.hidden = !dt;
+    els.dateBadge.textContent = dt ? dt + " 작성" : "";
+
+    // 조건 배지
+    els.condList.textContent = "";
+    [
+      ["입주시기", cust.moveIn],
+      ["예산", cust.budget],
+      ["반려동물", cust.pet],
+      ["희망 지역", cust.region]
+    ].forEach(function(pair){
+      var val = s(pair[1]);
+      if (!val) return;
+      els.condList.appendChild(h("li", { class: "cond" },
+        h("span", { class: "cl", text: pair[0] }),
+        h("span", { class: "cv", text: val })
+      ));
+    });
+    els.condList.hidden = !els.condList.children.length;
+
+    var greeting = s(cust.greeting);
+    els.greetingBox.hidden = !greeting;
+    els.greetingText.textContent = greeting;
+
+    // 비교표
+    els.cmpBody.textContent = "";
+    els.cmpCount.textContent = props.length ? "총 " + props.length + "곳" : "";
+    props.forEach(function(p, idx){
+      var dep = toNum(p.deposit), rent = toNum(p.rent), fee = toNum(p.fee);
+      var priceText;
+      if (dep === 0 && rent === 0) priceText = "협의";
+      else priceText = comma(dep) + " / " + (rent > 0 ? comma(rent) : "전세");
+      var tr = h("tr", null,
+        h("td", null,
+          h("span", { class: "td-num", text: String(idx + 1) }),
+          s(p.name) || (s(p.type) || "매물")
+        ),
+        h("td", { class: "price" }, h("b", { text: priceText })),
+        h("td", { text: fee > 0 ? comma(fee) : "별도" }),
+        h("td", { text: s(p.size) || "-" }),
+        h("td", { class: petTone(p.pet), text: s(p.pet) || "-" }),
+        h("td", { text: s(p.parking) || "-" })
+      );
+      els.cmpBody.appendChild(tr);
+    });
+
+    // 매물 카드
+    els.propList.textContent = "";
+    els.propCount.textContent = props.length ? "총 " + props.length + "곳" : "";
+    if (!props.length) {
+      els.propList.appendChild(h("div", { class: "guide" },
+        h("ul", null, h("li", { text: "담긴 매물이 아직 없어요. 대표님께 문의해 주세요." }))
+      ));
+    }
+    props.forEach(function(p, idx){ els.propList.appendChild(buildCard(p, idx)); });
+
+    // 하트 상태 복원 + 하단 바 갱신
+    loadLiked();
+    props.forEach(function(p, idx){
+      var btn = document.querySelector('.btn-like[data-idx="' + idx + '"]');
+      var card = document.getElementById("prop-card-" + idx);
+      var on = selected.has(idx);
+      if (btn) {
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+        var lb = btn.querySelector(".like-label");
+        if (lb) lb.textContent = on ? "관심 매물로 담았어요" : "이 집 관심 있어요";
+      }
+      if (card) card.classList.toggle("is-liked", on);
+    });
+    updateBottomBar();
+
+    $("errorView").hidden = true;
+    $("reportView").hidden = false;
+    $("bottomBar").hidden = false;
+  }
+
+  function buildCard(p, idx){
+    var type = s(p.type) || "매물";
+    var name = s(p.name) || type;
+    var area = s(p.area);
+    var dep = toNum(p.deposit), rent = toNum(p.rent), fee = toNum(p.fee);
+
+    // 1) 미디어(사진 또는 딥그린·골드 유형 헤더)
+    var media = h("div", { class: "p-media" });
+    var photoUrl = normalizePhotoUrl(p.photo);
+    if (photoUrl) {
+      media.classList.add("has-photo");
+      var img = h("img", { alt: (name + " 사진").trim(), loading: "lazy" });
+      img.addEventListener("error", function(){
+        media.classList.remove("has-photo");
+        if (img.parentNode) img.parentNode.removeChild(img);
+      });
+      img.src = photoUrl;
+      media.appendChild(img);
+      media.appendChild(h("span", { class: "p-photo-badge", text: type }));
+    }
+    media.appendChild(h("div", { class: "p-type-head" },
+      h("span", { class: "p-type-kicker", text: "GAGAM · 추천 매물 " + pad2(idx + 1) }),
+      h("span", { class: "p-type-name", text: type }),
+      area ? h("span", { class: "p-type-sub", text: area }) : null
+    ));
+
+    // 2) 제목
+    var head = h("div", { class: "p-head" },
+      h("span", { class: "p-num", text: String(idx + 1) }),
+      h("div", { class: "p-title" },
+        h("h3", { text: name }),
+        area ? h("p", { class: "p-loc", text: "위치 · " + area }) : null
+      )
+    );
+
+    // 3) 가격
+    var rentVal = rent > 0 ? [comma(rent), h("small", { text: "만원" })] : (dep > 0 ? "전세" : "협의");
+    var depVal = dep > 0 ? [comma(dep), h("small", { text: "만원" })] : "없음";
+    var price = h("div", { class: "p-price" },
+      h("div", { class: "pp is-main" }, h("span", { text: "보증금" }), h("b", null, depVal)),
+      h("div", { class: "pp is-rent" }, h("span", { text: "월세" }), h("b", null, rentVal)),
+      h("div", { class: "pp is-fee" }, h("span", { text: "관리비" }),
+        h("b", { text: fee > 0 ? comma(fee) + "만원" : "별도 문의" }))
+    );
+
+    // 4) 스펙 칩
+    var specs = h("div", { class: "specs" });
+    function chip(label, value, cls){
+      if (!value) return;
+      specs.appendChild(h("span", { class: "spec" + (cls ? " " + cls : "") },
+        h("i", { text: label }), document.createTextNode(value)));
+    }
+    chip("면적·층", s(p.size));
+    chip("입주", s(p.moveIn));
+    chip("주차", s(p.parking));
+    chip("반려동물", s(p.pet), petClass(p.pet));
+
+    // 5) 좋은 점 / 아쉬운 점
+    var pros = lines(p.pros);
+    var cons = lines(p.cons);
+    var goodBox = pros.length ? h("div", { class: "box box-good" },
+      h("h4", { text: "+ 좋은 점" }),
+      h("ul", null, pros.map(function(t){ return h("li", { text: t }); }))
+    ) : null;
+    var badBox = cons.length ? h("div", { class: "box box-bad" },
+      h("h4", { text: "- 솔직히 아쉬운 점" }),
+      h("ul", null, cons.map(function(t){ return h("li", { text: t }); }))
+    ) : null;
+
+    // 6) 대표 코멘트
+    var comment = s(p.comment) ? h("p", { class: "p-comment" },
+      h("b", { text: "대표 코멘트" }), s(p.comment)) : null;
+
+    // 7) 지도 보기 + 관심 하트
+    var mapQuery = [area, name].filter(Boolean).join(" ") || "대구 수성구";
+    var mapLink = h("a", {
+      class: "btn-map",
+      href: "https://map.naver.com/p/search/" + encodeURIComponent(mapQuery),
+      target: "_blank", rel: "noopener noreferrer",
+      "aria-label": name + " 네이버지도에서 보기"
+    }, "지도 보기");
+
+    var likeBtn = h("button", {
+      class: "btn-like", type: "button", "data-idx": String(idx), "aria-pressed": "false"
+    }, h("span", { class: "heart", "aria-hidden": "true", text: "♥" }), h("span", { class: "like-label", text: "이 집 관심 있어요" }));
+    likeBtn.addEventListener("click", function(){ toggleLike(idx); });
+
+    var actions = h("div", { class: "p-actions" }, mapLink, likeBtn);
+
+    var body = h("div", { class: "p-body" }, head, price, specs, goodBox, badBox, comment, actions);
+
+    return h("article", { class: "prop", id: "prop-card-" + idx, "data-idx": String(idx), "aria-label": name }, media, body);
+  }
+
+  function toggleLike(idx){
+    if (selected.has(idx)) selected.delete(idx); else selected.add(idx);
+    saveLiked();
+    var on = selected.has(idx);
+    var btn = document.querySelector('.btn-like[data-idx="' + idx + '"]');
+    var card = document.getElementById("prop-card-" + idx);
+    if (btn) {
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      var lb = btn.querySelector(".like-label");
+      if (lb) lb.textContent = on ? "관심 매물로 담았어요" : "이 집 관심 있어요";
+    }
+    if (card) card.classList.toggle("is-liked", on);
+    updateBottomBar();
+    toast(on ? "관심 매물에 담았어요. 다 고르셨으면 아래 버튼을 눌러 주세요." : "관심 매물에서 뺐어요.");
+  }
+
+  function updateBottomBar(){
+    var n = selected.size;
+    els.likeCount.textContent = String(n);
+    els.btnSend.disabled = n === 0;
+    els.likeSummary.setAttribute("aria-label", "관심 매물 " + n + "개 선택됨");
+  }
+
+  /* ── 카톡 보내기 ──────────────────────────────────────── */
+  function buildKakaoText(){
+    var rep = report || { customer: {}, props: [] };
+    var cust = rep.customer || {};
+    var props = rep.props || [];
+    var picks = Array.from(selected).sort(function(a, b){ return a - b; });
+    var L = [];
+    L.push("[가감 맞춤 매물 리포트] 관심 매물 " + picks.length + "곳");
+    L.push("");
+    L.push("고객님: " + (s(cust.name) || "고객") + "님");
+    if (s(cust.moveIn)) L.push("입주시기: " + s(cust.moveIn));
+    if (s(cust.budget)) L.push("예산: " + s(cust.budget));
+    if (s(cust.pet)) L.push("반려동물: " + s(cust.pet));
+    if (s(cust.region)) L.push("희망 지역: " + s(cust.region));
+    L.push("");
+    L.push("■ 관심 표시한 매물");
+    picks.forEach(function(i, k){
+      var p = props[i] || {};
+      var bits = [];
+      var dep = toNum(p.deposit), rent = toNum(p.rent), fee = toNum(p.fee);
+      if (dep > 0) bits.push("보증금 " + comma(dep) + "만원");
+      if (rent > 0) bits.push("월세 " + comma(rent) + "만원");
+      if (dep === 0 && rent === 0) bits.push("가격 협의");
+      if (rent === 0 && dep > 0) bits.push("전세");
+      if (fee > 0) bits.push("관리비 " + comma(fee) + "만원");
+      if (s(p.moveIn)) bits.push("입주 " + s(p.moveIn));
+      if (s(p.pet)) bits.push("반려동물 " + s(p.pet));
+      L.push((k + 1) + ". " + (s(p.name) || s(p.type) || "매물") +
+        (s(p.type) && s(p.name) && s(p.name).indexOf(s(p.type)) < 0 ? " (" + s(p.type) + ")" : "") +
+        " — " + bits.join(" · "));
+    });
+    L.push("");
+    L.push("리포트 보기: " + location.href);
+    L.push("");
+    L.push("가감공인중개사사무소 · " + OFFICE_TEL);
+    L.push("대표 공인중개사 이종훈");
+    return L.join("\n");
+  }
+
+  function copyText(text){
+    return new Promise(function(resolve){
+      function fallback(){
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed"; ta.style.left = "-9999px"; ta.style.top = "0";
+          document.body.appendChild(ta);
+          ta.focus(); ta.select();
+          ta.setSelectionRange(0, text.length);
+          var ok = false;
+          try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+          document.body.removeChild(ta);
+          resolve(!!ok);
+        } catch (e) { resolve(false); }
+      }
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(text).then(function(){ resolve(true); }, fallback);
+      } else {
+        fallback();
+      }
+    });
+  }
+
+  var sending = false;
+  async function onSendKakao(){
+    if (sending) return;
+    if (!selected.size) {
+      toast("마음에 드는 매물을 먼저 선택해 주세요.", true);
+      return;
+    }
+    sending = true;
+    var text = buildKakaoText();
+    var ok = await copyText(text);
+    toast(ok
+      ? "관심 매물 위치를 복사했어요. 열리는 카톡 창에 붙여넣어 보내 주세요."
+      : "카톡 창을 엽니다. 복사가 되지 않았다면 다시 눌러 주세요.", !ok);
+    setTimeout(function(){
+      sending = false;
+      // 같은 탭에서 카카오톡 채널 1:1 채팅으로 이동
+      window.location.href = KAKAO_URL;
+    }, ok ? 1100 : 500);
+  }
+
+  /* ── 오류 화면 ────────────────────────────────────────── */
+  function showError(err){
+    var msg = $("errMsg");
+    if (err && err.code === "UNSUPPORTED") {
+      msg.innerHTML = "지금 쓰시는 브라우저에서는 이 리포트를 열 수 없어요.<br>카카오톡 내장 브라우저나 크롬·사파리 최신 버전으로 다시 열어 주세요.";
+    } else {
+      msg.innerHTML = "링크가 일부 잘렸거나 오래된 형식일 수 있어요.<br>가감공인중개사사무소 대표님께 링크를 다시 받아 주세요.";
+    }
+    $("reportView").hidden = true;
+    $("bottomBar").hidden = true;
+    $("errorView").hidden = false;
+    document.title = "리포트 링크 오류 | 가감공인중개사사무소";
+  }
+
+  /* ── 시작 ─────────────────────────────────────────────── */
+  async function boot(){
+    els = {
+      reportTitle: $("reportTitle"), condList: $("condList"), greetingBox: $("greetingBox"),
+      greetingText: $("greetingText"), demoBadge: $("demoBadge"), demoNote: $("demoNote"),
+      dateBadge: $("dateBadge"), cmpBody: $("cmpBody"), cmpCount: $("cmpCount"),
+      propList: $("propList"), propCount: $("propCount"),
+      likeCount: $("likeCount"), likeSummary: $("likeSummary"), btnSend: $("btnSendKakao")
+    };
+    els.btnSend.addEventListener("click", onSendKakao);
+
+    var hash = location.hash || "";
+    var m = hash.match(/^#r=(.+)$/);
+    var params = new URLSearchParams(location.search || "");
+
+    if (m) {
+      var token = m[1];
+      tokenKey = "r-" + hashStr(token);
+      try {
+        var rep = await decodeReport(token);
+        renderReport(rep, { demo: !!rep.demo });
+      } catch (err) {
+        showError(err);
+      }
+      return;
+    }
+    if (hash.length > 1 && hash.indexOf("#r=") === 0) {
+      showError(new Error("invalid"));
+      return;
+    }
+    // 해시 없음 또는 ?demo=1 → 예시 리포트
+    tokenKey = "demo";
+    DEMO_REPORT.createdAt = "";
+    renderReport(DEMO_REPORT, { demo: true });
+  }
+
+  window.addEventListener("hashchange", function(){ location.reload(); });
+  boot();
+})();
+</script>
+</body>
+</html>

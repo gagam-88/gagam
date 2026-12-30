@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#083224">
+<title>맞춤 매물 리포트 만들기 | 가감 관리</title>
+<meta name="description" content="가감공인중개사사무소 대표님 전용 맞춤 매물 리포트 제작기. 고객 조건에 맞는 매물을 골라 링크 하나로 보내 보세요.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="가감 리포트">
+<link rel="manifest" href="manifest-admin.json">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green:#083224;
+    --green-2:#0d4433;
+    --green-3:#12543f;
+    --gold:#CBAF71;
+    --gold-2:#E3D0A2;
+    --gold-pale:#F1E7CD;
+    --gold-dark:#8a6d2c;
+    --cream:#F6F2E9;
+    --cream-2:#EFE9DC;
+    --line:#dcd4c2;
+    --muted:#6c7871;
+    --brick:#7c3d34;
+    --brick-bg:#f8e8e4;
+    --radius:16px;
+    --shadow:0 6px 20px rgba(8,50,36,.08);
+    --font:'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', '맑은 고딕', sans-serif;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; background:var(--cream); color:var(--green);
+    font-family:var(--font); font-size:15px; line-height:1.5;
+    -webkit-font-smoothing:antialiased; word-break:keep-all;
+  }
+  button, input, select, textarea{font-family:inherit; font-size:inherit; color:inherit;}
+  button{cursor:pointer;}
+  a{color:inherit;}
+  img{max-width:100%; display:block;}
+  [hidden]{display:none !important;}
+
+  .wrap{max-width:620px; margin:0 auto; padding:0 14px calc(48px + env(safe-area-inset-bottom));}
+
+  /* ── 상단 헤더 ── */
+  .topbar{
+    background:
+      radial-gradient(120% 120% at 90% 0%, rgba(203,175,113,.24) 0%, rgba(203,175,113,0) 60%),
+      linear-gradient(160deg, #0b3d2c 0%, var(--green) 55%, #062619 100%);
+    color:var(--cream);
+    padding:calc(14px + env(safe-area-inset-top)) 18px 22px;
+    border-bottom:2px solid rgba(203,175,113,.55);
+    border-radius:0 0 24px 24px;
+    box-shadow:0 8px 22px rgba(8,50,36,.18);
+    margin:0 -14px 14px;
+    position:relative;
+  }
+  .topbar-inner{max-width:620px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:10px;}
+  .wordmark{height:36px; width:auto;}
+  .back-link{
+    display:inline-flex; align-items:center; gap:4px; min-height:34px; padding:0 13px;
+    border-radius:99px; border:1px solid rgba(203,175,113,.55); background:rgba(246,242,233,.08);
+    color:var(--gold-2); text-decoration:none; font-size:12.5px; font-weight:800; white-space:nowrap;
+  }
+  .back-link:active{background:rgba(246,242,233,.18);}
+  .topbar h1{max-width:620px; margin:14px auto 0; font-size:22px; font-weight:900; letter-spacing:-.02em; line-height:1.3; color:var(--cream);}
+  .topbar .sub{max-width:620px; margin:6px auto 0; font-size:12.5px; line-height:1.6; color:rgba(246,242,233,.82); font-weight:500;}
+
+  /* ── 카드 ── */
+  .card{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:16px 14px 15px; box-shadow:var(--shadow); margin-bottom:14px;}
+  .sec-title{display:flex; align-items:center; gap:8px; margin:0 0 12px; font-size:16px; font-weight:900; letter-spacing:-.01em; color:var(--green);}
+  .sec-title .bar{flex:0 0 auto; width:4px; height:16px; border-radius:2px; background:var(--gold);}
+  .sec-title small{margin-left:auto; font-size:11.5px; font-weight:800; color:var(--muted); white-space:nowrap;}
+  .sec-lead{margin:-4px 0 12px; font-size:12px; line-height:1.6; color:var(--muted);}
+
+  /* ── 입력 필드 ── */
+  .fgrid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .fld{display:flex; flex-direction:column; gap:4px; min-width:0;}
+  .fld-wide{grid-column:1 / -1;}
+  .fld label{font-size:11.5px; font-weight:800; color:var(--green-2); letter-spacing:.01em; padding-left:1px; line-height:1.4;}
+  .fld label small{font-weight:600; color:var(--muted); font-size:10.5px; margin-left:3px;}
+  .fld input, .fld select, .fld textarea{
+    width:100%; border:1.5px solid var(--line); background:var(--cream); color:var(--green);
+    border-radius:10px; padding:10px 11px; font-size:15px; font-weight:600; outline:none; transition:.15s;
+    -webkit-appearance:none; appearance:none; min-width:0;
+  }
+  .fld select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23083224' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 12px center; padding-right:32px;}
+  .fld textarea{resize:vertical; line-height:1.55; font-size:14px; min-height:68px;}
+  .fld input::placeholder, .fld textarea::placeholder{color:#9aa69f; font-weight:500; font-size:13px;}
+  .fld input:focus, .fld select:focus, .fld textarea:focus{border-color:var(--gold-dark); background:#fff; box-shadow:0 0 0 3px rgba(203,175,113,.3);}
+  .fld.has-error input, .fld.has-error textarea{border-color:var(--brick); box-shadow:0 0 0 3px rgba(124,61,52,.18);}
+  @media (max-width:350px){ .fgrid{grid-template-columns:1fr;} }
+
+  /* ── 버튼 ── */
+  .btn{
+    display:flex; align-items:center; justify-content:center; gap:6px; width:100%; min-height:50px;
+    border-radius:13px; border:none; font-size:15px; font-weight:900; letter-spacing:.01em;
+    padding:0 12px; text-decoration:none; white-space:nowrap; line-height:1.2;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn:disabled{opacity:.5; cursor:default; transform:none;}
+  .btn-gold{background:linear-gradient(180deg, #e0cd9f 0%, var(--gold) 100%); color:var(--green); box-shadow:0 5px 14px rgba(184,155,94,.35);}
+  .btn-green{background:var(--green); color:var(--cream);}
+  .btn-outline{border:1.5px solid var(--green); background:#fff; color:var(--green);}
+  .btn-dashed{border:1.5px dashed var(--gold-dark); background:rgba(203,175,113,.1); color:var(--green); min-height:46px; font-size:14px;}
+  .btn-sm{min-height:44px; font-size:13.5px; border-radius:11px; padding:0 8px;}
+  .btn-row{display:grid; grid-template-columns:1fr; gap:8px;}
+  .btn-row-2{grid-template-columns:1fr 1fr;}
+
+  /* ── 최근 만든 리포트 ── */
+  .recent-item{display:flex; align-items:center; gap:6px; padding:10px 0; border-bottom:1px solid var(--line);}
+  .recent-item:last-child{border-bottom:0; padding-bottom:2px;}
+  .recent-main{flex:1 1 auto; min-width:0;}
+  .recent-main b{display:block; font-size:14px; font-weight:900; color:var(--green); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .recent-main span{display:block; font-size:11.5px; color:var(--muted); font-weight:600; margin-top:1px;}
+  .mini-btn{
+    flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; min-height:34px;
+    border:1px solid var(--line); background:var(--cream); border-radius:9px; padding:0 9px;
+    font-size:11.5px; font-weight:800; color:var(--green); white-space:nowrap; text-decoration:none;
+  }
+  .mini-btn.gold{background:var(--gold-pale); border-color:var(--gold);}
+  .mini-btn.del{color:var(--brick); border-color:rgba(124,61,52,.3); background:#fff;}
+
+  /* ── 매물 편집 카드 ── */
+  .pedit{border:1.5px solid var(--line); border-radius:14px; background:#fff; margin-bottom:12px; overflow:hidden;}
+  .pedit-head{display:flex; align-items:center; gap:6px; padding:9px 10px; background:var(--cream-2); border-bottom:1px solid var(--line);}
+  .pedit-num{flex:0 0 auto; font-size:11.5px; font-weight:900; color:var(--green); background:var(--gold-pale); border:1px solid var(--gold); border-radius:99px; padding:2px 9px; white-space:nowrap;}
+  .pedit-name{flex:1 1 auto; min-width:0; font-size:12.5px; font-weight:700; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .icon-btn{
+    flex:0 0 auto; width:30px; height:30px; border-radius:9px; border:1px solid var(--line);
+    background:#fff; color:var(--green); font-size:13px; font-weight:900;
+    display:flex; align-items:center; justify-content:center; padding:0;
+  }
+  .icon-btn:disabled{opacity:.32;}
+  .del-btn{flex:0 0 auto; border:1px solid rgba(124,61,52,.35); background:#fff; color:var(--brick); border-radius:9px; padding:6px 9px; font-size:11.5px; font-weight:800; white-space:nowrap; min-height:30px;}
+  .pedit-body{padding:12px;}
+  .photo-hint{margin:9px 2px 0; font-size:11px; line-height:1.6; color:var(--muted);}
+
+  /* ── 결과 ── */
+  .result-card{border-color:var(--gold); box-shadow:0 0 0 2px rgba(203,175,113,.35), var(--shadow);}
+  .result-url{width:100%; border:1.5px solid var(--line); background:var(--cream); border-radius:11px; padding:11px 12px; font-size:12.5px; font-weight:600; color:var(--green-2); line-height:1.5; word-break:break-all; resize:none; min-height:76px;}
+  .result-url:focus{outline:none; border-color:var(--gold-dark); background:#fff;}
+  .result-meta{margin:8px 2px 12px; font-size:11.5px; line-height:1.6; color:var(--muted); font-weight:600;}
+  .result-meta.is-warn{color:var(--brick); font-weight:700;}
+
+  /* ── 토스트 ── */
+  .toast{
+    position:fixed; left:50%; bottom:calc(22px + env(safe-area-inset-bottom)); transform:translate(-50%, 14px);
+    z-index:80; max-width:calc(100vw - 32px); width:max-content;
+    background:rgba(8,50,36,.96); color:var(--cream); border:1px solid rgba(203,175,113,.55);
+    border-radius:99px; padding:11px 18px; font-size:13px; font-weight:700; line-height:1.4;
+    box-shadow:0 10px 26px rgba(0,0,0,.28); text-align:center; word-break:keep-all;
+    opacity:0; pointer-events:none; transition:opacity .18s ease, transform .18s ease;
+  }
+  .toast.is-show{opacity:1; transform:translate(-50%, 0);}
+  .toast.is-error{background:rgba(124,61,52,.97); color:#fff; border-color:rgba(247,230,226,.5);}
+
+  .footnote{text-align:center; font-size:11.5px; color:var(--muted); margin:16px 0 0; line-height:1.7;}
+  .footnote a{color:var(--green-2); font-weight:700;}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <img class="wordmark" src="assets/gagam-wordmark.png" alt="GAGAM">
+    <a class="back-link" href="./admin.html">← 가감 관리로 돌아가기</a>
+  </div>
+  <h1>맞춤 매물 리포트 만들기</h1>
+  <p class="sub">고객 조건에 맞는 매물을 골라 링크 하나로 보내 보세요. 고객님은 가입·앱 설치 없이 링크만 누르면 바로 열려요. (월 0원)</p>
+</header>
+
+<div class="wrap">
+
+  <!-- 최근 만든 리포트 -->
+  <section class="card" id="recentCard" hidden aria-labelledby="recentTitle">
+    <h2 class="sec-title" id="recentTitle"><span class="bar"></span>최근 만든 리포트<small id="recentCount"></small></h2>
+    <p class="sec-lead">이 브라우저에만 저장돼요. 눌러서 불러온 뒤 내용을 다시 고치고 링크를 새로 만들 수 있어요.</p>
+    <div id="recentList"></div>
+  </section>
+
+  <!-- 1. 고객 조건 -->
+  <section class="card" aria-labelledby="custTitle">
+    <h2 class="sec-title" id="custTitle"><span class="bar"></span>1. 고객 조건<small>문자·카톡으로 받은 내용 그대로</small></h2>
+    <div class="fgrid">
+      <div class="fld">
+        <label for="cName">고객명 또는 닉네임</label>
+        <input id="cName" type="text" maxlength="30" autocomplete="off" placeholder="예: 김지민">
+      </div>
+      <div class="fld">
+        <label for="cMoveIn">희망 입주시기</label>
+        <input id="cMoveIn" type="text" maxlength="40" autocomplete="off" placeholder="예: 2027년 2월 중">
+      </div>
+      <div class="fld fld-wide">
+        <label for="cBudget">희망 보증금 · 월세 (예산)</label>
+        <input id="cBudget" type="text" maxlength="60" autocomplete="off" placeholder="예: 보증금 1,000~2,000만원 · 월세 60~80만원">
+      </div>
+      <div class="fld">
+        <label for="cPet">반려동물 유무</label>
+        <input id="cPet" type="text" maxlength="40" autocomplete="off" placeholder="예: 소형견 1마리 · 가능/협의">
+      </div>
+      <div class="fld">
+        <label for="cRegion">희망 지역 · 기타 조건</label>
+        <input id="cRegion" type="text" maxlength="50" autocomplete="off" placeholder="예: 수성구 황금동·범어동">
+      </div>
+      <div class="fld fld-wide">
+        <label for="cGreeting">대표 한마디 <small>리포트 맨 위에 표시돼요</small></label>
+        <textarea id="cGreeting" rows="3" maxlength="400" placeholder="예: 안녕하세요, 가감공인중개사사무소 대표 공인중개사 이종훈입니다. 말씀해 주신 조건에 맞춰 매물을 골라 봤습니다. 장점만이 아닌 단점도 솔직하게 적었으니 편하게 비교해 보세요."></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 매물 -->
+  <section class="card" aria-labelledby="propsHeadTitle">
+    <h2 class="sec-title" id="propsHeadTitle"><span class="bar"></span>2. 담을 매물<small id="propCount">0 / 6</small></h2>
+    <p class="sec-lead">최대 6개까지 담을 수 있어요. ↑↓ 버튼으로 순서를 바꾸면 리포트와 비교표에 그 순서대로 보여요.</p>
+    <div id="propEditors"></div>
+    <button class="btn btn-dashed" id="btnAddProp" type="button">+ 매물 추가</button>
+  </section>
+
+  <!-- 3. 만들기 -->
+  <section class="card" aria-labelledby="buildTitle">
+    <h2 class="sec-title" id="buildTitle"><span class="bar"></span>3. 리포트 링크 만들기</h2>
+    <p class="sec-lead">아래 두 버튼을 누르면 입력한 내용이 리포트 링크로 만들어져요. 만든 리포트는 이 브라우저 '최근 만든 리포트'에 자동 저장돼요.</p>
+    <div class="btn-row">
+      <button class="btn btn-gold" id="btnBuild" type="button">리포트 링크 만들기</button>
+      <div class="btn-row-2">
+        <button class="btn btn-outline btn-sm" id="btnExample" type="button">예시 3개 채우기</button>
+        <button class="btn btn-outline btn-sm" id="btnReset" type="button">입력 비우기</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 결과 -->
+  <section class="card result-card" id="resultCard" hidden aria-labelledby="resultTitle">
+    <h2 class="sec-title" id="resultTitle"><span class="bar"></span>완성된 리포트 링크<small id="resultSaved"></small></h2>
+    <textarea class="result-url" id="resultUrl" readonly rows="3" aria-label="완성된 리포트 링크"></textarea>
+    <p class="result-meta" id="resultMeta"></p>
+    <div class="btn-row">
+      <a class="btn btn-green" id="btnPreview" href="#" target="_blank" rel="noopener">미리보기 열기</a>
+      <div class="btn-row-2">
+        <button class="btn btn-outline btn-sm" id="btnCopyLink" type="button">링크 복사</button>
+        <button class="btn btn-gold btn-sm" id="btnCopyKakao" type="button">카톡 안내 문구 복사</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="footnote">이 화면은 대표님 전용이에요. 고객님께는 완성된 리포트 링크만 보내 주세요.<br><a href="./admin.html">← 가감 관리로 돌아가기</a></p>
+</div>
+
+<datalist id="typeList">
+  <option value="원룸"></option>
+  <option value="투룸"></option>
+  <option value="쓰리룸"></option>
+  <option value="오피스텔"></option>
+  <option value="다가구 원룸"></option>
+  <option value="다가구 투룸"></option>
+  <option value="다가구 쓰리룸"></option>
+  <option value="상가"></option>
+  <option value="사무실"></option>
+  <option value="기타"></option>
+</datalist>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var MAX_PROPS = 6;
+  var DRAFT_KEY = "gagam-report-drafts-v1";
+  var CANONICAL_REPORT_URL = "https://gagam-88.github.io/gagam/report.html";
+  var OFFICE = {
+    name: "가감공인중개사사무소",
+    ceo: "대표 공인중개사 이종훈",
+    tel: "053-756-3333",
+    addr: "대구광역시 수성구 청수로25길 48-18, 1층 (황금동)"
+  };
+
+  function computeReportBase(){
+    if (/^https?:$/.test(location.protocol)) {
+      try {
+        return new URL("./report.html", location.href).href.split("#")[0].split("?")[0];
+      } catch (e) {}
+    }
+    return CANONICAL_REPORT_URL;
+  }
+  var REPORT_BASE = computeReportBase();
+
+  /* ── 예시 데이터 (report.html 의 예시 리포트와 같은 내용) ── */
+  var EXAMPLE_DATA = {
+    v: 1,
+    customer: {
+      name: "○○○",
+      moveIn: "2027년 2월 중",
+      budget: "보증금 1,000~2,000만원 · 월세 60~80만원",
+      pet: "소형견 1마리 · 가능/협의 매물",
+      region: "수성구 황금동·범어동·만촌동",
+      greeting: "안녕하세요, 가감공인중개사사무소 대표 공인중개사 이종훈입니다. 말씀해 주신 조건에 맞춰 다가구 매물 3곳을 골라 봤습니다. 장점만이 아닌 단점도 솔직하게 적었으니 편하게 비교해 보시고, 궁금한 점은 카톡으로 언제든 물어보세요."
+    },
+    props: [
+      {
+        name: "황금동 A동 2층", type: "다가구 투룸", area: "대구 수성구 황금동",
+        deposit: 1500, rent: 70, fee: 7,
+        size: "전용 17평 · 2층/3층", parking: "가능 (1대)", moveIn: "즉시 입주", pet: "가능",
+        pros: ["황금동 먹자골목·수성구청역 도보권", "남향 거실로 채광이 좋음", "보일러·싱크대 최근 교체"],
+        cons: ["24년 된 건물이라 배관 상태 현장 확인 필요", "주차 공간이 좁아 SUV는 협의"],
+        comment: "출퇴근과 생활 편의를 먼저 보신다면 가장 먼저 볼 만한 집입니다. 대신 건물 연식은 꼭 감안하셔야 해요.",
+        photo: ""
+      },
+      {
+        name: "범어동 B빌라 3층", type: "다가구 쓰리룸", area: "대구 수성구 범어동",
+        deposit: 2000, rent: 80, fee: 8,
+        size: "전용 24평 · 3층/4층", parking: "가능 (1대)", moveIn: "2027년 1월 말", pet: "협의",
+        pros: ["방 3개로 가족·룸메이트 구성에 유리", "범어동 학원가·동성로 접근이 편함", "수압·난방 상태 양호"],
+        cons: ["엘리베이터가 없어 3층은 계단 이용", "반려동물은 임대인과 협의가 필요"],
+        comment: "예산 상단에 맞춘 넓은 평수입니다. 계단 부담이 괜찮으시다면 공간 대비 만족도가 높은 편이에요.",
+        photo: ""
+      },
+      {
+        name: "만촌동 C주택 1층", type: "다가구 원룸", area: "대구 수성구 만촌동",
+        deposit: 1000, rent: 62, fee: 5,
+        size: "전용 12평 · 1층/2층", parking: "가능 (1대)", moveIn: "즉시 입주", pet: "가능",
+        pros: ["예산 안에서 가장 가벼운 보증금", "1층이라 반려견 산책·이사가 편함", "관리비가 낮은 편"],
+        cons: ["원룸이라 수납 공간이 적음", "여름철 환기에 신경 써야 함"],
+        comment: "보증금을 낮추고 반려견과 살기 좋은 조건을 먼저 보신다면 좋은 선택이에요. 대신 넓이는 가장 좁습니다.",
+        photo: ""
+      }
+    ]
+  };
+
+  /* ── 인코딩 (report.html 과 동일 규칙) ─────────────────── */
+  function b64uEncode(bytes){
+    var bin = "", chunk = 0x8000, i;
+    for (i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  async function encodeReport(obj){
+    var json = JSON.stringify(obj);
+    var bytes = new TextEncoder().encode(json);
+    if (typeof CompressionStream === "function") {
+      try {
+        var stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+        var buf = await new Response(stream).arrayBuffer();
+        return "z" + b64uEncode(new Uint8Array(buf));
+      } catch (e) { /* 압축 실패 시 폴백 */ }
+    }
+    return "p" + b64uEncode(bytes);
+  }
+
+  /* ── 유틸 ─────────────────────────────────────────────── */
+  function $(id){ return document.getElementById(id); }
+  function s(v){ return String(v == null ? "" : v).trim(); }
+  function toNum(v){
+    var str = String(v == null ? "" : v).replace(/[^\d.-]/g, "");
+    var n = Number(str);
+    return isFinite(n) ? Math.round(n) : 0;
+  }
+  function lines(v){
+    if (Array.isArray(v)) return v.map(s).filter(Boolean);
+    return String(v == null ? "" : v).split(/\r?\n/).map(s).filter(Boolean);
+  }
+  function pad2(n){ return n < 10 ? "0" + n : "" + n; }
+  function todayISO(){
+    var d = new Date();
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+  function dateText(iso){
+    var m = String(iso || "").match(/^(\d{4})[-.](\d{1,2})[-.](\d{1,2})/);
+    if (!m) return "";
+    return m[1] + "." + pad2(Number(m[2])) + "." + pad2(Number(m[3]));
+  }
+  function normalizePhotoUrl(u){
+    u = s(u);
+    if (!u || !/^https?:\/\//i.test(u)) return "";
+    if (/drive\.google\.com/i.test(u)) {
+      var m = u.match(/\/file\/d\/([\w-]{10,})/) || u.match(/[?&]id=([\w-]{10,})/);
+      if (m) return "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=1200";
+    }
+    return u;
+  }
+  function escapeHtml(v){
+    return String(v == null ? "" : v)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  var toastTimer = null;
+  function toast(msg, isError){
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.toggle("is-error", !!isError);
+    t.classList.add("is-show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("is-show"); }, 3400);
+  }
+
+  function copyText(text){
+    return new Promise(function(resolve){
+      function fallback(){
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed"; ta.style.left = "-9999px"; ta.style.top = "0";
+          document.body.appendChild(ta);
+          ta.focus(); ta.select();
+          ta.setSelectionRange(0, text.length);
+          var ok = false;
+          try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+          document.body.removeChild(ta);
+          resolve(!!ok);
+        } catch (e) { resolve(false); }
+      }
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(text).then(function(){ resolve(true); }, fallback);
+      } else {
+        fallback();
+      }
+    });
+  }
+
+  /* ── 상태 ─────────────────────────────────────────────── */
+  function emptyProp(){
+    return { name: "", type: "", area: "", deposit: "", rent: "", fee: "", size: "", parking: "", moveIn: "", pet: "", pros: "", cons: "", comment: "", photo: "" };
+  }
+  function propFromData(p){
+    p = p || {};
+    return {
+      name: s(p.name), type: s(p.type), area: s(p.area),
+      deposit: p.deposit ? String(p.deposit) : "",
+      rent: p.rent ? String(p.rent) : "",
+      fee: p.fee ? String(p.fee) : "",
+      size: s(p.size), parking: s(p.parking), moveIn: s(p.moveIn), pet: s(p.pet),
+      pros: lines(p.pros).join("\n"), cons: lines(p.cons).join("\n"),
+      comment: s(p.comment), photo: s(p.photo)
+    };
+  }
+
+  var state = {
+    props: [emptyProp()],
+    editingId: null,
+    result: null
+  };
+
+  /* ── 최근 만든 리포트 (localStorage) ─────────────────── */
+  function loadDrafts(){
+    try {
+      var a = JSON.parse(localStorage.getItem(DRAFT_KEY) || "[]");
+      return Array.isArray(a) ? a : [];
+    } catch (e) { return []; }
+  }
+  function saveDrafts(list){
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(list.slice(0, 30))); return true; }
+    catch (e) { toast("이 브라우저 저장 공간이 가득 차 목록에 저장하지 못했어요.", true); return false; }
+  }
+  function saveDraft(id, data, link){
+    var list = loadDrafts();
+    var now = new Date().toISOString();
+    var idx = -1, i;
+    for (i = 0; i < list.length; i++) if (list[i] && list[i].id === id) { idx = i; break; }
+    var entry = {
+      id: id,
+      savedAt: idx >= 0 ? (list[idx].savedAt || now) : now,
+      updatedAt: now,
+      name: s(data.customer && data.customer.name) || "고객",
+      count: data.props.length,
+      data: data,
+      link: link
+    };
+    if (idx >= 0) list.splice(idx, 1, entry); else list.unshift(entry);
+    saveDrafts(list);
+  }
+  function renderRecent(){
+    var list = loadDrafts();
+    var card = $("recentCard"), box = $("recentList");
+    box.textContent = "";
+    if (!list.length) { card.hidden = true; return; }
+    card.hidden = false;
+    $("recentCount").textContent = list.length + "개";
+    list.forEach(function(item){
+      var t = dateText(item.updatedAt || item.savedAt);
+      var row = document.createElement("div");
+      row.className = "recent-item";
+      row.dataset.id = item.id || "";
+
+      var main = document.createElement("div");
+      main.className = "recent-main";
+      var b = document.createElement("b");
+      b.textContent = (item.name || "고객").replace(/님$/, "") + "님";
+      var sp = document.createElement("span");
+      sp.textContent = "매물 " + (item.count || 0) + "곳" + (t ? " · " + t : "");
+      main.appendChild(b); main.appendChild(sp);
+
+      var openBtn = document.createElement("button");
+      openBtn.type = "button"; openBtn.className = "mini-btn gold"; openBtn.dataset.act = "open";
+      openBtn.textContent = "불러오기";
+
+      var linkA = document.createElement("a");
+      linkA.className = "mini-btn"; linkA.dataset.act = "openlink";
+      linkA.target = "_blank"; linkA.rel = "noopener"; linkA.textContent = "열기";
+      linkA.href = item.link || "#";
+
+      var delBtn = document.createElement("button");
+      delBtn.type = "button"; delBtn.className = "mini-btn del"; delBtn.dataset.act = "del";
+      delBtn.textContent = "삭제";
+
+      row.appendChild(main); row.appendChild(openBtn); row.appendChild(linkA); row.appendChild(delBtn);
+      box.appendChild(row);
+    });
+  }
+
+  /* ── 매물 편집 카드 렌더 ─────────────────────────────── */
+  function editorHtml(i, p){
+    var disUp = i === 0 ? " disabled" : "";
+    var disDown = i === state.props.length - 1 ? " disabled" : "";
+    var petOpts = ["", "가능", "협의", "불가"].map(function(v){
+      return '<option value="' + escapeHtml(v) + '">' + (v ? escapeHtml(v) : "선택 안 함") + "</option>";
+    }).join("");
+    return '' +
+      '<div class="pedit" data-idx="' + i + '">' +
+        '<div class="pedit-head">' +
+          '<span class="pedit-num">매물 ' + (i + 1) + '</span>' +
+          '<span class="pedit-name" data-role="pname">' + escapeHtml(s(p.name) || "아직 호칭 없음") + '</span>' +
+          '<button class="icon-btn" type="button" data-act="up" aria-label="매물 ' + (i + 1) + ' 위로"' + disUp + '>↑</button>' +
+          '<button class="icon-btn" type="button" data-act="down" aria-label="매물 ' + (i + 1) + ' 아래로"' + disDown + '>↓</button>' +
+          '<button class="del-btn" type="button" data-act="del">삭제</button>' +
+        '</div>' +
+        '<div class="pedit-body">' +
+          '<div class="fgrid">' +
+            '<div class="fld fld-wide"><label>매물 호칭 (비우면 안 돼요)</label><input data-f="name" type="text" maxlength="40" autocomplete="off" placeholder="예: 황금동 A동 2층"></div>' +
+            '<div class="fld"><label>유형</label><input data-f="type" type="text" list="typeList" maxlength="20" autocomplete="off" placeholder="예: 다가구 투룸"></div>' +
+            '<div class="fld"><label>동네/위치 <small>지도 검색용</small></label><input data-f="area" type="text" maxlength="50" autocomplete="off" placeholder="예: 대구 수성구 황금동"></div>' +
+            '<div class="fld"><label>보증금 <small>만원</small></label><input data-f="deposit" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 1500"></div>' +
+            '<div class="fld"><label>월세 <small>만원</small></label><input data-f="rent" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 70"></div>' +
+            '<div class="fld"><label>관리비 <small>만원</small></label><input data-f="fee" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 7"></div>' +
+            '<div class="fld"><label>입주 가능일</label><input data-f="moveIn" type="text" maxlength="30" autocomplete="off" placeholder="예: 즉시 입주"></div>' +
+            '<div class="fld"><label>면적 / 층수</label><input data-f="size" type="text" maxlength="30" autocomplete="off" placeholder="예: 전용 17평 · 2층/3층"></div>' +
+            '<div class="fld"><label>주차</label><input data-f="parking" type="text" maxlength="30" autocomplete="off" placeholder="예: 가능 (1대)"></div>' +
+            '<div class="fld"><label>반려동물</label><select data-f="pet">' + petOpts + '</select></div>' +
+            '<div class="fld fld-wide"><label>+ 좋은 점 <small>한 줄에 하나씩</small></label><textarea data-f="pros" rows="3" placeholder="예: 수성구청역 도보권&#10;예: 남향 거실로 채광 좋음"></textarea></div>' +
+            '<div class="fld fld-wide"><label>- 솔직히 아쉬운 점 <small>한 줄에 하나씩</small></label><textarea data-f="cons" rows="3" placeholder="예: 건물 연식이 오래돼 배관 확인 필요&#10;예: 주차 공간이 좁음"></textarea></div>' +
+            '<div class="fld fld-wide"><label>대표 코멘트</label><textarea data-f="comment" rows="2" maxlength="300" placeholder="예: 출퇴근과 생활 편의를 먼저 보신다면 가장 먼저 볼 만한 집입니다."></textarea></div>' +
+            '<div class="fld fld-wide"><label>사진 URL <small>선택</small></label><input data-f="photo" type="url" inputmode="url" autocomplete="off" placeholder="https://... (Google Drive 공개 링크 또는 이미지 주소)"></div>' +
+          '</div>' +
+          '<p class="photo-hint">사진은 Google Drive에 올린 뒤 ‘링크가 있는 모든 사용자’로 공유한 링크를 붙여넣으면 자동으로 맞춰 드려요. 비워 두면 딥그린·골드 유형 헤더로 깔끔하게 보여요.</p>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderProps(){
+    var box = $("propEditors");
+    box.innerHTML = state.props.map(function(p, i){ return editorHtml(i, p); }).join("");
+    // 값 채우기 (사용자 입력값은 value/textContent 로만 넣는다)
+    var cards = box.querySelectorAll(".pedit");
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i], idx = Number(card.dataset.idx), p = state.props[idx];
+      var fields = card.querySelectorAll("[data-f]");
+      for (var j = 0; j < fields.length; j++) {
+        var f = fields[j], key = f.dataset.f;
+        f.value = p[key] == null ? "" : p[key];
+      }
+      var pname = card.querySelector('[data-role="pname"]');
+      if (pname) pname.textContent = s(p.name) || "아직 호칭 없음";
+    }
+    $("propCount").textContent = state.props.length + " / " + MAX_PROPS;
+    var addBtn = $("btnAddProp");
+    if (state.props.length >= MAX_PROPS) {
+      addBtn.disabled = true;
+      addBtn.textContent = "매물은 최대 " + MAX_PROPS + "개까지 담을 수 있어요";
+    } else {
+      addBtn.disabled = false;
+      addBtn.textContent = "+ 매물 추가 (" + state.props.length + " / " + MAX_PROPS + ")";
+    }
+  }
+
+  function reindexAndRender(focusIdx, focusField){
+    renderProps();
+    if (focusIdx != null) {
+      var card = $("propEditors").querySelector('.pedit[data-idx="' + focusIdx + '"]');
+      if (card) {
+        card.scrollIntoView({ block: "center", behavior: "smooth" });
+        if (focusField) {
+          var f = card.querySelector('[data-f="' + focusField + '"]');
+          if (f) { try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); } }
+        }
+      }
+    }
+  }
+
+  /* ── 고객 입력값 ─────────────────────────────────────── */
+  var CUST_FIELDS = [
+    ["cName", "name"], ["cMoveIn", "moveIn"], ["cBudget", "budget"],
+    ["cPet", "pet"], ["cRegion", "region"], ["cGreeting", "greeting"]
+  ];
+  function readCustomer(){
+    var c = {};
+    CUST_FIELDS.forEach(function(pair){ c[pair[1]] = s($(pair[0]).value); });
+    c.name = c.name.replace(/님$/, "");
+    return c;
+  }
+  function writeCustomer(c){
+    c = c || {};
+    CUST_FIELDS.forEach(function(pair){ $(pair[0]).value = c[pair[1]] == null ? "" : String(c[pair[1]]); });
+  }
+
+  function collectData(){
+    var data = { v: 1, createdAt: todayISO(), customer: readCustomer(), props: [] };
+    state.props.forEach(function(p){
+      var raw = {};
+      Object.keys(emptyProp()).forEach(function(k){ raw[k] = s(p[k]); });
+      // 아무것도 안 적은 빈 칸은 담지 않는다
+      var any = Object.keys(raw).some(function(k){ return raw[k] !== ""; });
+      if (!any) return;
+      data.props.push({
+        name: raw.name, type: raw.type, area: raw.area,
+        deposit: toNum(raw.deposit), rent: toNum(raw.rent), fee: toNum(raw.fee),
+        size: raw.size, parking: raw.parking, moveIn: raw.moveIn, pet: raw.pet,
+        pros: lines(raw.pros), cons: lines(raw.cons), comment: raw.comment,
+        photo: normalizePhotoUrl(raw.photo)
+      });
+    });
+    return data;
+  }
+
+  function validateForBuild(){
+    var cards = $("propEditors").querySelectorAll(".pedit");
+    for (var i = 0; i < state.props.length; i++) {
+      var p = state.props[i];
+      var any = Object.keys(emptyProp()).some(function(k){ return s(p[k]) !== ""; });
+      if (!any) continue;
+      if (!s(p.name)) {
+        var card = cards[i];
+        if (card) {
+          card.scrollIntoView({ block: "center", behavior: "smooth" });
+          var f = card.querySelector('[data-f="name"]');
+          if (f) {
+            var wrap = f.closest(".fld");
+            if (wrap) wrap.classList.add("has-error");
+            try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); }
+          }
+        }
+        toast("매물 " + (i + 1) + "의 호칭을 적어 주세요.", true);
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /* ── 결과 표시 ───────────────────────────────────────── */
+  function updatePreviewHref(link){
+    $("btnPreview").href = link;
+  }
+
+  function showResult(link, savedLabel){
+    var card = $("resultCard");
+    card.hidden = false;
+    $("resultUrl").value = link;
+    updatePreviewHref(link);
+    var len = link.length;
+    var meta = $("resultMeta");
+    var warn = len > 8000;
+    meta.classList.toggle("is-warn", warn);
+    meta.textContent = "링크 길이 " + len.toLocaleString("ko-KR") + "자" +
+      (warn ? " · 링크가 길어 일부 문자 앱에서 잘릴 수 있어요. 사진 URL을 짧게 줄이거나 사진을 빼거나 매물 수를 줄여 주세요." : " · 문자·카톡에 그대로 붙여넣어 보내면 돼요.");
+    $("resultSaved").textContent = savedLabel || "자동 저장됨";
+  }
+  function hideResult(){
+    state.result = null;
+    $("resultCard").hidden = true;
+    $("resultUrl").value = "";
+  }
+
+  /* ── 카톡 안내 문구 ──────────────────────────────────── */
+  function buildKakaoMessage(data, link){
+    var c = data.customer || {};
+    var L = [];
+    L.push("안녕하세요, " + OFFICE.name + " " + OFFICE.ceo + "입니다.");
+    var nm = s(c.name);
+    L.push((nm ? nm + "님, " : "") + "말씀해 주신 조건에 맞춰 매물 " + data.props.length + "곳을 골라 정리해 드렸어요.");
+    L.push("");
+    var conds = [];
+    if (s(c.moveIn)) conds.push("· 입주시기: " + s(c.moveIn));
+    if (s(c.budget)) conds.push("· 예산: " + s(c.budget));
+    if (s(c.pet)) conds.push("· 반려동물: " + s(c.pet));
+    if (s(c.region)) conds.push("· 희망 지역: " + s(c.region));
+    if (conds.length) {
+      L.push("[고객님 조건]");
+      conds.forEach(function(x){ L.push(x); });
+      L.push("");
+    }
+    L.push("아래 링크를 누르면 바로 보실 수 있어요.");
+    L.push("마음에 드는 집에 '이 집 관심 있어요'를 눌러 두시면, 리포트 아래 '관심 매물 카톡으로 보내기' 버튼으로 관심 매물만 정리해서 저에게 보내실 수 있어요.");
+    L.push("장점만이 아닌 단점도 솔직하게 적었으니 천천히 비교해 보세요.");
+    L.push("");
+    L.push(link);
+    L.push("");
+    L.push(OFFICE.name + " · " + OFFICE.tel);
+    L.push(OFFICE.ceo);
+    L.push(OFFICE.addr);
+    return L.join("\n");
+  }
+
+  /* ── 동작들 ──────────────────────────────────────────── */
+  async function onBuild(){
+    if (!validateForBuild()) return;
+    var data = collectData();
+    if (!data.props.length) {
+      toast("매물을 1개 이상 입력해 주세요.", true);
+      return;
+    }
+    var token;
+    try {
+      token = await encodeReport(data);
+    } catch (e) {
+      toast("링크를 만들지 못했어요. 잠시 후 다시 시도해 주세요.", true);
+      return;
+    }
+    var link = REPORT_BASE + "#r=" + token;
+    state.result = { link: link, token: token, data: data };
+    if (!state.editingId) state.editingId = "r" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+    saveDraft(state.editingId, data, link);
+    showResult(link, "이 브라우저에 자동 저장됨");
+    renderRecent();
+    try { $("resultCard").scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {}
+    toast("리포트 링크를 만들었어요. 이 브라우저에도 저장했어요.");
+  }
+
+  function applyData(data, id, link){
+    var c = (data && data.customer) || {};
+    if (s(c.name) && s(c.name) === "○○○") {
+      // 예시 고객명은 그대로 채워 넣는다
+    }
+    writeCustomer(c);
+    var list = (data && Array.isArray(data.props)) ? data.props : [];
+    state.props = list.length ? list.map(propFromData) : [emptyProp()];
+    if (state.props.length > MAX_PROPS) state.props = state.props.slice(0, MAX_PROPS);
+    state.editingId = id || null;
+    renderProps();
+    if (link) showResult(link, "불러온 리포트"); else hideResult();
+  }
+
+  function fillExample(){
+    var data = JSON.parse(JSON.stringify(EXAMPLE_DATA));
+    applyData(data, null, null);
+    renderProps();
+    toast("예시 3개를 채웠어요. 아래 '리포트 링크 만들기'를 눌러 보세요.");
+    try { $("custTitle").scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {}
+  }
+
+  function resetAll(){
+    writeCustomer({});
+    state.props = [emptyProp()];
+    state.editingId = null;
+    renderProps();
+    hideResult();
+    toast("입력한 내용을 비웠어요.");
+  }
+
+  function onEditorsInput(ev){
+    var t = ev.target;
+    if (!t || !t.dataset || !t.dataset.f) return;
+    var card = t.closest(".pedit");
+    if (!card) return;
+    var idx = Number(card.dataset.idx);
+    if (!state.props[idx]) return;
+    state.props[idx][t.dataset.f] = t.value;
+    if (t.dataset.f === "name") {
+      var pname = card.querySelector('[data-role="pname"]');
+      if (pname) pname.textContent = s(t.value) || "아직 호칭 없음";
+    }
+    var fld = t.closest(".fld");
+    if (fld) fld.classList.remove("has-error");
+  }
+
+  function onEditorsClick(ev){
+    var btn = ev.target && ev.target.closest ? ev.target.closest("[data-act]") : null;
+    if (!btn) return;
+    var card = btn.closest(".pedit");
+    if (!card) return;
+    var idx = Number(card.dataset.idx);
+    var act = btn.dataset.act;
+    if (act === "del") {
+      state.props.splice(idx, 1);
+      if (!state.props.length) state.props.push(emptyProp());
+      reindexAndRender();
+      toast("매물을 삭제했어요.");
+    } else if (act === "up" && idx > 0) {
+      var tmp = state.props[idx - 1]; state.props[idx - 1] = state.props[idx]; state.props[idx] = tmp;
+      reindexAndRender(idx - 1);
+    } else if (act === "down" && idx < state.props.length - 1) {
+      var tmp2 = state.props[idx + 1]; state.props[idx + 1] = state.props[idx]; state.props[idx] = tmp2;
+      reindexAndRender(idx + 1);
+    }
+  }
+
+  function onAddProp(){
+    if (state.props.length >= MAX_PROPS) { toast("매물은 최대 " + MAX_PROPS + "개까지 담을 수 있어요.", true); return; }
+    state.props.push(emptyProp());
+    renderProps();
+    reindexAndRender(state.props.length - 1, "name");
+  }
+
+  function onRecentClick(ev){
+    var btn = ev.target && ev.target.closest ? ev.target.closest("[data-act]") : null;
+    if (!btn) return;
+    if (btn.dataset.act === "openlink") return; // <a> 기본 동작
+    var row = btn.closest(".recent-item");
+    if (!row) return;
+    var id = row.dataset.id;
+    var list = loadDrafts(), item = null, i;
+    for (i = 0; i < list.length; i++) if (list[i].id === id) { item = list[i]; break; }
+    if (!item) return;
+    if (btn.dataset.act === "open") {
+      applyData(item.data, item.id, item.link);
+      try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
+      toast((item.name || "고객") + "님 리포트를 불러왔어요. 고친 뒤 링크를 다시 만들어 보세요.");
+    } else if (btn.dataset.act === "del") {
+      if (!window.confirm("'" + (item.name || "고객") + "님' 리포트를 이 목록에서 지울까요?\n(이미 보낸 링크는 그대로 열립니다.)")) return;
+      list.splice(i, 1);
+      saveDrafts(list);
+      if (state.editingId === id) state.editingId = null;
+      renderRecent();
+      toast("목록에서 지웠어요.");
+    }
+  }
+
+  async function onCopyLink(){
+    if (!state.result) { toast("먼저 '리포트 링크 만들기'를 눌러 주세요.", true); return; }
+    var ok = await copyText(state.result.link);
+    toast(ok ? "리포트 링크를 복사했어요. 고객님께 문자·카톡으로 보내 보세요." : "복사하지 못했어요. 링크 칸을 길게 눌러 직접 복사해 주세요.", !ok);
+  }
+  async function onCopyKakao(){
+    if (!state.result) { toast("먼저 '리포트 링크 만들기'를 눌러 주세요.", true); return; }
+    var msg = buildKakaoMessage(state.result.data, state.result.link);
+    var ok = await copyText(msg);
+    toast(ok ? "카톡 안내 문구를 복사했어요. 카톡에 붙여넣어 보내 보세요." : "복사하지 못했어요. 다시 한번 눌러 주세요.", !ok);
+  }
+
+  /* ── 시작 ─────────────────────────────────────────────── */
+  function init(){
+    $("propEditors").addEventListener("input", onEditorsInput);
+    $("propEditors").addEventListener("change", onEditorsInput);
+    $("propEditors").addEventListener("click", onEditorsClick);
+    $("recentList").addEventListener("click", onRecentClick);
+    $("btnAddProp").addEventListener("click", onAddProp);
+    $("btnBuild").addEventListener("click", onBuild);
+    $("btnExample").addEventListener("click", function(){
+      var hasContent = state.props.some(function(p){ return Object.keys(emptyProp()).some(function(k){ return s(p[k]) !== ""; }); }) || s($("cName").value) !== "";
+      if (hasContent && !window.confirm("지금 입력한 내용을 예시 3개로 바꿀까요?")) return;
+      fillExample();
+    });
+    $("btnReset").addEventListener("click", function(){
+      if (!window.confirm("입력한 내용을 모두 비울까요?")) return;
+      resetAll();
+    });
+    $("btnCopyLink").addEventListener("click", onCopyLink);
+    $("btnCopyKakao").addEventListener("click", onCopyKakao);
+    $("resultUrl").addEventListener("focus", function(){ try { this.select(); } catch (e) {} });
+    $("resultUrl").addEventListener("click", function(){ try { this.select(); } catch (e) {} });
+    renderProps();
+    renderRecent();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
