@@ -148,6 +148,55 @@
   .pedit-body{padding:12px;}
   .photo-hint{margin:9px 2px 0; font-size:11px; line-height:1.6; color:var(--muted);}
 
+  /* ── 사진 (v9.1: 매물당 최대 20장 · 찍기/앨범 · 압축 업로드) ── */
+  .photo-sec{margin-top:14px; padding:12px 12px 11px; border:1.5px solid var(--line); border-radius:13px; background:var(--cream);}
+  .photo-head{display:flex; align-items:center; gap:8px;}
+  .photo-title{font-size:13.5px; font-weight:900; color:var(--green); letter-spacing:-.01em;}
+  .photo-count{margin-left:auto; font-size:12px; font-weight:900; color:var(--green); background:var(--gold-pale); border:1px solid var(--gold); border-radius:99px; padding:3px 10px; font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .photo-count.is-full{background:var(--green); border-color:var(--green); color:var(--gold-2);}
+  .photo-lead{margin:6px 0 0; font-size:11.5px; line-height:1.55; color:var(--muted);}
+  .photo-btns{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;}
+  .photo-btn{display:flex; align-items:center; justify-content:center; gap:5px; min-height:46px; border-radius:11px; font-size:13.5px; font-weight:900; padding:0 6px; white-space:nowrap; line-height:1.2;}
+  .photo-btn-cam{border:1.5px solid var(--green); background:var(--green); color:var(--cream);}
+  .photo-btn-alb{border:1.5px solid var(--gold-dark); background:var(--gold-pale); color:var(--green);}
+  .photo-btn:active{transform:translateY(1px);}
+  .photo-btn:disabled{opacity:.42; cursor:default; transform:none;}
+  .file-inp{position:absolute; left:-9999px; top:0; width:1px; height:1px; opacity:0; overflow:hidden;}
+  .photo-empty{margin:10px 0 0; padding:12px 10px; text-align:center; font-size:11.5px; line-height:1.55; color:var(--muted); background:#fff; border:1px dashed var(--line); border-radius:10px;}
+  .photo-grid{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; margin-top:10px;}
+  @media (min-width:520px){ .photo-grid{grid-template-columns:repeat(3, minmax(0,1fr));} }
+  .photo-thumb{border:1.5px solid var(--line); border-radius:11px; overflow:hidden; background:#fff;}
+  .photo-thumb.is-rep{border-color:var(--gold); box-shadow:0 0 0 2px rgba(203,175,113,.4);}
+  .photo-thumb-img{position:relative; aspect-ratio:4/3; background:#0b3d2c; overflow:hidden;}
+  .photo-thumb-img img{width:100%; height:100%; object-fit:cover;}
+  .photo-rep{position:absolute; left:6px; top:6px; font-size:10.5px; font-weight:900; background:linear-gradient(180deg, #e0cd9f, var(--gold)); color:var(--green); border-radius:99px; padding:2px 8px; box-shadow:0 2px 6px rgba(0,0,0,.25);}
+  .photo-idx{position:absolute; right:6px; top:6px; font-size:10.5px; font-weight:900; background:rgba(8,50,36,.82); color:var(--gold-2); border-radius:99px; padding:2px 7px; font-variant-numeric:tabular-nums;}
+  .photo-tools{display:grid; grid-template-columns:1fr 1fr 1fr; gap:1px; background:var(--line); border-top:1px solid var(--line);}
+  .ptool{min-height:44px; border:0; background:#fff; color:var(--green); font-size:16px; font-weight:900; display:flex; align-items:center; justify-content:center; padding:0; line-height:1;}
+  .ptool:disabled{opacity:.28; cursor:default;}
+  .ptool-del{color:var(--brick); font-size:19px;}
+  .ptool:active:not(:disabled){background:var(--gold-pale);}
+  .photo-progress{margin:10px 0 0; padding:9px 11px; border-radius:10px; background:var(--green); color:var(--gold-2); font-size:12.5px; font-weight:800; text-align:center;}
+  .pin-box{margin-top:10px; padding:11px 11px 10px; border-radius:11px; background:#fff; border:1.5px solid var(--gold-dark);}
+  .pin-label{display:block; font-size:12.5px; font-weight:900; color:var(--green);}
+  .pin-lead{margin:4px 0 8px; font-size:11.5px; line-height:1.55; color:var(--muted);}
+  .pin-row{display:flex; gap:6px;}
+  .pin-input{flex:1 1 auto; min-width:0; border:1.5px solid var(--line); background:var(--cream); border-radius:10px; padding:10px 11px; font-size:16px; font-weight:700; letter-spacing:.12em; outline:none;}
+  .pin-input:focus{border-color:var(--gold-dark); background:#fff;}
+  .pin-ok{flex:0 0 auto; min-height:44px; padding:0 16px; border-radius:10px; border:none; background:var(--green); color:var(--cream); font-size:13.5px; font-weight:900;}
+  .pin-err{margin:7px 0 0; font-size:11.5px; font-weight:800; color:var(--brick);}
+  .pin-cancel{margin-top:8px; border:0; background:none; padding:4px 2px; font-size:12px; font-weight:700; color:var(--muted); text-decoration:underline;}
+  .photo-notice{margin-top:10px; padding:11px 12px; border-radius:11px; background:var(--brick-bg); border:1.5px solid rgba(124,61,52,.35); color:var(--brick); font-size:12px; line-height:1.65; font-weight:600;}
+  .photo-notice b{display:block; font-size:12.5px; font-weight:900; margin-bottom:3px;}
+  .photo-notice ol{margin:6px 0 0; padding-left:17px;}
+  .photo-notice li{margin:2px 0;}
+  .photo-url{margin-top:10px; border-top:1px solid var(--line); padding-top:8px;}
+  .photo-url summary{font-size:12px; font-weight:800; color:var(--muted); cursor:pointer; padding:4px 0;}
+  .photo-url-row{display:flex; gap:6px; margin-top:6px;}
+  .photo-url-row input{flex:1 1 auto; min-width:0; border:1.5px solid var(--line); background:#fff; border-radius:10px; padding:9px 10px; font-size:13px; font-weight:600; outline:none;}
+  .photo-url-add{flex:0 0 auto; min-height:44px; padding:0 14px; border-radius:10px; border:1.5px solid var(--green); background:#fff; color:var(--green); font-size:13px; font-weight:900;}
+  .photo-url-hint{margin:6px 0 0; font-size:11px; line-height:1.55; color:var(--muted);}
+
   /* ── 결과 ── */
   .result-card{border-color:var(--gold); box-shadow:0 0 0 2px rgba(203,175,113,.35), var(--shadow);}
   .result-url{width:100%; border:1.5px solid var(--line); background:var(--cream); border-radius:11px; padding:11px 12px; font-size:12.5px; font-weight:600; color:var(--green-2); line-height:1.5; word-break:break-all; resize:none; min-height:76px;}
@@ -280,6 +329,12 @@
   "use strict";
 
   var MAX_PROPS = 6;
+  var MAX_PHOTOS = 20;            // 매물당 사진 최대 장수 (v9.1)
+  var PHOTO_MAX_DIM = 1200;       // 업로드 전 축소: 긴 변 최대 1200px
+  var PHOTO_JPEG_QUALITY = 0.78;  // 업로드 전 JPEG 품질
+  var PHOTO_PIN_KEY = "gagam-report-photo-pin"; // 대표 PIN — sessionStorage(이 탭에서만 · 앱에는 절대 하드코딩하지 않음)
+  // admin.html / receipt.html 과 같은 가감 웹앱 Apps Script 주소 (doPost)
+  var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz1C7unMs4Kb3U6Xt5SMFOLiGmOpAWknhqwuxA4B9yjpQHm3vvmkOIU4uCOwDf3RZGx/exec";
   var DRAFT_KEY = "gagam-report-drafts-v1";
   var CANONICAL_REPORT_URL = "https://gagam-88.github.io/gagam/report.html";
   var OFFICE = {
@@ -399,6 +454,42 @@
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
+  /* ── 사진 항목 압축 표현 ─────────────────────────────────
+     · Drive 파일 ID → "d:<id>" (짧게!)  →  report.html 에서 thumbnail 주소로 복원
+     · 그 외 이미지 주소 → http(s) URL 그대로
+     · 예전 단일 photo 문자열도 그대로 받아 photos[0] 로 변환(호환) */
+  function compactPhoto(v){
+    v = s(v);
+    if (!v) return "";
+    if (/^d:[\w-]{10,}$/.test(v)) return v;
+    if (/^https?:\/\//i.test(v)) {
+      if (/drive\.google\.com/i.test(v)) {
+        var m = v.match(/\/file\/d\/([\w-]{10,})/) || v.match(/[?&]id=([\w-]{10,})/);
+        if (m) return "d:" + m[1];
+      }
+      return v;
+    }
+    return "";
+  }
+  function photoSrc(entry){
+    entry = s(entry);
+    if (/^d:[\w-]{10,}$/.test(entry)) return "https://drive.google.com/thumbnail?id=" + entry.slice(2) + "&sz=1200";
+    return normalizePhotoUrl(entry);
+  }
+  function photosOfProp(p){
+    p = p || {};
+    var out = [];
+    if (Array.isArray(p.photos)) {
+      p.photos.forEach(function(x){ var c = compactPhoto(x); if (c) out.push(c); });
+    } else if (s(p.photo)) {
+      var c1 = compactPhoto(p.photo); if (c1) out.push(c1);
+    }
+    // 중복 제거 + 최대 장수 제한
+    var seen = {}, uniq = [];
+    out.forEach(function(x){ if (!seen[x]) { seen[x] = 1; uniq.push(x); } });
+    return uniq.slice(0, MAX_PHOTOS);
+  }
+
   var toastTimer = null;
   function toast(msg, isError){
     var t = $("toast");
@@ -436,7 +527,7 @@
 
   /* ── 상태 ─────────────────────────────────────────────── */
   function emptyProp(){
-    return { name: "", type: "", area: "", deposit: "", rent: "", fee: "", size: "", parking: "", moveIn: "", pet: "", pros: "", cons: "", comment: "", photo: "" };
+    return { name: "", type: "", area: "", deposit: "", rent: "", fee: "", size: "", parking: "", moveIn: "", pet: "", pros: "", cons: "", comment: "", photos: [] };
   }
   function propFromData(p){
     p = p || {};
@@ -447,8 +538,15 @@
       fee: p.fee ? String(p.fee) : "",
       size: s(p.size), parking: s(p.parking), moveIn: s(p.moveIn), pet: s(p.pet),
       pros: lines(p.pros).join("\n"), cons: lines(p.cons).join("\n"),
-      comment: s(p.comment), photo: s(p.photo)
+      comment: s(p.comment),
+      photos: photosOfProp(p)  // photos 배열 우선, 예전 단일 photo 문자열도 호환
     };
+  }
+  function propText(p){
+    return s(p.name) + s(p.type) + s(p.area) + s(p.deposit) + s(p.rent) + s(p.fee) + s(p.size) + s(p.parking) + s(p.moveIn) + s(p.pet) + s(p.pros) + s(p.cons) + s(p.comment);
+  }
+  function propHasContent(p){
+    return propText(p) !== "" || (p.photos && p.photos.length > 0);
   }
 
   var state = {
@@ -555,11 +653,397 @@
             '<div class="fld fld-wide"><label>+ 좋은 점 <small>한 줄에 하나씩</small></label><textarea data-f="pros" rows="3" placeholder="예: 수성구청역 도보권&#10;예: 남향 거실로 채광 좋음"></textarea></div>' +
             '<div class="fld fld-wide"><label>- 솔직히 아쉬운 점 <small>한 줄에 하나씩</small></label><textarea data-f="cons" rows="3" placeholder="예: 건물 연식이 오래돼 배관 확인 필요&#10;예: 주차 공간이 좁음"></textarea></div>' +
             '<div class="fld fld-wide"><label>대표 코멘트</label><textarea data-f="comment" rows="2" maxlength="300" placeholder="예: 출퇴근과 생활 편의를 먼저 보신다면 가장 먼저 볼 만한 집입니다."></textarea></div>' +
-            '<div class="fld fld-wide"><label>사진 URL <small>선택</small></label><input data-f="photo" type="url" inputmode="url" autocomplete="off" placeholder="https://... (Google Drive 공개 링크 또는 이미지 주소)"></div>' +
           '</div>' +
-          '<p class="photo-hint">사진은 Google Drive에 올린 뒤 ‘링크가 있는 모든 사용자’로 공유한 링크를 붙여넣으면 자동으로 맞춰 드려요. 비워 두면 딥그린·골드 유형 헤더로 깔끔하게 보여요.</p>' +
+          photoSectionHtml(i, p) +
         '</div>' +
       '</div>';
+  }
+
+  /* ── 사진 섹션 HTML (v9.1) ─────────────────────────────────
+     · 📷 사진 찍기(capture=environment) · 🖼️ 앨범 추가(multiple) — 버튼을 따로 둠
+     · 카운트 배지 N / 20장 · 썸네일 그리드(#1 = 대표) · ← → × (44px)
+     · PIN 입력은 사진 섹션 안에서 한 번만(sessionStorage) · 이미지 URL 직접 입력은 <details> 안에 */
+  function photoCountText(n){ return n + " / " + MAX_PHOTOS + "장"; }
+
+  function photoSectionHtml(i, p){
+    var photos = (p && p.photos) || [];
+    var full = photos.length >= MAX_PHOTOS;
+    return '' +
+      '<div class="photo-sec" data-role="photoSec">' +
+        '<div class="photo-head">' +
+          '<span class="photo-title">📷 사진</span>' +
+          '<span class="photo-count' + (full ? ' is-full' : '') + '" data-role="photoCount" aria-live="polite">' + photoCountText(photos.length) + '</span>' +
+        '</div>' +
+        '<p class="photo-lead">폰으로 찍거나 앨범에서 골라 올리면 손님 리포트에 사진 갤러리로 보여요. 첫 번째 사진이 대표 사진이에요.</p>' +
+        '<div class="photo-btns">' +
+          '<button type="button" class="photo-btn photo-btn-cam" data-act="shoot"' + (full ? ' disabled' : '') + '>📷 사진 찍기</button>' +
+          '<button type="button" class="photo-btn photo-btn-alb" data-act="pick"' + (full ? ' disabled' : '') + '>🖼️ 앨범 추가</button>' +
+        '</div>' +
+        '<input type="file" class="file-inp" accept="image/*" capture="environment" data-role="cameraInput" tabindex="-1" aria-label="사진 찍기">' +
+        '<input type="file" class="file-inp" accept="image/*" multiple data-role="albumInput" tabindex="-1" aria-label="앨범에서 사진 고르기">' +
+        '<div data-role="photoGrid">' + photoGridInner(photos) + '</div>' +
+        '<p class="photo-progress" data-role="photoProgress" hidden aria-live="polite"></p>' +
+        '<div class="pin-box" data-role="pinBox" hidden>' +
+          '<label class="pin-label" for="pin-' + i + '">대표 비밀번호(PIN)</label>' +
+          '<p class="pin-lead">사진을 Drive에 올리려면 관리자 비밀번호가 필요해요. 이 탭에서는 한 번만 입력하면 돼요.</p>' +
+          '<div class="pin-row">' +
+            '<input class="pin-input" id="pin-' + i + '" type="password" inputmode="numeric" autocomplete="off" maxlength="12" data-role="pinInput" placeholder="비밀번호">' +
+            '<button type="button" class="pin-ok" data-act="pin-ok">확인</button>' +
+          '</div>' +
+          '<p class="pin-err" data-role="pinErr" hidden></p>' +
+          '<button type="button" class="pin-cancel" data-act="pin-cancel">취소</button>' +
+        '</div>' +
+        '<div class="photo-notice" data-role="photoNotice" hidden></div>' +
+        '<details class="photo-url">' +
+          '<summary>이미지 URL 직접 입력</summary>' +
+          '<div class="photo-url-row">' +
+            '<input type="url" inputmode="url" autocomplete="off" data-role="photoUrl" placeholder="https://... (Drive 공유 링크 또는 이미지 주소)">' +
+            '<button type="button" class="photo-url-add" data-act="url-add">추가</button>' +
+          '</div>' +
+          '<p class="photo-url-hint">Drive 링크는 ‘링크가 있는 모든 사용자’로 공유돼 있어야 손님 화면에서 열려요. 사진이 없으면 딥그린·골드 유형 헤더로 깔끔하게 보여요.</p>' +
+        '</details>' +
+      '</div>';
+  }
+
+  function photoGridInner(photos){
+    if (!photos || !photos.length) {
+      return '<p class="photo-empty">아직 사진이 없어요. 사진이 없으면 딥그린·골드 유형 헤더로 깔끔하게 보여요.</p>';
+    }
+    var cells = photos.map(function(entry, pi){
+      var src = photoSrc(entry);
+      var alt = "사진 " + (pi + 1) + (pi === 0 ? " (대표)" : "");
+      return '' +
+        '<div class="photo-thumb' + (pi === 0 ? ' is-rep' : '') + '" data-pi="' + pi + '">' +
+          '<div class="photo-thumb-img">' +
+            (src ? '<img src="' + escapeHtml(src) + '" alt="' + escapeHtml(alt) + '" loading="lazy">' : '') +
+            (pi === 0 ? '<span class="photo-rep">대표</span>' : '') +
+            '<span class="photo-idx">' + (pi + 1) + '</span>' +
+          '</div>' +
+          '<div class="photo-tools">' +
+            '<button type="button" class="ptool" data-act="photo-left" aria-label="사진 ' + (pi + 1) + ' 앞으로"' + (pi === 0 ? ' disabled' : '') + '>←</button>' +
+            '<button type="button" class="ptool" data-act="photo-right" aria-label="사진 ' + (pi + 1) + ' 뒤로"' + (pi === photos.length - 1 ? ' disabled' : '') + '>→</button>' +
+            '<button type="button" class="ptool ptool-del" data-act="photo-del" aria-label="사진 ' + (pi + 1) + ' 삭제">×</button>' +
+          '</div>' +
+        '</div>';
+    }).join("");
+    return '<div class="photo-grid">' + cells + '</div>';
+  }
+
+  /** 한 매물 카드의 사진 그리드·카운트·버튼 상태만 다시 그린다 (다른 입력칸은 건드리지 않음) */
+  function renderPhotoArea(card, idx){
+    var p = state.props[idx];
+    if (!card || !p) return;
+    var photos = p.photos || [];
+    var grid = card.querySelector('[data-role="photoGrid"]');
+    if (grid) grid.innerHTML = photoGridInner(photos);
+    var cnt = card.querySelector('[data-role="photoCount"]');
+    if (cnt) {
+      cnt.textContent = photoCountText(photos.length);
+      cnt.classList.toggle("is-full", photos.length >= MAX_PHOTOS);
+    }
+    var full = photos.length >= MAX_PHOTOS;
+    var shoot = card.querySelector('[data-act="shoot"]');
+    var pick = card.querySelector('[data-act="pick"]');
+    if (shoot) shoot.disabled = full;
+    if (pick) pick.disabled = full;
+  }
+
+  function photoCardOf(idx){
+    return $("propEditors").querySelector('.pedit[data-idx="' + idx + '"]');
+  }
+
+  /* ── PIN (sessionStorage · 한 탭에서 한 번) ─────────────── */
+  function getPhotoPin(){ try { return sessionStorage.getItem(PHOTO_PIN_KEY) || ""; } catch (e) { return ""; } }
+  function setPhotoPin(pin){ try { sessionStorage.setItem(PHOTO_PIN_KEY, pin); } catch (e) {} }
+  function clearPhotoPin(){ try { sessionStorage.removeItem(PHOTO_PIN_KEY); } catch (e) {} }
+
+  var pendingPhoto = { idx: -1, role: "" };  // PIN 확인 뒤에 열어 줄 파일 입력
+
+  function showPinBox(card, idx, role){
+    pendingPhoto = { idx: idx, role: role || pendingPhoto.role || "albumInput" };
+    var box = card.querySelector('[data-role="pinBox"]');
+    if (!box) return;
+    box.hidden = false;
+    var err = card.querySelector('[data-role="pinErr"]');
+    if (err) { err.hidden = true; err.textContent = ""; }
+    var inp = card.querySelector('[data-role="pinInput"]');
+    if (inp) {
+      inp.value = "";
+      try { box.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {}
+      setTimeout(function(){ try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); } }, 60);
+    }
+  }
+  function hidePinBox(card){
+    var box = card.querySelector('[data-role="pinBox"]');
+    if (box) box.hidden = true;
+  }
+  function triggerFileInput(card, role){
+    var inp = card.querySelector('[data-role="' + role + '"]');
+    if (!inp) return false;
+    inp.value = "";
+    try { inp.click(); return true; } catch (e) { return false; }
+  }
+
+  function onPinConfirm(card, idx){
+    var inp = card.querySelector('[data-role="pinInput"]');
+    var err = card.querySelector('[data-role="pinErr"]');
+    var pin = inp ? s(inp.value) : "";
+    if (!pin) {
+      if (err) { err.textContent = "비밀번호를 입력해 주세요."; err.hidden = false; }
+      if (inp) { try { inp.focus(); } catch (e) {} }
+      return;
+    }
+    setPhotoPin(pin);
+    hidePinBox(card);
+    var role = pendingPhoto.idx === idx ? pendingPhoto.role : "albumInput";
+    pendingPhoto = { idx: -1, role: "" };
+    triggerFileInput(card, role);
+  }
+
+  /* ── 사진 압축 (Canvas · 긴 변 1200px · JPEG 0.78 · EXIF 회전 반영) ── */
+  function compressPhoto(file){
+    return new Promise(function(resolve, reject){
+      var objUrl = null;
+      function cleanup(){ if (objUrl) { try { URL.revokeObjectURL(objUrl); } catch (e) {} objUrl = null; } }
+      function draw(src, w, h){
+        try {
+          if (!w || !h) throw new Error("IMAGE_EMPTY");
+          var scale = Math.min(1, PHOTO_MAX_DIM / Math.max(w, h));
+          var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+          var canvas = document.createElement("canvas");
+          canvas.width = cw; canvas.height = ch;
+          var ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, cw, ch);  // 투명 PNG → JPEG 흰 배경
+          ctx.drawImage(src, 0, 0, cw, ch);
+          var dataUrl = canvas.toDataURL("image/jpeg", PHOTO_JPEG_QUALITY);
+          var comma = dataUrl.indexOf(",");
+          if (comma < 0) throw new Error("ENCODE_FAILED");
+          resolve({ dataUrl: dataUrl, base64: dataUrl.slice(comma + 1), mimeType: "image/jpeg", width: cw, height: ch });
+        } catch (e) {
+          var er = new Error("IMAGE_ENCODE"); er.code = "IMAGE_DECODE"; reject(er);
+        }
+      }
+      function viaImg(){
+        var img = new Image();
+        objUrl = URL.createObjectURL(file);
+        img.onload = function(){ draw(img, img.naturalWidth || img.width, img.naturalHeight || img.height); cleanup(); };
+        img.onerror = function(){
+          cleanup();
+          var er = new Error("IMAGE_DECODE"); er.code = "IMAGE_DECODE"; reject(er);
+        };
+        img.src = objUrl;
+      }
+      // 최신 브라우저: createImageBitmap 으로 EXIF 방향(imageOrientation)을 반영해 디코드
+      if (typeof createImageBitmap === "function") {
+        var p;
+        try { p = createImageBitmap(file, { imageOrientation: "from-image" }); }
+        catch (e) { p = null; }
+        if (p && typeof p.then === "function") {
+          p.then(function(bmp){
+            try { draw(bmp, bmp.width, bmp.height); } finally { try { if (bmp.close) bmp.close(); } catch (e) {} }
+          }, function(){ viaImg(); });
+          return;
+        }
+      }
+      viaImg();
+    });
+  }
+
+  /* ── Apps Script report_photo_upload 호출 ──────────────── */
+  async function uploadReportPhoto(base64, mimeType, fileName, reportId){
+    var ctrl = new AbortController();
+    var timer = setTimeout(function(){ try { ctrl.abort(); } catch (e) {} }, 40000);
+    try {
+      var res = await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        mode: "cors",
+        redirect: "follow",
+        cache: "no-store",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "report_photo_upload",
+          pin: getPhotoPin(),
+          base64: base64,
+          mimeType: mimeType || "image/jpeg",
+          fileName: fileName || "",
+          reportId: reportId || ""
+        }),
+        signal: ctrl.signal
+      });
+      if (!res.ok) return { ok: false, error: "HTTP_" + res.status };
+      var txt = await res.text();
+      var json = null;
+      try { json = JSON.parse(txt); } catch (e) { return { ok: false, error: "BAD_RESPONSE" }; }
+      if (!json || typeof json !== "object") return { ok: false, error: "BAD_RESPONSE" };
+      // v8 이하 배포: report_photo_upload 를 모르면 체크리스트 처리로 흘러가
+      // { ok:true, rows:0, note:"no properties" } 처럼 id·url 없이 성공을 돌려준다 → 아직 배포 안 됨
+      if (json.ok === true && !json.id) return { ok: false, error: "NOT_DEPLOYED_YET" };
+      return json;
+    } catch (e) {
+      return { ok: false, error: (e && e.name === "AbortError") ? "TIMEOUT" : "NETWORK" };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function ensureEditingId(){
+    if (!state.editingId) state.editingId = "r" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+    return state.editingId;
+  }
+
+  var photoBusy = false;
+
+  function showPhotoProgress(card, text){
+    var el = card.querySelector('[data-role="photoProgress"]');
+    if (!el) return;
+    if (text) { el.textContent = text; el.hidden = false; }
+    else { el.hidden = true; el.textContent = ""; }
+  }
+  function hidePhotoNotice(card){
+    var el = card.querySelector('[data-role="photoNotice"]');
+    if (el) { el.hidden = true; el.innerHTML = ""; }
+  }
+  function showPhotoNotice(card, title, lines){
+    var el = card.querySelector('[data-role="photoNotice"]');
+    if (!el) return;
+    el.textContent = "";
+    var b = document.createElement("b"); b.textContent = title; el.appendChild(b);
+    (lines || []).forEach(function(t){
+      var p = document.createElement("p"); p.style.margin = "4px 0 0"; p.textContent = t; el.appendChild(p);
+    });
+    el.hidden = false;
+    try { el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {}
+  }
+
+  function photoErrorText(code, res){
+    switch (code) {
+      case "INVALID_PIN": return "대표 비밀번호가 맞지 않아요. 다시 확인해 주세요.";
+      case "ADMIN_PIN_NOT_SET": return "Apps Script의 ADMIN_PIN이 비어 있어요. 비밀번호를 입력하고 새 버전으로 배포해 주세요.";
+      case "PAYLOAD_MISSING": return "올릴 사진 데이터가 비어 있어요. 다시 골라 주세요.";
+      case "UNSUPPORTED_TYPE": return "이 형식의 사진은 올릴 수 없어요. JPEG·PNG·WebP 사진을 골라 주세요.";
+      case "FILE_TOO_LARGE": return "사진이 너무 커요(최대 8MB). 다른 사진으로 다시 시도해 주세요.";
+      case "INVALID_BASE64": return "사진을 읽는 중 문제가 생겼어요. 다시 골라 주세요.";
+      case "DRIVE_QUOTA": return "구글 드라이브 저장 공간이 가득 찼어요. 드라이브에서 용량을 비운 뒤 다시 시도해 주세요.";
+      case "SHARE_FAILED": return "사진 공유 설정에 실패했어요. Apps Script의 Drive 권한을 다시 승인한 뒤 시도해 주세요." + (res && res.message ? " (" + res.message + ")" : "");
+      case "DRIVE_SAVE_FAILED": return "드라이브에 사진을 저장하지 못했어요. 잠시 후 다시 시도해 주세요." + (res && res.message ? " (" + res.message + ")" : "");
+      case "NETWORK": return "서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.";
+      case "TIMEOUT": return "서버 응답이 늦어요. 잠시 후 다시 시도해 주세요.";
+      case "HTTP_403": case "HTTP_401": return "Apps Script 접근 권한 문제예요. 배포 설정에서 ‘모든 사람(익명 포함)’으로 다시 배포해 주세요.";
+      case "IMAGE_DECODE": return "이 사진은 열 수 없어요. JPEG·PNG 사진으로 다시 골라 주세요.";
+      default: return "사진을 올리지 못했어요. 잠시 후 다시 시도해 주세요." + (code ? " (" + code + ")" : "");
+    }
+  }
+
+  var REDEPLOY_STEPS = [
+    "1) 구글 시트 → 확장 프로그램 → Apps Script",
+    "2) google-apps-script-v9.gs 전체 붙여넣기",
+    "3) ADMIN_PIN 따옴표 안에 기존 관리자 비밀번호 입력 → 저장",
+    "4) 배포 → 배포 관리 → 기존 배포 편집(연필) → 버전: 새 버전 → 배포",
+    "그다음 이 화면을 새로고침하고 다시 눌러 주세요. (1분이면 돼요)"
+  ];
+
+  function handlePhotoFailure(card, idx, code, res){
+    if (code === "NOT_DEPLOYED_YET") {
+      showPhotoNotice(card, "사진 업로드 기능이 아직 Apps Script에 배포되지 않았어요", [
+        "지금 운영 중인 Apps Script가 사진 업로드(report_photo_upload)를 아직 모릅니다. 아래 순서로 1분이면 켜져요."
+      ].concat(REDEPLOY_STEPS));
+      toast("사진 업로드 기능(Apps Script)이 아직 배포되지 않았어요. 안내를 확인해 주세요.", true);
+      return;
+    }
+    if (code === "INVALID_PIN") {
+      clearPhotoPin();
+      showPinBox(card, idx, "albumInput");
+      var err = card.querySelector('[data-role="pinErr"]');
+      if (err) { err.textContent = "비밀번호가 맞지 않아요. 다시 입력해 주세요."; err.hidden = false; }
+      toast("대표 비밀번호가 맞지 않아요. 다시 입력해 주세요.", true);
+      return;
+    }
+    if (code === "ADMIN_PIN_NOT_SET") {
+      showPhotoNotice(card, "Apps Script에 관리자 비밀번호(ADMIN_PIN)가 비어 있어요", REDEPLOY_STEPS);
+      toast("Apps Script의 ADMIN_PIN에 비밀번호를 입력하고 배포해 주세요.", true);
+      return;
+    }
+    if (code === "SHARE_FAILED" || code === "DRIVE_QUOTA" || code === "DRIVE_SAVE_FAILED") {
+      showPhotoNotice(card, "사진을 Drive에 저장하지 못했어요", [photoErrorText(code, res)]);
+      toast(photoErrorText(code, res), true);
+      return;
+    }
+    toast(photoErrorText(code, res), true);
+  }
+
+  async function handlePhotoFiles(card, idx, input){
+    var p = state.props[idx];
+    if (!p || !card) return;
+    var files = Array.prototype.slice.call(input.files || []);
+    input.value = "";  // 같은 사진을 다시 고를 수 있게 초기화
+    if (!files.length) return;
+    if (photoBusy) { toast("사진을 올리고 있어요. 다 끝나면 다시 골라 주세요.", true); return; }
+
+    var photos = p.photos || (p.photos = []);
+    var room = MAX_PHOTOS - photos.length;
+    if (room <= 0) { toast("사진은 매물당 " + MAX_PHOTOS + "장까지예요.", true); return; }
+    var accepted = files.slice(0, room);
+    var skipped = files.length - accepted.length;
+
+    var pin = getPhotoPin();
+    if (!pin) { showPinBox(card, idx, "albumInput"); return; }
+
+    hidePhotoNotice(card);
+    photoBusy = true;
+    var reportId = ensureEditingId();
+    var okCount = 0, failCode = "", failRes = null;
+    try {
+      for (var i = 0; i < accepted.length; i++) {
+        showPhotoProgress(card, (i + 1) + " / " + accepted.length + " 올리는 중...");
+        var comp;
+        try {
+          comp = await compressPhoto(accepted[i]);
+        } catch (eComp) {
+          failCode = (eComp && eComp.code) || "IMAGE_DECODE";
+          break;
+        }
+        var fileName = "gagam_" + reportId + "_p" + (idx + 1) + "_" + (photos.length + 1) + "_" + Date.now() + ".jpg";
+        var res = await uploadReportPhoto(comp.base64, comp.mimeType, fileName, reportId);
+        if (res && res.ok === true && res.id) {
+          photos.push("d:" + res.id);
+          okCount++;
+          renderPhotoArea(card, idx);
+        } else {
+          failCode = (res && res.error) || "UNKNOWN";
+          failRes = res;
+          break;
+        }
+      }
+    } finally {
+      photoBusy = false;
+      showPhotoProgress(card, "");
+    }
+
+    if (okCount > 0) {
+      renderPhotoArea(card, idx);
+      var nameEl = card.querySelector('[data-role="pname"]');
+      if (nameEl) nameEl.textContent = s(p.name) || "아직 호칭 없음";
+    }
+    if (failCode) {
+      if (okCount > 0) toast(okCount + "장은 올렸어요. " + photoErrorText(failCode, failRes), true);
+      handlePhotoFailure(card, idx, failCode, failRes);
+      return;
+    }
+    if (okCount > 0) {
+      toast(okCount + "장 올렸어요. " + (skipped > 0 ? ("사진은 " + MAX_PHOTOS + "장까지라 " + skipped + "장은 빼고 담았어요.") : (photos.length >= MAX_PHOTOS ? MAX_PHOTOS + "장이 다 찼어요." : "첫 번째 사진이 대표 사진이에요.")), skipped > 0);
+    } else if (skipped > 0) {
+      toast("사진은 매물당 " + MAX_PHOTOS + "장까지예요.", true);
+    }
+  }
+
+  function onPhotoInputChange(ev){
+    var t = ev.target;
+    if (!t || !t.dataset || !t.dataset.role) return;
+    if (t.dataset.role !== "cameraInput" && t.dataset.role !== "albumInput") return;
+    var card = t.closest(".pedit");
+    if (!card) return;
+    var idx = Number(card.dataset.idx);
+    handlePhotoFiles(card, idx, t);
   }
 
   function renderProps(){
@@ -621,18 +1105,25 @@
   function collectData(){
     var data = { v: 1, createdAt: todayISO(), customer: readCustomer(), props: [] };
     state.props.forEach(function(p){
-      var raw = {};
-      Object.keys(emptyProp()).forEach(function(k){ raw[k] = s(p[k]); });
-      // 아무것도 안 적은 빈 칸은 담지 않는다
-      var any = Object.keys(raw).some(function(k){ return raw[k] !== ""; });
+      var raw = {
+        name: s(p.name), type: s(p.type), area: s(p.area),
+        deposit: s(p.deposit), rent: s(p.rent), fee: s(p.fee),
+        size: s(p.size), parking: s(p.parking), moveIn: s(p.moveIn), pet: s(p.pet),
+        pros: s(p.pros), cons: s(p.cons), comment: s(p.comment)
+      };
+      var photos = (p.photos || []).map(compactPhoto).filter(Boolean).slice(0, MAX_PHOTOS);
+      // 아무것도 안 적은 빈 칸(사진도 없는 칸)은 담지 않는다
+      var any = Object.keys(raw).some(function(k){ return raw[k] !== ""; }) || photos.length > 0;
       if (!any) return;
-      data.props.push({
+      var out = {
         name: raw.name, type: raw.type, area: raw.area,
         deposit: toNum(raw.deposit), rent: toNum(raw.rent), fee: toNum(raw.fee),
         size: raw.size, parking: raw.parking, moveIn: raw.moveIn, pet: raw.pet,
-        pros: lines(raw.pros), cons: lines(raw.cons), comment: raw.comment,
-        photo: normalizePhotoUrl(raw.photo)
-      });
+        pros: lines(raw.pros), cons: lines(raw.cons), comment: raw.comment
+      };
+      // v9.1: 사진은 짧은 참조만 (Drive 파일은 "d:<id>") — 사진이 있을 때만 담는다
+      if (photos.length) out.photos = photos;
+      data.props.push(out);
     });
     return data;
   }
@@ -641,8 +1132,7 @@
     var cards = $("propEditors").querySelectorAll(".pedit");
     for (var i = 0; i < state.props.length; i++) {
       var p = state.props[i];
-      var any = Object.keys(emptyProp()).some(function(k){ return s(p[k]) !== ""; });
-      if (!any) continue;
+      if (!propHasContent(p)) continue;
       if (!s(p.name)) {
         var card = cards[i];
         if (card) {
@@ -787,13 +1277,74 @@
     if (fld) fld.classList.remove("has-error");
   }
 
+  function addPhotoUrl(card, idx){
+    var p = state.props[idx];
+    if (!p) return;
+    var inp = card.querySelector('[data-role="photoUrl"]');
+    var raw = inp ? s(inp.value) : "";
+    var c = compactPhoto(raw);
+    if (!c) { toast("이미지 주소는 http:// 또는 https:// 로 시작해야 해요.", true); return; }
+    var ph = p.photos || (p.photos = []);
+    if (ph.indexOf(c) >= 0) { toast("이미 담긴 사진이에요.", true); return; }
+    if (ph.length >= MAX_PHOTOS) { toast("사진은 매물당 " + MAX_PHOTOS + "장까지예요.", true); return; }
+    ph.push(c);
+    if (inp) inp.value = "";
+    renderPhotoArea(card, idx);
+    toast(ph.length === 1 ? "사진을 추가했어요. 첫 사진이 대표 사진이에요." : "사진을 추가했어요.");
+  }
+
+  function onEditorsKeydown(ev){
+    var t = ev.target;
+    if (!t || !t.dataset || ev.key !== "Enter") return;
+    var card = t.closest(".pedit");
+    if (!card) return;
+    var idx = Number(card.dataset.idx);
+    if (t.dataset.role === "pinInput") { ev.preventDefault(); onPinConfirm(card, idx); }
+    else if (t.dataset.role === "photoUrl") { ev.preventDefault(); addPhotoUrl(card, idx); }
+  }
+
   function onEditorsClick(ev){
     var btn = ev.target && ev.target.closest ? ev.target.closest("[data-act]") : null;
-    if (!btn) return;
+    if (!btn || btn.disabled) return;
     var card = btn.closest(".pedit");
     if (!card) return;
     var idx = Number(card.dataset.idx);
     var act = btn.dataset.act;
+
+    /* 사진(어 v9.1) */
+    if (act === "shoot" || act === "pick") {
+      var pPhoto = state.props[idx];
+      if (!pPhoto) return;
+      if ((pPhoto.photos || []).length >= MAX_PHOTOS) { toast("사진은 매물당 " + MAX_PHOTOS + "장까지예요.", true); return; }
+      hidePhotoNotice(card);
+      var role = act === "shoot" ? "cameraInput" : "albumInput";
+      if (!getPhotoPin()) { showPinBox(card, idx, role); return; }
+      pendingPhoto = { idx: idx, role: role };
+      triggerFileInput(card, role);
+      return;
+    }
+    if (act === "pin-ok") { onPinConfirm(card, idx); return; }
+    if (act === "pin-cancel") { hidePinBox(card); pendingPhoto = { idx: -1, role: "" }; return; }
+    if (act === "url-add") { addPhotoUrl(card, idx); return; }
+    if (act === "photo-del" || act === "photo-left" || act === "photo-right") {
+      var thumb = btn.closest(".photo-thumb");
+      if (!thumb || !state.props[idx]) return;
+      var pi = Number(thumb.dataset.pi);
+      var ph = state.props[idx].photos || [];
+      if (act === "photo-del") {
+        ph.splice(pi, 1);
+        toast(pi === 0 && ph.length ? "대표 사진을 뺐어요. 다음 사진이 대표가 돼요." : "사진을 뺐어요.");
+      } else if (act === "photo-left" && pi > 0) {
+        var tL = ph[pi - 1]; ph[pi - 1] = ph[pi]; ph[pi] = tL;
+        if (pi - 1 === 0) toast("대표 사진으로 바꿨어요.");
+      } else if (act === "photo-right" && pi < ph.length - 1) {
+        var tR = ph[pi + 1]; ph[pi + 1] = ph[pi]; ph[pi] = tR;
+        if (pi === 0) toast("대표 사진으로 바꿨어요.");
+      }
+      renderPhotoArea(card, idx);
+      return;
+    }
+
     if (act === "del") {
       state.props.splice(idx, 1);
       if (!state.props.length) state.props.push(emptyProp());
@@ -855,12 +1406,14 @@
   function init(){
     $("propEditors").addEventListener("input", onEditorsInput);
     $("propEditors").addEventListener("change", onEditorsInput);
+    $("propEditors").addEventListener("change", onPhotoInputChange);
+    $("propEditors").addEventListener("keydown", onEditorsKeydown);
     $("propEditors").addEventListener("click", onEditorsClick);
     $("recentList").addEventListener("click", onRecentClick);
     $("btnAddProp").addEventListener("click", onAddProp);
     $("btnBuild").addEventListener("click", onBuild);
     $("btnExample").addEventListener("click", function(){
-      var hasContent = state.props.some(function(p){ return Object.keys(emptyProp()).some(function(k){ return s(p[k]) !== ""; }); }) || s($("cName").value) !== "";
+      var hasContent = state.props.some(propHasContent) || s($("cName").value) !== "";
       if (hasContent && !window.confirm("지금 입력한 내용을 예시 3개로 바꿀까요?")) return;
       fillExample();
     });

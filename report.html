@@ -73,7 +73,14 @@
   .hero-top{display:flex; align-items:center; justify-content:space-between; gap:12px;}
   .wordmark{height:40px; width:auto;}
   .hero-est{font-size:10px; letter-spacing:.26em; color:var(--gold-2); font-weight:500; white-space:nowrap;}
-  .rbadges{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:16px;}
+  .rbadges{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:0;}
+  .hero-bar{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:16px;}
+  .btn-print{
+    display:inline-flex; align-items:center; gap:5px; min-height:38px; padding:0 13px;
+    border-radius:99px; border:1px solid rgba(203,175,113,.65); background:rgba(246,242,233,.1);
+    color:var(--gold-2); font-size:12px; font-weight:800; letter-spacing:.01em; white-space:nowrap; line-height:1.2;
+  }
+  .btn-print:active{background:rgba(246,242,233,.22);}
   .rbadge{display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:800; border-radius:99px; padding:4px 10px; letter-spacing:.02em; line-height:1.3;}
   .rbadge-demo{background:linear-gradient(180deg, #e0cd9f, var(--gold)); color:var(--green); box-shadow:0 2px 8px rgba(0,0,0,.22); font-weight:900;}
   .rbadge-demo::before{content:""; width:6px; height:6px; border-radius:50%; background:var(--green);}
@@ -124,11 +131,37 @@
   .p-type-kicker{position:relative; z-index:1; display:block; font-size:10px; letter-spacing:.22em; color:var(--gold-2); font-weight:700; margin-bottom:4px;}
   .p-type-name{position:relative; z-index:1; display:block; font-size:23px; font-weight:900; letter-spacing:-.01em; color:var(--cream); line-height:1.2;}
   .p-type-sub{position:relative; z-index:1; display:block; margin-top:4px; font-size:12px; color:rgba(246,242,233,.76); font-weight:500;}
-  .p-media img{display:none; width:100%; aspect-ratio:16/10; object-fit:cover; background:#0b3d2c;}
-  .p-media.has-photo img{display:block;}
+  /* ── 사진 갤러리 (v9.1 · 스와이프 + 라이트박스) ── */
+  .p-gallery{position:relative; display:none;}
+  .p-media.has-photo .p-gallery{display:block;}
+  .p-gal-track{display:flex; overflow-x:auto; -webkit-overflow-scrolling:touch; scroll-snap-type:x mandatory; scrollbar-width:none; -ms-overflow-style:none; overscroll-behavior-x:contain;}
+  .p-gal-track::-webkit-scrollbar{display:none;}
+  .p-gal-slide{flex:0 0 100%; width:100%; scroll-snap-align:center; scroll-snap-stop:always; position:relative;}
+  .p-gal-slide img{display:block; width:100%; aspect-ratio:16/10; object-fit:cover; background:#0b3d2c; cursor:zoom-in;}
+  .p-gal-count{position:absolute; right:12px; top:12px; z-index:4; background:rgba(8,50,36,.86); color:var(--gold-2); border:1px solid rgba(203,175,113,.55); border-radius:99px; padding:4px 10px; font-size:11.5px; font-weight:900; font-variant-numeric:tabular-nums; letter-spacing:.02em; line-height:1.35;}
+  .p-gal-arrow{position:absolute; top:50%; transform:translateY(-50%); z-index:4; width:40px; height:40px; border-radius:50%; border:1px solid rgba(203,175,113,.6); background:rgba(8,50,36,.72); color:var(--gold-2); font-size:20px; font-weight:900; display:flex; align-items:center; justify-content:center; padding:0; line-height:1;}
+  .p-gal-arrow.is-prev{left:8px;}
+  .p-gal-arrow.is-next{right:8px;}
+  .p-gal-arrow:disabled{opacity:.3;}
   .p-media.has-photo .p-type-head{display:none;}
-  .p-photo-badge{display:none; position:absolute; left:12px; top:12px; z-index:2; font-size:11px; font-weight:800; padding:4px 10px; border-radius:99px; background:rgba(8,50,36,.88); color:var(--gold-2); border:1px solid rgba(203,175,113,.55);}
+  .p-photo-badge{display:none; position:absolute; left:12px; top:12px; z-index:4; font-size:11px; font-weight:800; padding:4px 10px; border-radius:99px; background:rgba(8,50,36,.88); color:var(--gold-2); border:1px solid rgba(203,175,113,.55);}
   .p-media.has-photo .p-photo-badge{display:inline-flex;}
+  .p-like-print{display:none;}
+
+  /* ── 사진 크게 보기 (라이트박스) ── */
+  .lightbox{position:fixed; inset:0; z-index:120; background:rgba(4,18,13,.97); color:var(--cream);}
+  .lb-stage{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; overflow:hidden;}
+  .lb-img{max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; user-select:none; -webkit-user-drag:none;}
+  .lb-top{position:absolute; left:0; right:0; top:0; z-index:5; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:calc(10px + env(safe-area-inset-top)) 12px 10px; pointer-events:none;}
+  .lb-top > *{pointer-events:auto;}
+  .lb-count{font-size:13px; font-weight:900; color:var(--gold-2); background:rgba(8,50,36,.72); border:1px solid rgba(203,175,113,.5); border-radius:99px; padding:5px 12px; font-variant-numeric:tabular-nums;}
+  .lb-close{width:44px; height:44px; flex:0 0 auto; border-radius:50%; border:1px solid rgba(203,175,113,.6); background:rgba(8,50,36,.72); color:var(--cream); font-size:19px; font-weight:700; line-height:1; display:flex; align-items:center; justify-content:center; padding:0;}
+  .lb-arrow{position:absolute; top:50%; transform:translateY(-50%); z-index:5; width:46px; height:46px; border-radius:50%; border:1px solid rgba(203,175,113,.55); background:rgba(8,50,36,.72); color:var(--gold-2); font-size:24px; font-weight:900; line-height:1; display:flex; align-items:center; justify-content:center; padding:0;}
+  .lb-arrow.is-prev{left:8px;}
+  .lb-arrow.is-next{right:8px;}
+  .lb-arrow:disabled{opacity:.25;}
+  .lb-caption{position:absolute; left:0; right:0; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:5; text-align:center; font-size:12.5px; font-weight:700; color:rgba(246,242,233,.9); padding:0 20px;}
+  body.lb-open{overflow:hidden;}
 
   .p-body{padding:15px 16px 16px;}
   .p-head{display:flex; align-items:flex-start; gap:10px; margin-bottom:12px;}
@@ -260,6 +293,84 @@
     .hero{padding:26px 28px 28px;}
     .hero h1{font-size:27px;}
   }
+
+  /* ── A4 세로 인쇄 / PDF 저장 (v9.1) ── */
+  @media print{
+    @page{size:A4 portrait; margin:11mm 10mm;}
+    html, body{background:#fff !important;}
+    body{font-size:11px; line-height:1.45; -webkit-print-color-adjust:exact; print-color-adjust:exact; word-break:keep-all;}
+    .wrap{max-width:none; margin:0; padding:0;}
+    .bottombar, .toast, .lightbox, .demo-note, .hero-bar, .btn-print, .p-actions, .cmp-hint, .office-links, .p-gal-arrow, .p-gal-count{display:none !important;}
+    .hero{margin:0 0 8px; padding:0 0 10px; border-radius:0; box-shadow:none; overflow:visible;}
+    .hero::after{display:none;}
+    .hero h1{font-size:18px; margin-top:6px;}
+    .hero .tagline{font-size:10.5px;}
+    .rbadges{margin-top:8px;}
+    .conds{grid-template-columns:repeat(4, 1fr); gap:4px; margin-top:8px;}
+    .cond{padding:5px 7px; border-radius:7px;}
+    .cond .cl{font-size:9px; margin-bottom:1px;}
+    .cond .cv{font-size:10px; line-height:1.35;}
+    .greeting{margin-top:8px; padding:7px 9px; font-size:10.5px; line-height:1.5;}
+    .greeting b{font-size:9px; margin-bottom:2px;}
+    .sec-title{font-size:13px; margin-bottom:6px;}
+    .sec-title .bar{height:13px; width:3px;}
+    .compare{padding:6px; margin-bottom:9px; box-shadow:none; border-radius:9px; break-inside:avoid; page-break-inside:avoid;}
+    .cmp-scroll{overflow:visible; border-radius:6px;}
+    table.cmp{min-width:0; width:100%; font-size:9.5px;}
+    .cmp th, .cmp td{padding:4px 5px; white-space:normal;}
+    .cmp td.price b{font-size:10px;}
+    .cmp th:first-child, .cmp td:first-child{min-width:0; max-width:none;}
+    .prop{break-inside:avoid; page-break-inside:avoid; box-shadow:none; margin-bottom:9px; border-radius:10px; border-color:#c9c1b0;}
+    .p-type-head{padding:9px 11px 8px;}
+    .p-type-kicker{font-size:8px; margin-bottom:2px;}
+    .p-type-name{font-size:15px;}
+    .p-type-sub{font-size:9.5px;}
+    .p-body{padding:9px 11px 10px;}
+    .p-head{margin-bottom:6px; gap:6px;}
+    .p-num{width:18px; height:18px; font-size:9.5px;}
+    .p-title h3{font-size:14px;}
+    .p-loc{font-size:10px;}
+    .p-price{gap:5px;}
+    .pp{padding:5px 7px; border-radius:7px;}
+    .pp span{font-size:8.5px;}
+    .pp b{font-size:13px;}
+    .pp b small{font-size:9px;}
+    .pp.is-fee{padding:4px 7px;}
+    .pp.is-fee b{font-size:11px;}
+    .specs{gap:4px; margin-top:6px;}
+    .spec{font-size:9.5px; padding:2px 6px;}
+    .box{margin-top:6px; padding:6px 7px 5px; border-radius:7px; break-inside:avoid;}
+    .box h4{font-size:10.5px; margin-bottom:2px;}
+    .box ul{gap:2px;}
+    .box li{font-size:10px; line-height:1.45; padding-left:11px;}
+    .p-comment{margin-top:6px; padding:6px 8px; font-size:10px; border-radius:7px;}
+    .p-comment b{font-size:8.5px; margin-bottom:1px;}
+    .prop.is-liked .p-like-print{display:inline-flex; align-items:center; gap:3px; margin-top:3px; font-size:9.5px; font-weight:900; color:var(--brick); background:var(--gold-pale); border:1px solid var(--gold); border-radius:99px; padding:1px 7px; line-height:1.4;}
+    /* 인쇄용 사진: 1번(대표)은 크게, 나머지는 최대 6장까지 3열 썸네일 — 8번째 사진부터는 숨김 */
+    .p-gallery{display:block !important;}
+    .p-gal-track{display:grid; grid-template-columns:repeat(3, 1fr); gap:3px; overflow:visible; scroll-snap-type:none;}
+    .p-gal-slide{flex:none; width:auto; scroll-snap-align:none;}
+    .p-gal-slide:nth-child(1){grid-column:1 / -1;}
+    .p-gal-slide:nth-child(n+8){display:none !important;}
+    .p-gal-slide img{aspect-ratio:16/10; width:100%; height:auto; max-height:38mm; object-fit:cover; border-radius:4px; cursor:auto;}
+    .p-gal-slide:nth-child(1) img{max-height:58mm;}
+    .guide{margin-top:6px; padding:8px 10px; box-shadow:none; break-inside:avoid; border-radius:9px;}
+    .guide ul{gap:2px;}
+    .guide li{font-size:9.5px; line-height:1.45;}
+    .office{margin-top:10px; padding:12px 13px; border-radius:11px; break-inside:avoid; box-shadow:none;}
+    .office::before{display:none;}
+    .office-top{margin-bottom:6px;}
+    .office-top img{height:20px;}
+    .office-badge{font-size:8px; padding:2px 7px;}
+    .office h2{font-size:14px;}
+    .office .ceo{font-size:10px; margin:2px 0 6px;}
+    .office-list{gap:3px;}
+    .office-list li{font-size:10px; gap:6px;}
+    .office-list .ico{width:16px; height:16px; font-size:8px;}
+    .footnote{margin-top:6px; font-size:8.5px; line-height:1.5;}
+    a{text-decoration:none;}
+    img{max-width:100%;}
+  }
 </style>
 </head>
 <body>
@@ -281,9 +392,12 @@
       <img class="wordmark" src="assets/gagam-wordmark.png" alt="GAGAM">
       <span class="hero-est">GAGAM REAL ESTATE</span>
     </div>
-    <div class="rbadges">
-      <span class="rbadge rbadge-demo" id="demoBadge" hidden>예시 리포트</span>
-      <span class="rbadge rbadge-date" id="dateBadge"></span>
+    <div class="hero-bar">
+      <div class="rbadges">
+        <span class="rbadge rbadge-demo" id="demoBadge" hidden>예시 리포트</span>
+        <span class="rbadge rbadge-date" id="dateBadge"></span>
+      </div>
+      <button class="btn-print" id="btnPrint" type="button" aria-label="인쇄하거나 PDF로 저장하기">🖨️ 인쇄 / PDF 저장</button>
     </div>
     <h1 id="reportTitle">맞춤 매물 리포트</h1>
     <p class="tagline">가감공인중개사사무소 · 대표 공인중개사 이종훈</p>
@@ -355,6 +469,19 @@
   <div class="bottombar-inner">
     <div class="bb-count" id="likeSummary" aria-live="polite"><span class="bb-heart">♥</span> 관심 매물 <b id="likeCount">0</b>개 선택됨</div>
     <button class="bb-send" id="btnSendKakao" type="button" disabled>관심 매물 카톡으로 보내기</button>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+  <div class="lb-stage" id="lbStage">
+    <div class="lb-top">
+      <span class="lb-count" id="lbCount">1 / 1</span>
+      <button class="lb-close" id="lbClose" type="button" aria-label="사진 닫기">✕</button>
+    </div>
+    <img class="lb-img" id="lbImg" alt="" draggable="false">
+    <button class="lb-arrow is-prev" id="lbPrev" type="button" aria-label="이전 사진">‹</button>
+    <button class="lb-arrow is-next" id="lbNext" type="button" aria-label="다음 사진">›</button>
+    <div class="lb-caption" id="lbCaption"></div>
   </div>
 </div>
 
@@ -524,6 +651,28 @@
     }
     return u;
   }
+  /* v9.1 사진 참조: "d:<Drive파일ID>" (짧게) 또는 일반 이미지 주소 → 실제 이미지 주소 */
+  function resolvePhotoEntry(entry){
+    entry = s(entry);
+    if (!entry) return "";
+    if (entry.indexOf("d:") === 0) {
+      var id = entry.slice(2);
+      if (/^[\w-]{10,}$/.test(id)) return "https://drive.google.com/thumbnail?id=" + id + "&sz=1200";
+      return "";
+    }
+    return normalizePhotoUrl(entry);
+  }
+  /** 매물의 photos 배열(우선) + 예전 단일 photo 문자열(호환) → 이미지 주소 배열 */
+  function resolvePhotos(p){
+    var out = [], seen = {};
+    function add(x){
+      var u = resolvePhotoEntry(x);
+      if (u && !seen[u]) { seen[u] = 1; out.push(u); }
+    }
+    if (p && Array.isArray(p.photos)) p.photos.forEach(add);
+    if (p && s(p.photo)) add(p.photo);
+    return out;
+  }
   function lines(v){
     if (Array.isArray(v)) return v.map(s).filter(Boolean);
     return String(v == null ? "" : v).split(/\r?\n/).map(s).filter(Boolean);
@@ -675,18 +824,19 @@
     var area = s(p.area);
     var dep = toNum(p.deposit), rent = toNum(p.rent), fee = toNum(p.fee);
 
-    // 1) 미디어(사진 또는 딥그린·골드 유형 헤더)
+    // 1) 미디어(사진 갤러리 또는 딥그린·골드 유형 헤더)
     var media = h("div", { class: "p-media" });
-    var photoUrl = normalizePhotoUrl(p.photo);
-    if (photoUrl) {
+    var photos = resolvePhotos(p);
+    if (photos.length) {
       media.classList.add("has-photo");
-      var img = h("img", { alt: (name + " 사진").trim(), loading: "lazy" });
-      img.addEventListener("error", function(){
+      media.appendChild(buildGallery(photos, name, function onAllFailed(){
+        // 사진이 모두 로딩에 실패하면 유형 헤더로 대체
         media.classList.remove("has-photo");
-        if (img.parentNode) img.parentNode.removeChild(img);
-      });
-      img.src = photoUrl;
-      media.appendChild(img);
+        var g = media.querySelector(".p-gallery");
+        if (g && g.parentNode) g.parentNode.removeChild(g);
+        var bd = media.querySelector(".p-photo-badge");
+        if (bd && bd.parentNode) bd.parentNode.removeChild(bd);
+      }));
       media.appendChild(h("span", { class: "p-photo-badge", text: type }));
     }
     media.appendChild(h("div", { class: "p-type-head" },
@@ -700,7 +850,8 @@
       h("span", { class: "p-num", text: String(idx + 1) }),
       h("div", { class: "p-title" },
         h("h3", { text: name }),
-        area ? h("p", { class: "p-loc", text: "위치 · " + area }) : null
+        area ? h("p", { class: "p-loc", text: "위치 · " + area }) : null,
+        h("span", { class: "p-like-print", text: "♥ 관심 매물로 선택함" })
       )
     );
 
@@ -761,6 +912,125 @@
     var body = h("div", { class: "p-body" }, head, price, specs, goodBox, badBox, comment, actions);
 
     return h("article", { class: "prop", id: "prop-card-" + idx, "data-idx": String(idx), "aria-label": name }, media, body);
+  }
+
+  /* ── 사진 갤러리 (스와이프 · 1 / N 배지 · ‹ › · 탭하면 크게 보기) ── */
+  function buildGallery(photos, name, onAllFailed){
+    var gallery = h("div", { class: "p-gallery", role: "group", "aria-label": name + " 사진" });
+    var track = h("div", { class: "p-gal-track" });
+    var counter = h("span", { class: "p-gal-count", "aria-live": "polite", text: "1 / " + photos.length });
+    var prev = h("button", { class: "p-gal-arrow is-prev", type: "button", "aria-label": "이전 사진", text: "‹" });
+    var next = h("button", { class: "p-gal-arrow is-next", type: "button", "aria-label": "다음 사진", text: "›" });
+    var slides = [];
+    var raf = 0;
+
+    function curIndex(){
+      if (!slides.length) return 0;
+      var w = track.clientWidth || 1;
+      var i = Math.round(track.scrollLeft / w);
+      return Math.max(0, Math.min(slides.length - 1, i));
+    }
+    function indexOfSlide(el){
+      for (var k = 0; k < slides.length; k++) if (slides[k].el === el) return k;
+      return -1;
+    }
+    function refresh(){
+      var n = slides.length;
+      var multi = n > 1;
+      counter.hidden = !multi;
+      prev.hidden = !multi;
+      next.hidden = !multi;
+      if (multi) {
+        var i = curIndex();
+        counter.textContent = (i + 1) + " / " + n;
+        prev.disabled = i <= 0;
+        next.disabled = i >= n - 1;
+      }
+    }
+    function goTo(i){
+      if (!slides.length) return;
+      var target = Math.max(0, Math.min(slides.length - 1, i));
+      var w = track.clientWidth || 0;
+      try { track.scrollTo({ left: target * w, behavior: "smooth" }); }
+      catch (e) { track.scrollLeft = target * w; }
+      counter.textContent = (target + 1) + " / " + slides.length;
+      prev.disabled = target <= 0;
+      next.disabled = target >= slides.length - 1;
+    }
+    prev.addEventListener("click", function(ev){ ev.stopPropagation(); goTo(curIndex() - 1); });
+    next.addEventListener("click", function(ev){ ev.stopPropagation(); goTo(curIndex() + 1); });
+    track.addEventListener("scroll", function(){
+      if (raf) return;
+      raf = requestAnimationFrame(function(){ raf = 0; refresh(); });
+    }, { passive: true });
+
+    photos.forEach(function(url, i){
+      var img = h("img", { alt: name + " 사진 " + (i + 1), loading: i === 0 ? "eager" : "lazy", decoding: "async", draggable: "false" });
+      var slide = h("div", { class: "p-gal-slide", "data-pi": String(i) }, img);
+      img.addEventListener("error", function(){
+        var at = indexOfSlide(slide);
+        if (at < 0) return;
+        slides.splice(at, 1);
+        if (slide.parentNode) slide.parentNode.removeChild(slide);
+        if (!slides.length) { if (onAllFailed) onAllFailed(); return; }
+        refresh();
+      });
+      img.addEventListener("click", function(){
+        var at = indexOfSlide(slide);
+        if (at < 0) return;
+        openLightbox(slides.map(function(x){ return x.url; }), at, name);
+      });
+      slides.push({ el: slide, url: url });
+      track.appendChild(slide);
+      img.src = url;
+    });
+
+    gallery.appendChild(track);
+    gallery.appendChild(counter);
+    gallery.appendChild(prev);
+    gallery.appendChild(next);
+    refresh();
+    return gallery;
+  }
+
+  /* ── 사진 크게 보기 (라이트박스 · 스와이프/화살표/✕/Esc) ── */
+  var lb = { open: false, photos: [], index: 0, name: "" };
+  function lbRender(){
+    var n = lb.photos.length;
+    var img = $("lbImg");
+    img.src = lb.photos[lb.index] || "";
+    img.alt = lb.name + " 사진 " + (lb.index + 1);
+    $("lbCount").textContent = (lb.index + 1) + " / " + n;
+    $("lbCaption").textContent = lb.name + " · " + (lb.index + 1) + " / " + n;
+    $("lbPrev").disabled = lb.index <= 0;
+    $("lbNext").disabled = lb.index >= n - 1;
+    $("lbPrev").hidden = n < 2;
+    $("lbNext").hidden = n < 2;
+  }
+  function openLightbox(photos, index, name){
+    if (!photos || !photos.length) return;
+    lb.open = true;
+    lb.photos = photos.slice();
+    lb.index = Math.max(0, Math.min(photos.length - 1, index || 0));
+    lb.name = name || "사진";
+    lbRender();
+    $("lightbox").hidden = false;
+    document.body.classList.add("lb-open");
+    try { $("lbClose").focus({ preventScroll: true }); } catch (e) {}
+  }
+  function closeLightbox(){
+    if (!lb.open) return;
+    lb.open = false;
+    $("lightbox").hidden = true;
+    document.body.classList.remove("lb-open");
+    $("lbImg").removeAttribute("src");
+  }
+  function lbStep(d){
+    if (!lb.open) return;
+    var nxt = lb.index + d;
+    if (nxt < 0 || nxt >= lb.photos.length) return;
+    lb.index = nxt;
+    lbRender();
   }
 
   function toggleLike(idx){
@@ -894,6 +1164,35 @@
       likeCount: $("likeCount"), likeSummary: $("likeSummary"), btnSend: $("btnSendKakao")
     };
     els.btnSend.addEventListener("click", onSendKakao);
+
+    // 인쇄 / PDF 저장
+    $("btnPrint").addEventListener("click", function(){ try { window.print(); } catch (e) {} });
+
+    // 라이트박스 조작
+    $("lbClose").addEventListener("click", closeLightbox);
+    $("lbPrev").addEventListener("click", function(ev){ ev.stopPropagation(); lbStep(-1); });
+    $("lbNext").addEventListener("click", function(ev){ ev.stopPropagation(); lbStep(1); });
+    var lbStage = $("lbStage");
+    lbStage.addEventListener("click", function(ev){ if (ev.target === lbStage) closeLightbox(); });
+    var lbTouch = null;
+    lbStage.addEventListener("touchstart", function(ev){
+      if (!lb.open || !ev.touches || ev.touches.length !== 1) return;
+      lbTouch = { x: ev.touches[0].clientX, y: ev.touches[0].clientY };
+    }, { passive: true });
+    lbStage.addEventListener("touchend", function(ev){
+      if (!lb.open || !lbTouch) return;
+      var t = ev.changedTouches && ev.changedTouches[0];
+      if (!t) { lbTouch = null; return; }
+      var dx = t.clientX - lbTouch.x, dy = t.clientY - lbTouch.y;
+      lbTouch = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) lbStep(dx < 0 ? 1 : -1);
+    }, { passive: true });
+    document.addEventListener("keydown", function(ev){
+      if (!lb.open) return;
+      if (ev.key === "Escape") { ev.preventDefault(); closeLightbox(); }
+      else if (ev.key === "ArrowLeft") { ev.preventDefault(); lbStep(-1); }
+      else if (ev.key === "ArrowRight") { ev.preventDefault(); lbStep(1); }
+    });
 
     var hash = location.hash || "";
     var m = hash.match(/^#r=(.+)$/);

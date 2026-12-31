@@ -1,5 +1,29 @@
 # 가감 웹 v9 (가감공인중개사사무소)
 
+## v9.1 추가 기능 (2026-12-31) — 매물 사진 최대 20장 업로드 · 손님 사진 갤러리 · A4 인쇄/PDF 저장
+
+- **`report-maker.html` — 매물별 사진 섹션 (매물당 최대 20장)**
+  - 버튼 분리: **`📷 사진 찍기`**(`<input type=file accept=image/* capture=environment>`) · **`🖼️ 앨범 추가`**(`accept=image/* multiple`) — 손님이 원하는 '카메라/앨범 따로' 방식 그대로.
+  - 카운트 배지 **`N / 20장`**(20장이 되면 `is-full` + 두 버튼 비활성). 22장을 고르면 20장만 담고 "2장은 빼고 담았어요" 안내.
+  - 업로드 전 Canvas 압축: 긴 변 최대 **1200px** · JPEG 품질 **0.78** · `createImageBitmap({imageOrientation:"from-image"})` → 미지원 시 `<img>` 폴백(폰 세로 사진 EXIF 회전 반영).
+  - 썸네일 그리드: #1에 **`대표`** 배지 · 각 칸에 `←` `→` 순서 바꾸기 · `×` 삭제(버튼 높이 44px) · 진행 표시 **`2 / 8 올리는 중...`**.
+  - 대표 PIN은 **사진 섹션 안 입력칸**에서 탭당 한 번만 (`sessionStorage: gagam-report-photo-pin`) — 코드에는 절대 하드코딩하지 않음.
+  - 업로드는 `APPS_SCRIPT_URL`(admin.html·receipt.html 과 같은 웹앱 주소)로 `action:'report_photo_upload'` POST. 링크에는 파일 ID만 **`d:<id>`** 로 짧게 담고(Drive 공유 링크도 `d:<id>` 로 압축), 예전 단일 `photo` 문자열도 그대로 호환.
+  - 운영 중인 Apps Script가 아직 v9.1이 아니면(v8 응답) 실패 처리 없이 **"사진 업로드 기능이 아직 Apps Script에 배포되지 않았어요" + 1분 재배포 순서**를 사진 섹션 안에 띄움.
+  - `이미지 URL 직접 입력`은 `<details>` 안에 접어 두어 화면을 깔끔하게 유지.
+- **`report.html` — 손님 사진 갤러리 · 라이트박스 · 인쇄**
+  - 사진이 2장 이상이면 가로 스와이프 갤러리(`scroll-snap-type: x mandatory`) + **`1 / 3`** 카운터 배지 + `‹ ›` 화살표(40px · 데스크톱/탭). 1장이면 배지·화살표 없이 사진만, 0장이면 기존 딥그린·골드 유형 헤더.
+  - 사진을 탭하면 **전체 화면 라이트박스**(좌우 스와이프 · `‹ ›` 버튼 · 키보드 ←/→ · `Esc`/✕ 닫기 · `2 / 3` 카운터 · 캡션).
+  - 헤더에 **`🖨️ 인쇄 / PDF 저장`** 버튼 → `window.print()`.
+  - **`@media print` (A4 세로)**: 하단 고정 바 · 버튼(지도/하트/인쇄) · 라이트박스 · 토스트 · 예시 안내 숨김, 카드 `break-inside: avoid`, 관심 카드는 인쇄 전용 `♥ 관심 매물로 선택함` 배지, 사진은 **대표 1장(전체 폭) + 썸네일 최대 6장(3열, 8번째부터 숨김)** 으로 펼침.
+- **`deliverables/gagam-web-v9/google-apps-script-v9.gs` — `report_photo_upload` 추가**
+  - 대표 PIN 필요. base64(순수 또는 dataURL) · mimeType(jpeg/png/webp) · fileName · reportId 받아 Drive 폴더 **`가감_리포트사진`**(없으면 자동 생성)에 저장 → `ANYONE_WITH_LINK`/`VIEW` 공유 → `{ ok:true, id, url:'https://drive.google.com/thumbnail?id=…&sz=1200' }`.
+  - 오류 코드: `ADMIN_PIN_NOT_SET` · `INVALID_PIN` · `PAYLOAD_MISSING` · `UNSUPPORTED_TYPE` · `FILE_TOO_LARGE`(8MB) · `INVALID_BASE64` · `SHARE_FAILED`(파일은 휴지통) · `DRIVE_QUOTA` · `DRIVE_SAVE_FAILED`. v8 기능·`report_save/list/heart` 그대로 유지, `var ADMIN_PIN = "";` 비움 유지.
+- `index.html` · `info.html` · `receipt.html` · `admin.html` · `google-apps-script.gs`(v8) **무변경** — 사진 업로드를 빼고도 리포트는 100% 동작.
+- 검증: `work/gagam-web-v9-tests/report_v91_test.py` (390×844 · 로컬 92/92 · 라이브 `--live`). 스크린샷 `deliverables/gagam-report-v91/`.
+
+---
+
 ## v9 추가 기능 (2026-12-31) — 손님 맞춤 매물 리포트 (월 0원 · 링크 방식)
 
 - **신규 `report.html` (손님용 맞춤 매물 리포트 · 모바일 최적화)**
