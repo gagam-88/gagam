@@ -143,6 +143,12 @@
     background:var(--gold-pale); border:1px solid rgba(184,155,94,.55); border-radius:99px; padding:2px 9px; line-height:1.6;
   }
   .badge-done::before{content:""; width:6px; height:6px; border-radius:50%; background:var(--gold-dark);}
+  .badge-new{
+    display:inline-flex; align-items:center;
+    font-size:10.5px; font-weight:900; letter-spacing:.08em; color:var(--green);
+    background:linear-gradient(180deg,#e6d3a6 0%, var(--gold) 100%);
+    border-radius:99px; padding:2px 9px; line-height:1.6;
+  }
   .comic-body h3{margin:0; font-size:16.5px; font-weight:900; letter-spacing:-.01em; line-height:1.4; color:var(--green);}
   .comic-body p{margin:6px 0 0; font-size:13px; line-height:1.62; color:var(--muted);}
   .comic-open{
@@ -246,6 +252,54 @@
   .cm-cta-note{margin:10px 0 0; text-align:center; font-size:11.5px; color:var(--muted);}
   .cm-cta-note a{color:var(--gold-dark); font-weight:800; text-decoration:none;}
 
+  /* ── 가감 영상(쇼츠) 카드 ── */
+  .shorts-list{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .shorts-card{min-width:0;}
+  .shorts-link{
+    display:block; height:100%; text-decoration:none;
+    background:#fff; border:1px solid rgba(8,50,36,.08); border-radius:16px;
+    box-shadow:var(--shadow); overflow:hidden; color:var(--green);
+  }
+  .shorts-link:active{transform:scale(.99);}
+  .shorts-thumb{
+    position:relative; display:block; width:100%; aspect-ratio:9/16;
+    background:var(--green); overflow:hidden;
+  }
+  .shorts-thumb img{width:100%; height:100%; object-fit:cover; object-position:center;}
+  .shorts-thumb::after{
+    content:""; position:absolute; left:0; right:0; bottom:0; height:38%;
+    background:linear-gradient(180deg, rgba(5,37,26,0) 0%, rgba(5,37,26,.62) 100%);
+  }
+  .shorts-play{
+    position:absolute; left:50%; top:62%; transform:translate(-50%,-50%);
+    width:46px; height:46px; border-radius:50%; z-index:2;
+    background:linear-gradient(180deg,#e6d3a6 0%, var(--gold) 100%);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 6px 16px rgba(0,0,0,.32);
+  }
+  .shorts-play svg{width:19px; height:19px; margin-left:2px; fill:var(--green);}
+  .shorts-tag{
+    position:absolute; left:8px; top:8px; z-index:2;
+    font-size:9.5px; font-weight:900; letter-spacing:.1em; color:var(--green);
+    background:rgba(246,242,233,.94); border-radius:99px; padding:2px 7px; line-height:1.6;
+  }
+  .shorts-ep{
+    position:absolute; right:8px; top:8px; z-index:2;
+    font-size:9.5px; font-weight:900; letter-spacing:.04em; color:var(--gold-pale);
+    background:rgba(8,50,36,.72); border:1px solid rgba(184,155,94,.6); border-radius:99px; padding:2px 7px; line-height:1.6;
+  }
+  .shorts-body{display:block; padding:10px 11px 12px;}
+  .shorts-title{
+    display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;
+    font-size:13px; font-weight:900; letter-spacing:-.01em; line-height:1.38; color:var(--green);
+  }
+  .shorts-cue{
+    display:flex; align-items:center; gap:4px; margin-top:6px;
+    font-size:11.5px; font-weight:800; color:var(--gold-dark); white-space:nowrap;
+  }
+  .shorts-cue span{font-weight:900;}
+  .shorts-note{margin:10px 4px 0; font-size:11.5px; line-height:1.6; color:var(--muted); text-align:center;}
+
   /* ── SNS 카드 ── */
   .sns-card{
     margin-top:22px; border-radius:20px; padding:22px 20px 20px; color:var(--cream);
@@ -306,6 +360,11 @@
   .footnote{text-align:center; font-size:11.5px; color:var(--muted); margin-top:20px; line-height:1.7;}
   .footnote b{color:var(--green-2); font-weight:700;}
 
+  @media (max-width:360px){
+    .shorts-list{gap:8px;}
+    .shorts-title{font-size:12px;}
+    .shorts-play{width:40px; height:40px;}
+  }
   @media (max-width:380px){
     .hero h1{font-size:22px;}
     .jigong{width:82px;}
@@ -352,7 +411,7 @@
     <div class="sec-head">
       <span class="bar"></span>
       <h2 id="comicTitle">지공이 8컷 만화</h2>
-      <span class="sec-count">6편 연재 완료</span>
+      <span class="sec-count">7편 연재 완료</span>
     </div>
     <p class="sec-lead">계약 전에 꼭 챙겨야 할 것들을 <b>지공이</b>가 8컷(2장)으로 정리했어요. 카드를 눌러 크게 읽어 보세요.</p>
     <ol class="comic-list">
@@ -422,7 +481,59 @@
           <button type="button" class="comic-open" data-comic="5">만화 보기 <span aria-hidden="true">→</span></button>
         </div>
       </li>
+      <li class="comic-card">
+        <button type="button" class="comic-thumb" data-comic="6" aria-label="EP.07 계약금 보내기 전, 계좌 이름부터 보세요 만화 보기">
+          <img src="assets/comics/comic-07-account-name-thumb.jpg?v=20270101" alt="지공이 8컷 만화 7화 미리보기" width="720" height="360" loading="lazy">
+        </button>
+        <div class="comic-body">
+          <div class="comic-meta"><span class="comic-epno">EP.07</span><span class="badge-done">8컷 만화 · 새 편</span><span class="badge-new">NEW</span></div>
+          <h3>계약금 보내기 전, 계좌 이름부터 보세요</h3>
+          <p>받는 계좌 명의가 집주인과 다르면 송금부터 멈추세요. 신분증·등기부·계좌 이름 세 개와 중개사무소 등록번호까지, 계약금 보내기 전 1분 확인법을 정리했어요.</p>
+          <button type="button" class="comic-open" data-comic="6">만화 보기 <span aria-hidden="true">→</span></button>
+        </div>
+      </li>
     </ol>
+  </section>
+
+  <!-- 가감 영상 (쇼츠) -->
+  <section aria-labelledby="shortsTitle">
+    <div class="sec-head">
+      <span class="bar"></span>
+      <h2 id="shortsTitle">🎬 가감 영상 (쇼츠)</h2>
+      <span class="sec-count">2편 공개</span>
+    </div>
+    <p class="sec-lead">1분이면 끝나는 <b>부동산 영상</b>이에요. 카드를 누르면 <b>유튜브에서 바로 재생</b>돼요.</p>
+    <ul class="shorts-list">
+      <li class="shorts-card">
+        <a class="shorts-link" href="https://youtube.com/shorts/SyeAcY1mXpw" target="_blank" rel="noopener noreferrer" aria-label="유튜브 쇼츠 — 왜 처음 본 원룸이 유독 넓어 보일까? (새 창에서 보기)">
+          <span class="shorts-thumb">
+            <img src="assets/shorts-thumb-ep01-reels.jpg?v=20270101" alt="지공이 원룸에서 집 보는 세 가지를 설명하는 영상 미리보기" width="360" height="640" loading="lazy">
+            <span class="shorts-tag">SHORTS</span>
+            <span class="shorts-ep">영상 01</span>
+            <span class="shorts-play" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+          </span>
+          <span class="shorts-body">
+            <strong class="shorts-title">왜 처음 본 원룸이 유독 넓어 보일까? #Shorts</strong>
+            <span class="shorts-cue">유튜브에서 보기 <span aria-hidden="true">→</span></span>
+          </span>
+        </a>
+      </li>
+      <li class="shorts-card">
+        <a class="shorts-link" href="https://youtube.com/shorts/We9ujUMPx1Q" target="_blank" rel="noopener noreferrer" aria-label="유튜브 쇼츠 — 왜 어떤 가게는 지나가다 꼭 한 번 보게 될까? (새 창에서 보기)">
+          <span class="shorts-thumb">
+            <img src="assets/shorts-thumb-thu-store.jpg?v=20270101" alt="지공이 상가 골목에서 간판 이야기를 하는 영상 미리보기" width="360" height="640" loading="lazy">
+            <span class="shorts-tag">SHORTS</span>
+            <span class="shorts-ep">영상 02</span>
+            <span class="shorts-play" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+          </span>
+          <span class="shorts-body">
+            <strong class="shorts-title">왜 어떤 가게는 지나가다 꼭 한 번 보게 될까? #Shorts</strong>
+            <span class="shorts-cue">유튜브에서 보기 <span aria-hidden="true">→</span></span>
+          </span>
+        </a>
+      </li>
+    </ul>
+    <p class="shorts-note">새 영상은 <a href="https://youtube.com/@gagam.88" target="_blank" rel="noopener" style="color:var(--gold-dark); font-weight:800; text-decoration:none;">유튜브 @gagam.88</a>에 먼저 올라와요.</p>
   </section>
 
   <!-- @gagam.88 안내 카드 -->
@@ -490,7 +601,7 @@
 
       <nav class="cm-pager" aria-label="다른 편 보기">
         <button type="button" class="cm-page-btn" id="cmPrev">← 이전 편</button>
-        <span class="cm-dots" id="cmDots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="cm-dots" id="cmDots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
         <button type="button" class="cm-page-btn" id="cmNext">다음 편 →</button>
       </nav>
 
@@ -589,6 +700,20 @@
         { k: '출근길 동선 직접 걸어 보기', v: '집에서 나와 출근길 동선을 직접 걸어 보고, 밤에는 귀갓길 분위기까지 함께 확인하세요.' }
       ],
       tip: '낮에 한 번, 밤에 한 번! 같은 집이라도 낮과 밤 분위기는 달라요. 가로등·소음·주차 상황과 출근길 동선까지 직접 확인한 뒤 계약하세요.'
+    },
+    {
+      id: '07',
+      title: '계약금 보내기 전, 계좌 이름부터 보세요',
+      pages: [
+        { src: 'assets/comics/comic-07-account-name-p1.jpg?v=20270101', alt: '지공이 8컷 만화 7화 1장(1~4컷) - 계약금 보내기 전, 계좌 이름부터 보세요', cuts: '1~4컷' },
+        { src: 'assets/comics/comic-07-account-name-p2.jpg?v=20270101', alt: '지공이 8컷 만화 7화 2장(5~8컷) - 계약금 보내기 전, 계좌 이름부터 보세요', cuts: '5~8컷' }
+      ],
+      points: [
+        { k: '받는 계좌 명의 확인', v: '계좌 이름이 집주인 이름과 같은지 보세요. 다르면 송금부터 멈추고 이유를 확인하세요.' },
+        { k: '신분증·등기부·계좌 세 개 일치', v: '신분증 이름, 등기부등본 소유자, 계좌 예금주가 모두 같아야 해요. 대리인 계약이면 위임장·인감증명서와 집주인 본인 확인까지 챙기세요.' },
+        { k: '중개사무소 등록번호 대조', v: '계약서에 적힌 중개사무소 등록번호가 실제 등록번호와 같은지 확인하세요.' }
+      ],
+      tip: '계약금 보내기 전 딱 1분! 계좌 이름·신분증 이름·등기부 소유자 세 개가 맞는지 보고, 중개사무소 등록번호도 계약서 그대로인지 확인하세요. 1분 확인이 보증금을 지켜요.'
     }
   ];
 
