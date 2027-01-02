@@ -252,6 +252,97 @@
   .cm-cta-note{margin:10px 0 0; text-align:center; font-size:11.5px; color:var(--muted);}
   .cm-cta-note a{color:var(--gold-dark); font-weight:800; text-decoration:none;}
 
+  /* ── 스페셜 캐러셀: 무채색 연도별 비교 (4장) ── */
+  .special-card{
+    background:#fff; border:1px solid rgba(8,50,36,.08); border-radius:18px;
+    box-shadow:var(--shadow); overflow:hidden;
+  }
+  .special-cover{
+    display:block; position:relative; width:100%; padding:0; border:0; margin:0;
+    background:var(--green); cursor:pointer; overflow:hidden; aspect-ratio:2/1;
+  }
+  .special-cover img{width:100%; height:100%; object-fit:cover; object-position:center; transition:transform .35s ease;}
+  .special-cover:active img{transform:scale(1.015);}
+  .special-badge-new{
+    position:absolute; left:10px; top:10px; z-index:2;
+    font-size:11px; font-weight:900; letter-spacing:.08em; color:var(--green);
+    background:linear-gradient(180deg,#e6d3a6 0%, var(--gold) 100%);
+    border-radius:99px; padding:3px 10px; line-height:1.5; box-shadow:0 3px 8px rgba(0,0,0,.22);
+  }
+  .special-badge-count{
+    position:absolute; right:10px; top:10px; z-index:2;
+    font-size:11px; font-weight:900; letter-spacing:.03em; color:var(--gold-pale);
+    background:rgba(8,50,36,.78); border:1px solid rgba(184,155,94,.6);
+    border-radius:99px; padding:3px 10px; line-height:1.5;
+  }
+  .special-expand{
+    position:absolute; right:10px; bottom:10px; z-index:2;
+    width:38px; height:38px; border-radius:50%;
+    background:linear-gradient(180deg,#e6d3a6 0%, var(--gold) 100%);
+    display:flex; align-items:center; justify-content:center; box-shadow:0 5px 12px rgba(0,0,0,.28);
+  }
+  .special-expand svg{width:18px; height:18px; stroke:var(--green); fill:none; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round;}
+  .special-body{padding:14px 16px 16px;}
+  .special-strip{list-style:none; margin:12px 0 0; padding:0; display:grid; grid-template-columns:repeat(4,1fr); gap:7px;}
+  .special-strip li{min-width:0;}
+  .special-strip button{
+    display:block; width:100%; padding:0; border:0; background:none; cursor:pointer; font-family:var(--font); text-align:center;
+  }
+  .special-strip .s-thumb{
+    display:block; width:100%; aspect-ratio:4/5; border-radius:9px; overflow:hidden;
+    border:1.5px solid rgba(184,155,94,.55); background:var(--green); box-shadow:0 3px 8px rgba(8,50,36,.10);
+  }
+  .special-strip img{width:100%; height:100%; object-fit:cover; display:block;}
+  .special-strip button:active .s-thumb{transform:scale(.97);}
+  .special-strip .s-cap{
+    display:block; margin-top:5px; font-size:10.5px; font-weight:800; letter-spacing:-.01em; color:var(--green-2); line-height:1.3; white-space:nowrap;
+  }
+  .special-strip .s-no{display:inline-block; margin-right:3px; color:var(--gold-dark); font-weight:900;}
+
+  /* ── 스페셜 캐러셀 뷰어 ── */
+  .special-modal{
+    position:fixed; inset:0; z-index:100; display:none; flex-direction:column; background:#05251a;
+  }
+  .special-modal.is-open{display:flex;}
+  .sp-counter{
+    flex:0 0 auto; font-size:12px; font-weight:900; letter-spacing:.03em; color:var(--gold-pale);
+    background:rgba(246,242,233,.08); border:1px solid rgba(184,155,94,.55);
+    border-radius:99px; padding:6px 11px; white-space:nowrap;
+  }
+  .sp-stage{
+    flex:1 1 auto; min-height:0; display:flex; align-items:center; justify-content:center;
+    padding:14px 14px 6px; overflow:hidden;
+  }
+  .sp-track{
+    display:flex; width:100%; max-width:520px; height:100%;
+    overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory;
+    scrollbar-width:none; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+  }
+  .sp-track::-webkit-scrollbar{display:none;}
+  .sp-slide{
+    flex:0 0 100%; width:100%; height:100%; margin:0; scroll-snap-align:center; scroll-snap-stop:always;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .sp-slide img{
+    max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain;
+    border-radius:16px; border:3px solid var(--gold); box-shadow:0 14px 34px rgba(0,0,0,.45); background:var(--green);
+  }
+  .sp-foot{flex:0 0 auto; padding:6px 16px max(14px, env(safe-area-inset-bottom)); background:#05251a;}
+  .sp-foot-in{max-width:520px; margin:0 auto;}
+  .sp-dots{display:flex; justify-content:center; gap:7px; margin:2px 0 8px;}
+  .sp-dots i{width:7px; height:7px; border-radius:50%; background:rgba(246,242,233,.28); transition:all .2s;}
+  .sp-dots i.is-on{background:var(--gold); width:22px; border-radius:99px;}
+  .sp-caption{margin:0; min-height:42px; text-align:center; font-size:12.5px; line-height:1.6; color:rgba(246,242,233,.88);}
+  .sp-caption b{color:var(--gold-2); font-weight:800;}
+  .sp-nav{display:flex; gap:8px; margin-top:10px;}
+  .sp-nav button{
+    flex:1; min-height:46px; border-radius:12px; cursor:pointer; font-family:var(--font); font-size:13.5px; font-weight:800;
+    border:1px solid rgba(184,155,94,.55); background:rgba(246,242,233,.07); color:var(--gold-2);
+  }
+  .sp-nav button:disabled{opacity:.32; cursor:default;}
+  .sp-nav .sp-next{background:linear-gradient(180deg,#d9c48f 0%, var(--gold) 100%); color:var(--green); border-color:var(--gold);}
+  .sp-cta{margin-top:8px;}
+
   /* ── 가감 영상(쇼츠) 카드 ── */
   .shorts-list{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:10px;}
   .shorts-card{min-width:0;}
@@ -495,6 +586,36 @@
     </ol>
   </section>
 
+  <!-- 스페셜 캐러셀: 무채색 연도별 비교 (4장) -->
+  <section aria-labelledby="specialTitle">
+    <div class="sec-head">
+      <span class="bar"></span>
+      <h2 id="specialTitle">무채색 연도별 비교</h2>
+      <span class="sec-count">스페셜 · 4장</span>
+    </div>
+    <p class="sec-lead">1996과 2026, <b>같은 골목·같은 원룸</b>도 이렇게 달라졌어요. 4장을 넘겨 보며 <b>집 보는 눈</b>을 확인해 보세요.</p>
+    <article class="special-card">
+      <button type="button" class="special-cover" data-carousel="0" aria-label="무채색 연도별 비교 카드뉴스 4장 크게 보기">
+        <img src="assets/comics/special-year-compare-cover.jpg?v=20270102" alt="1996 골목 상가와 2026 골목 상가 비교 커버" width="1200" height="600" loading="lazy">
+        <span class="special-badge-new">NEW</span>
+        <span class="special-badge-count">전 4장</span>
+        <span class="special-expand" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></span>
+      </button>
+      <div class="special-body">
+        <div class="comic-meta"><span class="comic-epno">SPECIAL</span><span class="badge-done">카드뉴스 · 4장</span><span class="badge-new">NEW</span></div>
+        <h3>세상이 무채색이 돼도, 가감은 색을 지킵니다</h3>
+        <p>1996 골목 상가와 2026 골목 상가, 원룸, 집 구하는 방식까지. 색은 줄었지만 집을 보는 눈은 더 솔직해져야 해요. 장점만이 아닌 단점도 솔직하게.</p>
+        <ol class="special-strip">
+          <li><button type="button" data-carousel="0" aria-label="1장 1996·2026 골목 상가 보기"><span class="s-thumb"><img src="assets/comics/special-year-compare-thumb-1.jpg?v=20270102" alt="1996·2026 골목 상가 비교" width="270" height="338" loading="lazy"></span><span class="s-cap"><span class="s-no">1</span>골목 상가</span></button></li>
+          <li><button type="button" data-carousel="1" aria-label="2장 1996·2026 원룸 보기"><span class="s-thumb"><img src="assets/comics/special-year-compare-thumb-2.jpg?v=20270102" alt="1996·2026 원룸 비교" width="270" height="338" loading="lazy"></span><span class="s-cap"><span class="s-no">2</span>원룸</span></button></li>
+          <li><button type="button" data-carousel="2" aria-label="3장 1996·2026 집 구하기 보기"><span class="s-thumb"><img src="assets/comics/special-year-compare-thumb-3.jpg?v=20270102" alt="1996·2026 집 구하기 비교" width="270" height="338" loading="lazy"></span><span class="s-cap"><span class="s-no">3</span>집 구하기</span></button></li>
+          <li><button type="button" data-carousel="3" aria-label="4장 가감 한마디 보기"><span class="s-thumb"><img src="assets/comics/special-year-compare-thumb-4.jpg?v=20270102" alt="가감 한마디 카드" width="270" height="338" loading="lazy"></span><span class="s-cap"><span class="s-no">4</span>가감 한마디</span></button></li>
+        </ol>
+        <button type="button" class="comic-open" data-carousel="0">4장 넘겨 보기 <span aria-hidden="true">→</span></button>
+      </div>
+    </article>
+  </section>
+
   <!-- 가감 영상 (쇼츠) -->
   <section aria-labelledby="shortsTitle">
     <div class="sec-head">
@@ -610,6 +731,40 @@
         <a class="cm-cta-ghost" href="https://instagram.com/gagam.88" target="_blank" rel="noopener">@gagam.88 팔로우</a>
       </div>
       <p class="cm-cta-note">유튜브에서도 <a href="https://youtube.com/@gagam.88" target="_blank" rel="noopener">@gagam.88</a> 로 새 만화를 먼저 만나요.</p>
+    </div>
+  </div>
+</div>
+
+<!-- 무채색 연도별 비교 캐러셀 뷰어 -->
+<div class="special-modal" id="carouselModal" role="dialog" aria-modal="true" aria-labelledby="spTitle" aria-hidden="true">
+  <div class="cm-head">
+    <button type="button" class="cm-close" id="spClose" aria-label="카드뉴스 닫기">×</button>
+    <div class="cm-head-txt">
+      <span class="cm-eyebrow">가감 스페셜 · 무채색 연도별 비교</span>
+      <p class="cm-title" id="spTitle">1996 vs 2026 · 골목 상가</p>
+    </div>
+    <span class="sp-counter" id="spCounter" aria-live="polite">1 / 4</span>
+  </div>
+  <div class="sp-stage">
+    <div class="sp-track" id="spTrack" tabindex="0" aria-label="카드뉴스 4장, 좌우로 넘겨 보세요">
+      <figure class="sp-slide"><img src="assets/comics/special-year-compare-1.jpg?v=20270102" alt="1장 — 1996 골목 상가와 2026 골목 상가 비교" width="1080" height="1350" loading="lazy" decoding="async"></figure>
+      <figure class="sp-slide"><img src="assets/comics/special-year-compare-2.jpg?v=20270102" alt="2장 — 1996 원룸과 2026 원룸 비교" width="1080" height="1350" loading="lazy" decoding="async"></figure>
+      <figure class="sp-slide"><img src="assets/comics/special-year-compare-3.jpg?v=20270102" alt="3장 — 1996 집 구하기와 2026 집 구하기 비교" width="1080" height="1350" loading="lazy" decoding="async"></figure>
+      <figure class="sp-slide"><img src="assets/comics/special-year-compare-4.jpg?v=20270102" alt="4장 — 세상이 무채색이 돼도 가감은 색을 지킵니다" width="1080" height="1350" loading="lazy" decoding="async"></figure>
+    </div>
+  </div>
+  <div class="sp-foot">
+    <div class="sp-foot-in">
+      <div class="sp-dots" id="spDots" aria-hidden="true"><i class="is-on"></i><i></i><i></i><i></i></div>
+      <p class="sp-caption" id="spCaption"></p>
+      <div class="sp-nav">
+        <button type="button" id="spPrev">← 이전</button>
+        <button type="button" class="sp-next" id="spNext">다음 →</button>
+      </div>
+      <div class="cm-cta sp-cta">
+        <a class="cm-cta-primary" href="./index.html">체크리스트 쓰러 가기 →</a>
+        <a class="cm-cta-ghost" href="tel:053-756-3333">전화 053-756-3333</a>
+      </div>
     </div>
   </div>
 </div>
@@ -836,6 +991,111 @@
     else if (e.key === 'ArrowRight') { if (current < COMICS.length - 1) render(current + 1); }
     else if (e.key === 'Tab') {
       var f = modal.querySelectorAll('button:not([disabled]), a[href]');
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+})();
+
+/* ── 무채색 연도별 비교 (4장) 캐러셀 뷰어 ── */
+(function(){
+  var wrap = document.getElementById('carouselModal');
+  if (!wrap) return;
+  var SLIDES = [
+    { title: '1996 vs 2026 · 골목 상가', cap: '<b>골목 상가</b> — 1996년 알록달록한 간판과 사람들, 2026년 무채색 거리. 색은 줄어도 상권을 보는 눈은 더 솔직하게.' },
+    { title: '1996 vs 2026 · 원룸', cap: '<b>원룸</b> — 꽃무늬 벽지와 살림살이가 빼곡하던 1996년, 화이트톤에 필요한 것만 남긴 2026년.' },
+    { title: '1996 vs 2026 · 집 구하기', cap: '<b>집 구하기</b> — 유리창 쪽지를 하나하나 보던 1996년, 휴대폰으로 몇 초 만에 찾는 2026년. 방식은 달라도 계약 전 확인은 똑같이 중요해요.' },
+    { title: '가감 한마디', cap: '<b>세상이 무채색이 돼도, 가감은 색을 지킵니다.</b> 장점만이 아닌 단점도 솔직하게 — 이게 바로 가감이죠.' }
+  ];
+  var track = document.getElementById('spTrack');
+  var dots = document.getElementById('spDots').querySelectorAll('i');
+  var capEl = document.getElementById('spCaption');
+  var counterEl = document.getElementById('spCounter');
+  var titleEl = document.getElementById('spTitle');
+  var prevB = document.getElementById('spPrev');
+  var nextB = document.getElementById('spNext');
+  var closeB = document.getElementById('spClose');
+  var N = SLIDES.length;
+  var cur = 0, opener = null, histPushed = false;
+
+  function update(i){
+    cur = Math.max(0, Math.min(N - 1, i));
+    counterEl.textContent = (cur + 1) + ' / ' + N;
+    titleEl.textContent = SLIDES[cur].title;
+    capEl.innerHTML = SLIDES[cur].cap;
+    for (var k = 0; k < dots.length; k++) dots[k].className = (k === cur) ? 'is-on' : '';
+    prevB.disabled = (cur === 0);
+    nextB.disabled = (cur === N - 1);
+  }
+
+  function go(i, instant){
+    i = Math.max(0, Math.min(N - 1, i));
+    update(i);
+    var left = i * track.clientWidth;
+    if (instant) track.scrollLeft = left;
+    else if (track.scrollTo) track.scrollTo({ left: left, behavior: 'smooth' });
+    else track.scrollLeft = left;
+  }
+
+  var scrollTimer = null;
+  track.addEventListener('scroll', function(){
+    if (scrollTimer) clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(function(){
+      var w = track.clientWidth || 1;
+      var i = Math.max(0, Math.min(N - 1, Math.round(track.scrollLeft / w)));
+      if (i !== cur) update(i);
+    }, 70);
+  }, { passive: true });
+
+  function open(i, el){
+    opener = el || null;
+    update(i);
+    wrap.classList.add('is-open');
+    wrap.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(function(){
+      track.scrollLeft = cur * track.clientWidth;
+      closeB.focus();
+    });
+    if (!histPushed) {
+      try { history.pushState({ gagamModal: 'carouselModal' }, ''); histPushed = true; } catch (e) {}
+    }
+  }
+
+  function close(fromPop){
+    if (!wrap.classList.contains('is-open')) return;
+    wrap.classList.remove('is-open');
+    wrap.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if (opener && opener.focus) opener.focus();
+    opener = null;
+    var hadHist = histPushed;
+    histPushed = false;
+    if (fromPop !== true && hadHist && history.state && history.state.gagamModal === 'carouselModal') {
+      try { history.back(); } catch (e) {}
+    }
+  }
+
+  window.addEventListener('popstate', function(){
+    if (wrap.classList.contains('is-open')) close(true);
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-carousel]'), function(el){
+    el.addEventListener('click', function(){ open(parseInt(el.getAttribute('data-carousel'), 10) || 0, el); });
+  });
+  closeB.addEventListener('click', function(){ close(false); });
+  prevB.addEventListener('click', function(){ if (cur > 0) go(cur - 1); });
+  nextB.addEventListener('click', function(){ if (cur < N - 1) go(cur + 1); });
+
+  document.addEventListener('keydown', function(e){
+    if (!wrap.classList.contains('is-open')) return;
+    if (e.key === 'Escape') { close(); }
+    else if (e.key === 'ArrowLeft') { if (cur > 0) go(cur - 1); }
+    else if (e.key === 'ArrowRight') { if (cur < N - 1) go(cur + 1); }
+    else if (e.key === 'Tab') {
+      var f = wrap.querySelectorAll('button:not([disabled]), a[href]');
       if (!f.length) return;
       var first = f[0], last = f[f.length - 1];
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
